@@ -256,6 +256,20 @@ export const CONTENT = {
     shootButton: "Dai, Giada!",
   },
 
+  // Livello 8 — Officina RC: prima si monta la macchinina, poi si guida fino al traguardo.
+  rc: {
+    start: "Costruiamo la macchinina! Trascina i pezzi al loro posto.",
+    chassisFirst: "Prima il telaio!",
+    bodyLast: "La scocca va per ultima!",
+    good: ["Perfetto!", "Clic!", "Ci sta!", "Bravo!"],
+    done: "È pronta! Ora guidala tu.",
+    driveButton: "Guida! 🏁",
+    drive: "Tieni la strada fino al traguardo!",
+    offroad: ["Erba! Torna in strada!", "Occhio alla curva!", "Ops, i fiori!"],
+    win: "Traguardo! Siamo una squadra! 🏁",
+    parts: { chassis: "telaio", wheel: "ruota", motor: "motore", battery: "batteria", body: "scocca" },
+  },
+
   // Livello 1
   boop: {
     target: 10,
