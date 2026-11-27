@@ -15,7 +15,7 @@ const shoulderX = (s) => lerp(-40, 22, s); // spostamento di lui (px nel disegno
 const SVG = `<svg class="tt-svg" viewBox="0 0 360 520" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="tt-spot" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
-    <linearGradient id="tt-vel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e1f2a"/><stop offset=".5" stop-color="#c0393f"/><stop offset="1" stop-color="#8e1f2a"/></linearGradient>
+    <linearGradient id="tt-vel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5e1422"/><stop offset=".5" stop-color="#9e2a3a"/><stop offset="1" stop-color="#5e1422"/></linearGradient>
   </defs>
   <rect width="360" height="520" fill="#24101a"/>
   <!-- palco -->
@@ -31,8 +31,8 @@ const SVG = `<svg class="tt-svg" viewBox="0 0 360 520" preserveAspectRatio="xMid
     <path d="M40 22 V200 M80 22 V200 M120 22 V200 M160 22 V200" stroke="rgba(0,0,0,.25)" stroke-width="3"/></g>
   <g class="tt-curtain-r"><path d="M174 18 L352 18 L352 202 Q322 196 292 202 Q262 196 232 202 Q202 196 174 202 Z" fill="url(#tt-vel)"/>
     <path d="M200 22 V200 M240 22 V200 M280 22 V200 M320 22 V200" stroke="rgba(0,0,0,.25)" stroke-width="3"/></g>
-  <path d="M8 8 H352 V36 Q330 46 300 36 Q270 46 240 36 Q210 46 180 36 Q150 46 120 36 Q90 46 60 36 Q30 46 8 36 Z" fill="#a8242f"/>
-  <path d="M8 8 H352 V14 H8 Z" fill="#ffd34e"/>
+  <path d="M8 8 H352 V36 Q330 46 300 36 Q270 46 240 36 Q210 46 180 36 Q150 46 120 36 Q90 46 60 36 Q30 46 8 36 Z" fill="#7d1f2e"/>
+  <path d="M8 8 H352 V14 H8 Z" fill="#e6cc8a"/>
   <!-- platea davanti a noi -->
   <g fill="#160a10">
     <ellipse cx="30" cy="250" rx="20" ry="22"/><ellipse cx="80" cy="246" rx="19" ry="21"/><ellipse cx="132" cy="252" rx="20" ry="22"/><ellipse cx="184" cy="246" rx="18" ry="21"/>
@@ -59,18 +59,18 @@ const SVG = `<svg class="tt-svg" viewBox="0 0 360 520" preserveAspectRatio="xMid
     <path d="M214 334 L224 334 M280 334 L290 334" stroke="${PAL.glasses}" stroke-width="3" stroke-linecap="round"/>
     <path d="M218 340 C212 300 232 286 252 286 C272 286 292 300 286 340 C286 356 278 366 252 368 C226 366 218 356 218 340 Z" fill="${PAL.luiHair}"/>
     <path d="M236 290 l-4 -10 l10 6 M252 286 l2 -10 l6 9 M268 290 l8 -8 l-2 10" fill="${PAL.luiHair}" stroke="${PAL.luiHair}" stroke-width="3" stroke-linejoin="round"/>
-    <ellipse class="tt-target" cx="206" cy="398" rx="14" ry="7" fill="#ffd34e"/>
+    <ellipse class="tt-target" cx="206" cy="398" rx="14" ry="7" fill="#e6cc8a"/>
   </g>
   <!-- schienali delle poltrone -->
-  <path d="M70 470 Q70 452 90 452 L170 452 Q190 452 190 470 L190 520 L70 520 Z" fill="#b02a35"/>
-  <path d="M190 470 Q190 452 210 452 L294 452 Q314 452 314 470 L314 520 L190 520 Z" fill="#a8242f"/>
+  <path d="M70 470 Q70 452 90 452 L170 452 Q190 452 190 470 L190 520 L70 520 Z" fill="#7d1f2e"/>
+  <path d="M190 470 Q190 452 210 452 L294 452 Q314 452 314 470 L314 520 L190 520 Z" fill="#7d1f2e"/>
   <path d="M78 462 H182 M198 462 H306" stroke="rgba(255,255,255,.15)" stroke-width="3"/>
 </svg>`;
 
 const CSS = `
 .tt-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
 .tt-say { min-height:2.4em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.tt-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.tt-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: tt-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .tt-say b { color:var(--red); }
 @keyframes tt-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -94,7 +94,7 @@ const CSS = `
 @keyframes tt-bub { from { transform:translate(-50%,-100%) scale(.4); opacity:0 } to { transform:translate(-50%,-100%); opacity:1 } }
 .tt-bar { width:100%; max-width:440px; display:flex; align-items:center; gap:10px; font-family:var(--font-title); font-weight:700; font-size:.9rem; color:var(--ink); }
 .tt-bar .track { flex:1; height:16px; border-radius:999px; background:#fff; box-shadow: inset 0 2px 3px rgba(0,0,0,.12), var(--shadow-sm); overflow:hidden; }
-.tt-bar .track i { display:block; height:100%; width:0; border-radius:999px; background: linear-gradient(90deg, #f07db1, #dd3d47); transition: width .2s linear; }
+.tt-bar .track i { display:block; height:100%; width:0; border-radius:999px; background: linear-gradient(90deg, #f07db1, #9e2a3a); transition: width .2s linear; }
 .tt-bar .state { min-width:4.6em; text-align:right; }
 `;
 

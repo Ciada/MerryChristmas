@@ -117,7 +117,7 @@ const ART = {
     <rect x="16" y="10" width="168" height="180" rx="8" fill="#f3ece0"/>
     <rect x="26" y="18" width="68" height="42" rx="14" fill="#fff" stroke="#e1d5c2" stroke-width="2"/>
     <rect x="106" y="18" width="68" height="42" rx="14" fill="#fff" stroke="#e1d5c2" stroke-width="2"/>
-    <path d="M16 72 H184 V184 Q184 190 178 190 H22 Q16 190 16 184 Z" fill="#c0393f"/>
+    <path d="M16 72 H184 V184 Q184 190 178 190 H22 Q16 190 16 184 Z" fill="#9e2a3a"/>
     <path d="M16 72 H184 V86 H16 Z" fill="#f3ece0" opacity=".9"/>
     <g fill="#e9a1a0" opacity=".9"><circle cx="50" cy="118" r="5"/><circle cx="100" cy="140" r="5"/><circle cx="150" cy="112" r="5"/>
     <circle cx="70" cy="166" r="5"/><circle cx="135" cy="170" r="5"/></g></svg>`,
@@ -129,7 +129,7 @@ const ART = {
     <rect x="0" y="92" width="100" height="8" fill="#6d4a31"/></svg>`,
   switch: `<svg viewBox="0 0 30 40"><rect x="2" y="2" width="26" height="36" rx="5" fill="#f6efe2" stroke="#8b7a66" stroke-width="2"/>
     <rect x="10" y="10" width="10" height="20" rx="3" fill="#d9a441"/></svg>`,
-  blanket: `<svg viewBox="0 0 200 140" preserveAspectRatio="none"><path d="M16 8 Q100 -4 184 8 V128 Q184 134 178 134 H22 Q16 134 16 128 Z" fill="#c0393f"/>
+  blanket: `<svg viewBox="0 0 200 140" preserveAspectRatio="none"><path d="M16 8 Q100 -4 184 8 V128 Q184 134 178 134 H22 Q16 134 16 128 Z" fill="#9e2a3a"/>
     <path d="M16 8 Q100 -4 184 8 V22 Q100 12 16 22 Z" fill="#f3ece0"/>
     <g fill="#e9a1a0" opacity=".9"><circle cx="60" cy="60" r="5"/><circle cx="110" cy="84" r="5"/><circle cx="150" cy="54" r="5"/><circle cx="80" cy="110" r="5"/></g></svg>`,
 };

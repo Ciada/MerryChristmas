@@ -6,7 +6,7 @@ import { Level } from "./base.js";
 import { el, esc } from "../js/ui.js";
 import { giadaSVG } from "../js/characters.js";
 
-const COLORS = { U: "#f7f4ec", D: "#ffd34e", F: "#2f9a5a", B: "#2f78d0", R: "#dd3d47", L: "#f58a2e" };
+const COLORS = { U: "#f7f4ec", D: "#e6cc8a", F: "#2f9a5a", B: "#2f78d0", R: "#9e2a3a", L: "#f58a2e" };
 const FACES = { U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1], R: [1, 0, 0], L: [-1, 0, 0] };
 const AXIS = { R: 0, L: 0, U: 1, D: 1, F: 2, B: 2 };
 
@@ -69,7 +69,7 @@ function cubeSVG(st, cls = "") {
 const CSS = `
 .rb-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
 .rb-say { min-height:2.6em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.rb-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.rb-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: rb-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .rb-say b { color:var(--red); }
 @keyframes rb-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -81,7 +81,7 @@ const CSS = `
 .rb-cube.party svg { animation: rb-party .6s ease-in-out 3; }
 @keyframes rb-party { 50% { transform: translateY(-12px) rotate(8deg) scale(1.05); } }
 .rb-target { position:absolute; right:0; top:4px; width:96px; background:#fff; border-radius:16px; padding:6px 6px 8px; text-align:center;
-  box-shadow:0 3px 0 #ffd34e, var(--shadow-sm); font-family:var(--font-title); font-weight:700; font-size:.78rem; color:var(--red-deep); }
+  box-shadow:0 3px 0 #e6cc8a, var(--shadow-sm); font-family:var(--font-title); font-weight:700; font-size:.78rem; color:var(--red-deep); }
 .rb-target small { display:block; font-size:.6rem; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); }
 .rb-target svg { width:100%; height:auto; display:block; }
 .rb-giada { position:absolute; left:0; bottom:0; width:64px; aspect-ratio:120/200; }
@@ -92,14 +92,14 @@ const CSS = `
 .rb-chip { min-width:38px; padding:5px 8px; border-radius:10px; background:#fff; font-family:var(--font-title); font-weight:700; font-size:1rem; text-align:center;
   box-shadow:var(--shadow-sm); color:var(--ink); }
 .rb-chip.done { background:#4fc28b; color:#fff; }
-.rb-chip.now { box-shadow: 0 0 0 3px #ffd34e, var(--shadow-sm); transform: translateY(-2px); }
+.rb-chip.now { box-shadow: 0 0 0 3px #e6cc8a, var(--shadow-sm); transform: translateY(-2px); }
 .rb-pad { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
 .rb-btn { height:48px; border:0; border-radius:14px; background:#fff; cursor:pointer; font-family:var(--font-title); font-weight:700; font-size:1.05rem; color:var(--ink);
   box-shadow:0 4px 0 var(--fc, #ccc), var(--shadow-sm); display:flex; align-items:center; justify-content:center; gap:3px; }
 .rb-btn i { width:10px; height:10px; border-radius:3px; background:var(--fc); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
 .rb-btn:active { transform: translateY(3px); box-shadow:0 1px 0 var(--fc, #ccc), var(--shadow-sm); }
 .rb-btn.hint { animation: rb-hint 1s ease-in-out infinite; }
-@keyframes rb-hint { 50% { box-shadow:0 4px 0 var(--fc), 0 0 0 4px #ffd34e, 0 0 16px #ffd34e; } }
+@keyframes rb-hint { 50% { box-shadow:0 4px 0 var(--fc), 0 0 0 4px #e6cc8a, 0 0 16px #e6cc8a; } }
 .rb-btn:disabled { opacity:.5; animation:none; }
 .rb-next { display:none; }
 .rb-next.on { display:inline-block; }

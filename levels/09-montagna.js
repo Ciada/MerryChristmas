@@ -22,13 +22,13 @@ const groundEnd = (x) => (x <= LEN ? ground(x) : ground(LEN) + (x - LEN) * 0.35)
 const CSS = `
 .mt-wrap { position:absolute; inset:0; display:flex; flex-direction:column; padding:50px 12px 12px; gap:8px; align-items:center; }
 .mt-bars { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
-.mt-bar { background:#fff; border-radius:12px; padding:4px 6px 5px; box-shadow:0 3px 0 rgba(221,61,71,.2), var(--shadow-sm); }
+.mt-bar { background:#fff; border-radius:12px; padding:4px 6px 5px; box-shadow:0 3px 0 rgba(158,42,58,.18), var(--shadow-sm); }
 .mt-bar .top { display:flex; align-items:center; gap:3px; font-family:var(--font-title); font-weight:700; font-size:.66rem; color:var(--ink); white-space:nowrap; overflow:hidden; }
 .mt-bar .track { height:9px; border-radius:999px; background:#efe6d6; margin-top:3px; overflow:hidden; }
 .mt-bar .track i { display:block; height:100%; border-radius:999px; background:#4fc28b; transition: background .3s; }
 .mt-bar.low { animation: mt-flash .6s ease-in-out infinite; }
 .mt-bar.low .track i { background:#ff5a5f; }
-.mt-bar.mid .track i { background:#ffd34e; }
+.mt-bar.mid .track i { background:#e6cc8a; }
 @keyframes mt-flash { 50% { box-shadow:0 0 0 3px #ff5a5f, var(--shadow-sm); } }
 .mt-scene { position:relative; flex:1; min-height:0; width:100%; max-width:420px; border-radius:20px; overflow:hidden; box-shadow:var(--shadow); }
 .mt-scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
@@ -50,10 +50,10 @@ const CSS = `
   transition: left .45s cubic-bezier(.4,0,.6,1), top .45s cubic-bezier(.3,-0.5,.7,1), opacity .45s, transform .45s; }
 .mt-help { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
 .mt-btn { position:relative; border:0; border-radius:18px; background:#fff; padding:6px 2px 6px; cursor:pointer; overflow:hidden;
-  box-shadow:0 4px 0 #ffd34e, var(--shadow-sm); display:flex; flex-direction:column; align-items:center; gap:1px;
+  box-shadow:0 4px 0 #e6cc8a, var(--shadow-sm); display:flex; flex-direction:column; align-items:center; gap:1px;
   font-family:var(--font-title); font-weight:700; font-size:.72rem; color:var(--red-deep); }
 .mt-btn .e { font-size:1.9rem; line-height:1.15; }
-.mt-btn:active { transform: translateY(3px); box-shadow:0 1px 0 #ffd34e, var(--shadow-sm); }
+.mt-btn:active { transform: translateY(3px); box-shadow:0 1px 0 #e6cc8a, var(--shadow-sm); }
 .mt-btn .cd { position:absolute; left:0; right:0; bottom:0; height:0; background:rgba(74,52,38,.18); }
 .mt-btn.need { box-shadow:0 4px 0 #ff5a5f, 0 0 0 3px #ff5a5f; }
 `;
@@ -257,7 +257,7 @@ export default class Montagna extends Level {
     cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
     // sole
     cx.fillStyle = "rgba(255,230,120,.35)"; circle(cx, W * 0.82, H * 0.14, 34);
-    cx.fillStyle = "#ffd34e"; circle(cx, W * 0.82, H * 0.14, 20);
+    cx.fillStyle = "#e6cc8a"; circle(cx, W * 0.82, H * 0.14, 20);
     // nuvole
     cx.fillStyle = "rgba(255,255,255,.9)";
     for (let i = 0; i < 4; i++) {
@@ -291,16 +291,16 @@ export default class Montagna extends Level {
       if (wx > LEN + 40) continue;
       if (k % 3 === 0) pine(cx, px, gy + 18 + h * 10, 0.8 + h * 0.5);
       else if (k % 3 === 1) { cx.fillStyle = "#9aa3ab"; ellipse(cx, px, gy + 10, 9, 5); }
-      else { cx.fillStyle = ["#ff8fc7", "#ffd34e", "#fff"][k % 3 === 2 ? Math.floor(h * 3) : 0]; for (let f = 0; f < 3; f++) circle(cx, px + f * 6, gy + 12 + (f % 2) * 3, 2.6); }
+      else { cx.fillStyle = ["#ff8fc7", "#e6cc8a", "#fff"][k % 3 === 2 ? Math.floor(h * 3) : 0]; for (let f = 0; f < 3; f++) circle(cx, px + f * 6, gy + 12 + (f % 2) * 3, 2.6); }
     }
     // checkpoint
-    for (const c of CHECKPOINTS.slice(1)) flag(cx, c - camX, sy(c), c <= this.check ? "#4fc28b" : "#dd3d47");
+    for (const c of CHECKPOINTS.slice(1)) flag(cx, c - camX, sy(c), c <= this.check ? "#4fc28b" : "#9e2a3a");
     // vetta
     const tx = LEN + 46 - camX;
     if (tx > -60 && tx < W + 60) {
       const ty = sy(LEN + 46);
       cx.fillStyle = "#6d4a31"; cx.fillRect(tx - 2, ty - 70, 4, 70);
-      cx.fillStyle = "#dd3d47"; cx.beginPath(); cx.moveTo(tx + 2, ty - 70); cx.lineTo(tx + 40, ty - 60); cx.lineTo(tx + 2, ty - 48); cx.fill();
+      cx.fillStyle = "#9e2a3a"; cx.beginPath(); cx.moveTo(tx + 2, ty - 70); cx.lineTo(tx + 40, ty - 60); cx.lineTo(tx + 2, ty - 48); cx.fill();
       cx.fillStyle = "#fff"; cx.font = "700 11px Fredoka, sans-serif"; cx.fillText("VETTA", tx - 16, ty - 76);
     }
 

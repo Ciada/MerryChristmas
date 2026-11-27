@@ -8,6 +8,7 @@ import { Sfx } from "./audio.js";
 import { startSnow, confetti } from "./fx.js";
 import { el, esc, toast, onLongPress } from "./ui.js";
 import { daysUntil, fill, isPlayable } from "./calendar.js";
+import { ICONS } from "./icons.js";
 
 const TOTAL = CONTENT.levels.length;
 // griglia 4×4, riga per riga: numeri sparsi come nei calendari veri
@@ -55,7 +56,7 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
     const label = isFinale ? CONTENT.ui.finaleNode : lv.title;
     const badge = isFinale ? "🎁" : id;
     const d = el(`<button class="door ${paper} ${state} ${isFinale ? "gift" : ""}" aria-label="${isFinale ? esc(label) : `Casella ${id}: ${esc(label)}`}">
-      <span class="inside"><span class="ico">${esc(isFinale ? "🎁" : lv.icon || "★")}</span><span class="ttl">${esc(label)}</span></span>
+      <span class="inside"><span class="ico">${isFinale ? "" : ICONS[id] || ""}</span><span class="ttl">${esc(label)}</span></span>
       <span class="panel">
         <span class="face front"><span class="n">${badge}</span>${state === "today" ? `<span class="tag">${isFinale ? "apri!" : "oggi"}</span>` : ""}</span>
         <span class="face back"></span>
@@ -178,7 +179,7 @@ function loadThumb(inside, src) {
 
 /** Filo di lucine colorate sopra il calendario (brillano a turno). */
 function lightsSVG() {
-  const colors = ["#ff5a5f", "#ffd34e", "#4fc28b", "#5fb4ff", "#ff8fc7"];
+  const colors = ["#f6e3b4", "#efb8b0", "#f6e3b4", "#c9dcc4", "#f6e3b4"]; // lucine calde e delicate
   const n = 11;
   let bulbs = "";
   for (let i = 0; i < n; i++) {

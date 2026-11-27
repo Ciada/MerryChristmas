@@ -11,13 +11,13 @@ const PLAYER_Z = CAM_H * CAM_DEPTH;
 const MAX_SPEED = 6800, ACCEL = MAX_SPEED / 3.5, OFF_LIMIT = MAX_SPEED / 3, CENTRIFUGAL = 0.2; // 0.2 × curva max 3.6 < 1: si tiene sempre
 const COLORS = {
   light: { road: "#7a7570", grass: "#6cc06a", rumble: "#fff", lane: "#fff6d6" },
-  dark: { road: "#716c67", grass: "#62b660", rumble: "#dd3d47", lane: null },
+  dark: { road: "#716c67", grass: "#62b660", rumble: "#9e2a3a", lane: null },
 };
 
 const CSS = `
 .nv-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
 .nv-say { min-height:2.4em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.nv-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.nv-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: nv-pop .3s cubic-bezier(.2,1.6,.4,1); }
 @keyframes nv-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
 .nv-view { position:relative; flex:1; min-height:0; width:100%; max-width:440px; border-radius:20px; overflow:hidden; box-shadow:var(--shadow); touch-action:none; }
@@ -26,8 +26,8 @@ const CSS = `
 .nv-fade.on { opacity:1; }
 .nv-pad { width:100%; max-width:440px; display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; }
 .nv-pad button.dir { height:64px; border:0; border-radius:20px; background:#fff; color:var(--red); font-size:2rem; font-weight:700; cursor:pointer;
-  box-shadow:0 5px 0 #ffd34e, var(--shadow-sm); touch-action:none; }
-.nv-pad button.dir.on { transform: translateY(4px); box-shadow:0 1px 0 #ffd34e, var(--shadow-sm); background:#fff6d6; }
+  box-shadow:0 5px 0 #e6cc8a, var(--shadow-sm); touch-action:none; }
+.nv-pad button.dir.on { transform: translateY(4px); box-shadow:0 1px 0 #e6cc8a, var(--shadow-sm); background:#fff6d6; }
 .nv-pad .tilt { border:0; border-radius:14px; background:#fff; padding:8px 10px; font-family:var(--font-title); font-weight:700; font-size:.72rem;
   color:var(--ink-soft); box-shadow:var(--shadow-sm); cursor:pointer; }
 .nv-pad .tilt.on { background:#4fc28b; color:#fff; }
@@ -375,7 +375,7 @@ export default class Nivolet extends Level {
       const w = 900 * u, h = 520 * u;
       cx.fillStyle = "#5a3a24"; cx.fillRect(x - 30 * u, y - 900 * u, 60 * u, 900 * u);
       cx.fillStyle = "#fff"; cx.fillRect(x - w / 2, y - 900 * u - h, w, h);
-      cx.strokeStyle = "#dd3d47"; cx.lineWidth = Math.max(1, 60 * u); cx.strokeRect(x - w / 2, y - 900 * u - h, w, h);
+      cx.strokeStyle = "#9e2a3a"; cx.lineWidth = Math.max(1, 60 * u); cx.strokeRect(x - w / 2, y - 900 * u - h, w, h);
       if (w > 18) {
         cx.fillStyle = "#3d3733"; cx.textAlign = "center";
         cx.font = `700 ${Math.max(6, 150 * u)}px Fredoka, sans-serif`; cx.fillText("Nivolet", x, y - 900 * u - h * 0.55);
@@ -414,11 +414,11 @@ export default class Nivolet extends Level {
     cx.rotate(steer * 0.05);
     cx.fillStyle = "rgba(0,0,0,.3)"; ell(cx, 0, 0, w * 0.55, h * 0.12);
     cx.fillStyle = "#2b2b2b"; rr(cx, -w * 0.5, -h * 0.34, w * 0.2, h * 0.34, 5); rr(cx, w * 0.3, -h * 0.34, w * 0.2, h * 0.34, 5);
-    cx.fillStyle = "#dd3d47"; rr(cx, -w * 0.48, -h * 0.82, w * 0.96, h * 0.6, 12);
-    cx.fillStyle = "#b02a35"; rr(cx, -w * 0.48, -h * 0.4, w * 0.96, h * 0.18, 6);
-    cx.fillStyle = "#c0393f"; rr(cx, -w * 0.34, -h * 1.12, w * 0.68, h * 0.36, 12);
+    cx.fillStyle = "#9e2a3a"; rr(cx, -w * 0.48, -h * 0.82, w * 0.96, h * 0.6, 12);
+    cx.fillStyle = "#7d1f2e"; rr(cx, -w * 0.48, -h * 0.4, w * 0.96, h * 0.18, 6);
+    cx.fillStyle = "#9e2a3a"; rr(cx, -w * 0.34, -h * 1.12, w * 0.68, h * 0.36, 12);
     cx.fillStyle = "#bfe3f5"; rr(cx, -w * 0.28, -h * 1.06, w * 0.56, h * 0.25, 8);
-    cx.fillStyle = "#ffd34e"; rr(cx, -w * 0.44, -h * 0.68, w * 0.16, h * 0.12, 4); rr(cx, w * 0.28, -h * 0.68, w * 0.16, h * 0.12, 4);
+    cx.fillStyle = "#e6cc8a"; rr(cx, -w * 0.44, -h * 0.68, w * 0.16, h * 0.12, 4); rr(cx, w * 0.28, -h * 0.68, w * 0.16, h * 0.12, 4);
     cx.fillStyle = "#fff"; rr(cx, -w * 0.12, -h * 0.62, w * 0.24, h * 0.13, 3);
     cx.fillStyle = "#3d3733"; cx.font = `700 ${Math.round(h * 0.1)}px Fredoka, sans-serif`; cx.textAlign = "center"; cx.fillText("TO 2612", 0, -h * 0.52);
     cx.restore();

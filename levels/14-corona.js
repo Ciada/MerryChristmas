@@ -29,7 +29,7 @@ const leafSVG = (k) => `<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/s
 const CSS = `
 .cr-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
 .cr-say { min-height:2.6em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.cr-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.cr-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: cr-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .cr-say b { color:var(--red); }
 @keyframes cr-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -44,13 +44,13 @@ const CSS = `
 .cr-crown .slot.on { animation: cr-in .4s cubic-bezier(.2,1.8,.4,1); }
 @keyframes cr-in { from { transform: var(--rot) scale(1.6); } to { transform: var(--rot); } }
 .cr-crown.done { animation: cr-glow 1s ease-in-out infinite; }
-@keyframes cr-glow { 50% { filter: drop-shadow(0 0 12px #ffd34e); } }
+@keyframes cr-glow { 50% { filter: drop-shadow(0 0 12px #e6cc8a); } }
 .cr-lui { position:absolute; left:50%; bottom:0; height:76%; aspect-ratio:120/210; transform:translateX(-50%); opacity:0; transition: opacity .6s; z-index:2; }
 .cr-lui svg { width:100%; height:100%; display:block; }
 .cr-top.final .cr-lui { opacity:1; }
 .cr-dottore { position:absolute; left:50%; top:0; transform:translateX(-50%) scale(.3); opacity:0; z-index:4; white-space:nowrap;
   font-family:var(--font-title); font-weight:700; font-size:2.6rem; color:var(--red); -webkit-text-stroke:3px #fff; paint-order:stroke fill;
-  text-shadow: 0 4px 0 rgba(142,31,42,.3); transition: transform .6s cubic-bezier(.2,1.8,.4,1), opacity .3s; }
+  text-shadow: 0 4px 0 rgba(94,20,34,.3); transition: transform .6s cubic-bezier(.2,1.8,.4,1), opacity .3s; }
 .cr-dottore.on { transform:translateX(-50%) scale(1); opacity:1; }
 .cr-basket { width:100%; max-width:420px; border-radius:22px; padding:10px 8px;
   background: repeating-linear-gradient(45deg, #c9945a 0 8px, #b98450 8px 16px); box-shadow: inset 0 0 0 4px #9a6a3a, 0 4px 0 #7a5030, var(--shadow-sm); }
@@ -129,8 +129,8 @@ export default class Corona extends Level {
     return `<svg class="ring" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <circle cx="50" cy="52" r="36" fill="none" stroke="#8a5a36" stroke-width="5"/>
       <circle cx="50" cy="52" r="36" fill="none" stroke="#a8794d" stroke-width="2" stroke-dasharray="4 5"/>
-      <path d="M40 88 C30 98 24 96 22 92 C26 90 32 88 40 86 Z M60 88 C70 98 76 96 78 92 C74 90 68 88 60 86 Z" fill="#dd3d47"/>
-      <circle cx="50" cy="88" r="5" fill="#b02a35"/>
+      <path d="M40 88 C30 98 24 96 22 92 C26 90 32 88 40 86 Z M60 88 C70 98 76 96 78 92 C74 90 68 88 60 86 Z" fill="#9e2a3a"/>
+      <circle cx="50" cy="88" r="5" fill="#7d1f2e"/>
     </svg>`;
   }
 

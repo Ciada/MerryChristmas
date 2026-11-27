@@ -22,7 +22,7 @@ const MOLE = `<svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg" aria-
 const CSS = `
 .dp-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:56px 16px 12px; gap:14px; }
 .dp-card {
-  width:100%; max-width:420px; background:#fff; border-radius:24px; box-shadow:0 5px 0 rgba(221,61,71,.22), var(--shadow);
+  width:100%; max-width:420px; background:#fff; border-radius:24px; box-shadow:0 5px 0 rgba(158,42,58,.2), var(--shadow);
   padding:18px 16px 20px; text-align:center; animation: card-in .45s cubic-bezier(.2,1.3,.4,1) both;
 }
 .dp-pic { font-size:5.2rem; line-height:1.1; height:120px; display:grid; place-items:center; }
@@ -32,7 +32,7 @@ const CSS = `
 .dp-opt {
   border:0; border-radius:20px; padding:18px 8px; cursor:pointer;
   font-family:var(--font-title); font-weight:700; font-size:1.7rem; letter-spacing:.5px;
-  background:#fff; color:var(--red-deep); box-shadow:0 5px 0 #ffd34e, var(--shadow-sm);
+  background:#fff; color:var(--red-deep); box-shadow:0 5px 0 #e6cc8a, var(--shadow-sm);
   transition: transform .1s, background .2s, color .2s;
 }
 .dp-opt:active { transform: translateY(3px); }

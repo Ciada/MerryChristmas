@@ -12,36 +12,36 @@ const PARTS = {
     <rect x="34" y="96" width="232" height="13" rx="5" fill="#3e434c"/>
     <rect x="34" y="96" width="232" height="4" rx="2" fill="#5d666e"/>
     <g fill="#23272e"><circle cx="70" cy="103" r="2.4"/><circle cx="120" cy="103" r="2.4"/><circle cx="180" cy="103" r="2.4"/><circle cx="235" cy="103" r="2.4"/></g>
-    <rect x="258" y="92" width="12" height="20" rx="4" fill="#ffd34e"/><rect x="30" y="92" width="10" height="20" rx="4" fill="#ffd34e"/>` },
+    <rect x="258" y="92" width="12" height="20" rx="4" fill="#e6cc8a"/><rect x="30" y="92" width="10" height="20" rx="4" fill="#e6cc8a"/>` },
   wheelF: { bbox: [192, 90, 56, 56], svg: wheel(220, 118) },
   wheelR: { bbox: [57, 90, 56, 56], svg: wheel(85, 118) },
   motor: { bbox: [150, 62, 54, 36], svg: `
     <rect x="156" y="68" width="40" height="28" rx="8" fill="#b9c3cc"/>
     <rect x="156" y="68" width="40" height="9" rx="4" fill="#dfe6ec"/>
     <path d="M162 72 v20 M170 72 v20 M178 72 v20 M186 72 v20" stroke="#8d98a2" stroke-width="2"/>
-    <rect x="194" y="74" width="9" height="16" rx="3" fill="#dd3d47"/>
-    <path d="M160 68 q-6 -8 -14 -4" stroke="#dd3d47" stroke-width="2.5" fill="none"/>` },
+    <rect x="194" y="74" width="9" height="16" rx="3" fill="#9e2a3a"/>
+    <path d="M160 68 q-6 -8 -14 -4" stroke="#9e2a3a" stroke-width="2.5" fill="none"/>` },
   battery: { bbox: [74, 70, 72, 28], svg: `
     <rect x="78" y="74" width="64" height="22" rx="5" fill="#2f78b7"/>
     <rect x="78" y="74" width="64" height="7" rx="4" fill="#5fb4ff"/>
     <text x="110" y="92" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#fff" text-anchor="middle">+ 7.2V</text>` },
   body: { bbox: [40, 30, 228, 74], svg: `
-    <path d="M44 98 C44 80 56 72 78 70 L106 46 C112 40 120 38 128 38 L190 38 C204 38 214 46 222 56 L240 70 C256 72 264 82 264 98 Z" fill="#dd3d47"/>
+    <path d="M44 98 C44 80 56 72 78 70 L106 46 C112 40 120 38 128 38 L190 38 C204 38 214 46 222 56 L240 70 C256 72 264 82 264 98 Z" fill="#9e2a3a"/>
     <path d="M114 50 C118 45 124 44 130 44 L160 44 L160 68 L96 68 Z" fill="#bfe3f5"/>
     <path d="M168 44 L188 44 C198 44 206 50 212 58 L218 68 L168 68 Z" fill="#bfe3f5"/>
-    <path d="M44 98 C44 86 50 80 60 78 L250 78 C258 80 264 88 264 98 Z" fill="#b02a35"/>
-    <circle cx="140" cy="86" r="9" fill="#fff"/><text x="140" y="90.5" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#dd3d47" text-anchor="middle">B</text>
+    <path d="M44 98 C44 86 50 80 60 78 L250 78 C258 80 264 88 264 98 Z" fill="#7d1f2e"/>
+    <circle cx="140" cy="86" r="9" fill="#fff"/><text x="140" y="90.5" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#9e2a3a" text-anchor="middle">B</text>
     <path d="M232 62 L262 54 L266 60 L238 70 Z" fill="#3e434c"/>
-    <rect x="252" y="84" width="10" height="6" rx="2" fill="#ffd34e"/>
+    <rect x="252" y="84" width="10" height="6" rx="2" fill="#e6cc8a"/>
     <path d="M70 82 L120 82" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>` },
 };
 function wheel(cx, cy) {
   return `<g class="wh" style="transform-origin:${cx}px ${cy}px">
     <circle cx="${cx}" cy="${cy}" r="25" fill="#2b2b2b"/>
     <circle cx="${cx}" cy="${cy}" r="25" fill="none" stroke="#444" stroke-width="5" stroke-dasharray="4 5"/>
-    <circle cx="${cx}" cy="${cy}" r="12" fill="#ffd34e"/>
-    <path d="M${cx - 10} ${cy} h20 M${cx} ${cy - 10} v20" stroke="#c98b16" stroke-width="3"/>
-    <circle cx="${cx}" cy="${cy}" r="3.5" fill="#c98b16"/></g>`;
+    <circle cx="${cx}" cy="${cy}" r="12" fill="#e6cc8a"/>
+    <path d="M${cx - 10} ${cy} h20 M${cx} ${cy - 10} v20" stroke="#b38f4a" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="3.5" fill="#b38f4a"/></g>`;
 }
 // pezzi nel vassoio: [tipo, slot possibili]
 const TRAY = [["chassis", ["chassis"]], ["wheel", ["wheelR", "wheelF"]], ["wheel", ["wheelF", "wheelR"]], ["motor", ["motor"]], ["battery", ["battery"]], ["body", ["body"]]];
@@ -55,7 +55,7 @@ const STEER = 190;
 const CSS = `
 .rc-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:10px; }
 .rc-say { min-height:2.6em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.rc-say span { background:#fff; border-radius:16px; padding:6px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.rc-say span { background:#fff; border-radius:16px; padding:6px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1.02rem; line-height:1.25; animation: rc-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .rc-say b { color:var(--red); }
 @keyframes rc-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -66,7 +66,7 @@ const CSS = `
   font-family:var(--font-title); font-weight:700; font-size:.72rem; letter-spacing:1.5px; }
 .rc-bench svg.rc-car { width:96%; height:auto; max-height:100%; overflow:visible; }
 .rc-slot { fill:none; stroke:rgba(255,255,255,.75); stroke-width:2; stroke-dasharray:6 5; }
-.rc-slot.hint { stroke:#ffd34e; stroke-width:3; animation: rc-blink .9s ease-in-out infinite; }
+.rc-slot.hint { stroke:#e6cc8a; stroke-width:3; animation: rc-blink .9s ease-in-out infinite; }
 @keyframes rc-blink { 50% { opacity:.35; } }
 .rc-part { opacity:0; }
 .rc-part.on { opacity:1; animation: rc-snap .35s cubic-bezier(.2,1.8,.4,1); transform-box: fill-box; transform-origin: 50% 50%; }
@@ -77,7 +77,7 @@ const CSS = `
 @keyframes rc-bounce { 50% { transform: translateY(-2px); } }
 .rc-tray { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
 .rc-tile { border:0; border-radius:16px; background:#fff; padding:6px 4px 4px; cursor:grab; touch-action:none;
-  box-shadow:0 4px 0 #ffd34e, var(--shadow-sm); display:flex; flex-direction:column; align-items:center; gap:2px;
+  box-shadow:0 4px 0 #e6cc8a, var(--shadow-sm); display:flex; flex-direction:column; align-items:center; gap:2px;
   font-family:var(--font-title); font-weight:600; font-size:.75rem; color:var(--ink); }
 .rc-tile svg { width:100%; height:46px; }
 .rc-tile.used { visibility:hidden; }
@@ -89,8 +89,8 @@ const CSS = `
 .rc-road canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .rc-pad { width:100%; max-width:420px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .rc-pad button { height:66px; border:0; border-radius:20px; background:#fff; color:var(--red); font-size:2rem; font-weight:700; cursor:pointer;
-  box-shadow:0 5px 0 #ffd34e, var(--shadow-sm); touch-action:none; }
-.rc-pad button.on { transform: translateY(4px); box-shadow:0 1px 0 #ffd34e, var(--shadow-sm); background:#fff6d6; }
+  box-shadow:0 5px 0 #e6cc8a, var(--shadow-sm); touch-action:none; }
+.rc-pad button.on { transform: translateY(4px); box-shadow:0 1px 0 #e6cc8a, var(--shadow-sm); background:#fff6d6; }
 `;
 
 export default class Officina extends Level {
@@ -349,7 +349,7 @@ export default class Officina extends Level {
       cx.fillStyle = "#6f6a66";
       cx.fillRect(c - rw / 2, sy, rw, 3.5);
       // cordoli
-      cx.fillStyle = Math.floor(d / 18) % 2 ? "#dd3d47" : "#fff";
+      cx.fillStyle = Math.floor(d / 18) % 2 ? "#9e2a3a" : "#fff";
       cx.fillRect(c - rw / 2 - 7, sy, 7, 3.5);
       cx.fillRect(c + rw / 2, sy, 7, 3.5);
       // linea centrale
@@ -382,7 +382,7 @@ export default class Officina extends Level {
         cx.fillStyle = "#2f8a58"; circle(cx, x, sy, 15);
         cx.fillStyle = "#3aa36d"; circle(cx, x - 4, sy - 4, 8);
       } else {
-        const col = ["#ff8fc7", "#ffd34e", "#fff"][k % 3];
+        const col = ["#ff8fc7", "#e6cc8a", "#fff"][k % 3];
         cx.fillStyle = col;
         for (let f = 0; f < 4; f++) circle(cx, x + (f % 2) * 8 - 4, sy + Math.floor(f / 2) * 8 - 4, 3);
       }
@@ -395,10 +395,10 @@ export default class Officina extends Level {
     cx.fillStyle = "rgba(0,0,0,.25)"; rrect(cx, -12, -18, 28, 42, 8); cx.fill();
     cx.fillStyle = "#2b2b2b";
     for (const [wx, wy] of [[-15, -12], [11, -12], [-15, 9], [11, 9]]) { rrect(cx, wx, wy, 5, 11, 2); cx.fill(); }
-    cx.fillStyle = "#dd3d47"; rrect(cx, -11, -21, 22, 42, 8); cx.fill();
+    cx.fillStyle = "#9e2a3a"; rrect(cx, -11, -21, 22, 42, 8); cx.fill();
     cx.fillStyle = "#bfe3f5"; rrect(cx, -8, -11, 16, 9, 3); cx.fill();
-    cx.fillStyle = "#b02a35"; rrect(cx, -8, 3, 16, 10, 3); cx.fill();
-    cx.fillStyle = "#ffd34e"; circle(cx, -6, -19, 2.2); circle(cx, 6, -19, 2.2);
+    cx.fillStyle = "#7d1f2e"; rrect(cx, -8, 3, 16, 10, 3); cx.fill();
+    cx.fillStyle = "#e6cc8a"; circle(cx, -6, -19, 2.2); circle(cx, 6, -19, 2.2);
     cx.fillStyle = "#3e434c"; rrect(cx, -12, 18, 24, 4, 2); cx.fill();
     cx.restore();
   }

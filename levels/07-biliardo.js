@@ -11,7 +11,7 @@ const TW = 100, TH = 175, R = 3.2, RAIL = 7;
 // [x, y, raggio disegnato, raggio di cattura] — cattura generosa: il gioco deve essere facile
 const POCKETS = [[0, 0, 6.4, 9.5], [TW, 0, 6.4, 9.5], [0, TH / 2, 5.8, 7.5], [TW, TH / 2, 5.8, 7.5], [0, TH, 6.4, 9.5], [TW, TH, 6.4, 9.5]];
 const CUE_START = { x: 50, y: 135 };
-const COLORS = ["#f3b93a", "#2f78b7", "#dd3d47", "#7d4fa8", "#f07a2e", "#2f8a58"];
+const COLORS = ["#f3b93a", "#2f78b7", "#9e2a3a", "#7d4fa8", "#f07a2e", "#2f8a58"];
 const MAX_SPEED = 240;
 
 const CSS = `
@@ -28,8 +28,8 @@ const CSS = `
   font-family:var(--font-title); font-weight:600; font-size:.98rem; line-height:1.2; animation: bl-pop .3s cubic-bezier(.2,1.6,.4,1); }
 @keyframes bl-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
 .bl-row { display:flex; gap:8px; align-items:center; }
-.bl-power { flex:1; position:relative; height:40px; border-radius:999px; background:#fff; box-shadow: 0 3px 0 #ffd34e, var(--shadow-sm); touch-action:none; cursor:pointer; overflow:hidden; }
-.bl-power i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:linear-gradient(90deg, #4fc28b, #ffd34e, #ff5a5f); }
+.bl-power { flex:1; position:relative; height:40px; border-radius:999px; background:#fff; box-shadow: 0 3px 0 #e6cc8a, var(--shadow-sm); touch-action:none; cursor:pointer; overflow:hidden; }
+.bl-power i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:linear-gradient(90deg, #4fc28b, #e6cc8a, #ff5a5f); }
 .bl-power span { position:absolute; inset:0; display:grid; place-items:center; font-family:var(--font-title); font-weight:700; font-size:.85rem; color:var(--ink); text-shadow:0 1px 0 rgba(255,255,255,.8); pointer-events:none; }
 .bl-shoot { flex:none; padding:.65em 1em; font-size:1rem; }
 .bl-shoot:disabled { opacity:.5; }
@@ -350,7 +350,7 @@ export default class Biliardo extends Level {
       if (p.ghost) {
         cx.setLineDash([]); cx.strokeStyle = "rgba(255,255,255,.75)";
         cx.beginPath(); cx.arc(p.end.x, p.end.y, R, 0, Math.PI * 2); cx.stroke();
-        cx.strokeStyle = "#ffd34e"; cx.lineWidth = 0.9; cx.setLineDash([2, 1.6]);
+        cx.strokeStyle = "#e6cc8a"; cx.lineWidth = 0.9; cx.setLineDash([2, 1.6]);
         const L = 14 + 26 * this.power;
         cx.beginPath(); cx.moveTo(p.target.x, p.target.y); cx.lineTo(p.target.x + p.dir.x * L, p.target.y + p.dir.y * L); cx.stroke();
       }

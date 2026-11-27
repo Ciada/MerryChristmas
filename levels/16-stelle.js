@@ -44,7 +44,7 @@ const NEAR = 30; // raggio (px sullo schermo) per "toccare" una stella
 const CSS = `
 .st-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
 .st-say { min-height:2.4em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.st-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.st-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: st-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .st-say b { color:var(--red); }
 @keyframes st-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -52,7 +52,7 @@ const CSS = `
 .st-svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .st-bg circle { animation: st-tw 3s ease-in-out infinite; }
 @keyframes st-tw { 50% { opacity:.25; } }
-.st-line { stroke:#fff6d6; stroke-width:2.2; stroke-linecap:round; filter: drop-shadow(0 0 4px #ffd34e); }
+.st-line { stroke:#fff6d6; stroke-width:2.2; stroke-linecap:round; filter: drop-shadow(0 0 4px #e6cc8a); }
 .st-cons.heart.done .st-line { stroke:#ff9ac8; filter: drop-shadow(0 0 5px #ff5a9f); }
 .st-cons.done .st-line { animation: st-line .8s ease-out; }
 @keyframes st-line { 0% { stroke-width:5; } 100% { stroke-width:2.2; } }
@@ -60,7 +60,7 @@ const CSS = `
 .st-rubber { stroke:rgba(255,246,214,.55); stroke-width:1.6; stroke-dasharray:4 5; stroke-linecap:round; }
 .st-star { fill:#fff; }
 .st-star.lit { fill:#fff3b8; }
-.st-halo { fill:none; stroke:#ffd34e; stroke-width:2; opacity:0; }
+.st-halo { fill:none; stroke:#e6cc8a; stroke-width:2; opacity:0; }
 .st-halo.next { opacity:1; animation: st-halo 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes st-halo { 0%,100% { transform: scale(.7); opacity:1; } 50% { transform: scale(1.4); opacity:.3; } }
 .st-shoot { position:absolute; z-index:5; left:0; top:0; aspect-ratio:2/1; border:0; background:none; padding:0; cursor:pointer; }

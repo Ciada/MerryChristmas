@@ -14,7 +14,7 @@ const VEINS = {
   oak: "M30 55 L30 10 M30 22 L40 16 M30 22 L20 16 M30 32 L42 28 M30 32 L18 28 M30 42 L38 44 M30 42 L22 44",
   birch: "M30 55 L30 10 M30 22 L40 16 M30 22 L20 16 M30 34 L42 26 M30 34 L18 26 M30 44 L38 38 M30 44 L22 38",
 };
-const GOOD = [["#dd3d47", "#a8242f"], ["#f07a2e", "#c25516"], ["#f3b93a", "#c98b16"], ["#e8532e", "#b33a19"]];
+const GOOD = [["#9e2a3a", "#7d1f2e"], ["#f07a2e", "#c25516"], ["#f3b93a", "#b38f4a"], ["#e8532e", "#b33a19"]];
 const DRY = [["#9b7b56", "#6d5136"], ["#8a6a4a", "#5e4630"], ["#a68b6a", "#76603f"]];
 
 let uid = 0;
@@ -50,14 +50,14 @@ const SCENE = `<svg class="fg-bg" viewBox="0 0 400 600" preserveAspectRatio="xMi
   <g fill="#e07a2e"><path d="M40 400 l18 -60 l18 60 Z"/><path d="M90 392 l14 -48 l14 48 Z"/><path d="M300 380 l18 -62 l18 62 Z"/><path d="M350 386 l14 -50 l14 50 Z"/></g>
   <g fill="#f3b93a"><path d="M66 404 l12 -42 l12 42 Z"/><path d="M330 392 l12 -44 l12 44 Z"/><path d="M250 384 l12 -40 l12 40 Z"/></g>
   <path d="M0 470 C100 440 200 460 280 452 C340 446 380 440 400 444 L400 600 L0 600 Z" fill="#c98a4a"/>
-  <g fill="#dd3d47" opacity=".7"><ellipse cx="60" cy="520" rx="6" ry="3"/><ellipse cx="150" cy="540" rx="5" ry="3"/><ellipse cx="300" cy="510" rx="6" ry="3"/><ellipse cx="350" cy="560" rx="5" ry="3"/></g>
+  <g fill="#9e2a3a" opacity=".7"><ellipse cx="60" cy="520" rx="6" ry="3"/><ellipse cx="150" cy="540" rx="5" ry="3"/><ellipse cx="300" cy="510" rx="6" ry="3"/><ellipse cx="350" cy="560" rx="5" ry="3"/></g>
   <g fill="#f3b93a" opacity=".8"><ellipse cx="100" cy="500" rx="5" ry="3"/><ellipse cx="230" cy="560" rx="6" ry="3"/><ellipse cx="270" cy="530" rx="5" ry="2.5"/></g>
 </svg>`;
 
 const CSS = `
 .fg-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
 .fg-say { min-height:2.4em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.fg-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.fg-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: fg-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .fg-say b { color:var(--red); }
 @keyframes fg-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -104,8 +104,8 @@ export default class Foglie extends Level {
       <div class="fg-scene">${SCENE}
         <div class="fg-bouquet">
           <svg class="stems" viewBox="0 0 30 30"><path d="M15 0 L9 30 M15 0 L13 30 M15 0 L17 30 M15 0 L21 30" stroke="#6d4a31" stroke-width="2.4" stroke-linecap="round"/></svg>
-          <svg class="ribbon" viewBox="0 0 44 36"><path d="M22 18 C12 4 2 6 4 16 C6 26 16 24 22 18 Z M22 18 C32 4 42 6 40 16 C38 26 28 24 22 18 Z" fill="#dd3d47"/>
-            <path d="M20 20 L12 36 L18 33 L21 36 L23 21 Z M24 20 L32 36 L26 33 L23 36 L21 21 Z" fill="#b02a35"/><circle cx="22" cy="18" r="5" fill="#b02a35"/></svg>
+          <svg class="ribbon" viewBox="0 0 44 36"><path d="M22 18 C12 4 2 6 4 16 C6 26 16 24 22 18 Z M22 18 C32 4 42 6 40 16 C38 26 28 24 22 18 Z" fill="#9e2a3a"/>
+            <path d="M20 20 L12 36 L18 33 L21 36 L23 21 Z M24 20 L32 36 L26 33 L23 36 L21 21 Z" fill="#7d1f2e"/><circle cx="22" cy="18" r="5" fill="#7d1f2e"/></svg>
         </div>
       </div>
     </div>`);

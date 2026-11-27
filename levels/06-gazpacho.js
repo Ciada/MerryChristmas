@@ -25,9 +25,9 @@ const BLENDER = `<svg viewBox="0 0 140 220" xmlns="http://www.w3.org/2000/svg" a
   <path d="M38 40 L46 136" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
   <g class="blade" transform="translate(70 140)"><path d="M-16 -2 L16 2 M-2 -9 L2 9" stroke="#7d868e" stroke-width="4" stroke-linecap="round"/><circle r="3" fill="#5d666e"/></g>
   <rect x="26" y="14" width="88" height="18" rx="7" fill="#3e434c"/><rect x="60" y="6" width="20" height="10" rx="4" fill="#3e434c"/>
-  <path d="M32 148 L108 148 L118 204 Q70 214 22 204 Z" fill="#dd3d47"/>
-  <path d="M32 148 L108 148 L110 160 L30 160 Z" fill="#b02a35"/>
-  <circle class="btn-on" cx="70" cy="184" r="10" fill="#fff"/><circle cx="70" cy="184" r="5" fill="#ffd34e"/>
+  <path d="M32 148 L108 148 L118 204 Q70 214 22 204 Z" fill="#9e2a3a"/>
+  <path d="M32 148 L108 148 L110 160 L30 160 Z" fill="#7d1f2e"/>
+  <circle class="btn-on" cx="70" cy="184" r="10" fill="#fff"/><circle cx="70" cy="184" r="5" fill="#e6cc8a"/>
 </svg>`;
 
 const BOWL = `<svg viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">
@@ -46,7 +46,7 @@ const CSS = `
     linear-gradient(90deg, rgba(79,155,224,.12) 1px, transparent 1px) 0 0 / 34px 34px,
     linear-gradient(rgba(79,155,224,.12) 1px, transparent 1px) 0 0 / 34px 34px; }
 .gz-say { min-height:2.7em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.gz-say span { background:#fff; border-radius:16px; padding:6px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.gz-say span { background:#fff; border-radius:16px; padding:6px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1.02rem; line-height:1.25; animation: gz-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .gz-say b { color:var(--red); }
 @keyframes gz-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -68,13 +68,13 @@ const CSS = `
 .gz-blender svg.gz-ring.on { display:block; }
 .gz-ring circle { fill:none; stroke-width:8; }
 .gz-ring .bg { stroke:rgba(255,255,255,.8); }
-.gz-ring .fg { stroke:#ffd34e; stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; }
+.gz-ring .fg { stroke:#e6cc8a; stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; }
 .gz-hold { position:absolute; z-index:3; left:50%; bottom:2px; transform:translateX(-50%); white-space:nowrap;
-  background:#ffd34e; color:var(--red-deep); border-radius:999px; padding:4px 12px; font-family:var(--font-title); font-weight:700; font-size:.85rem;
-  box-shadow:0 2px 0 #c98b16; pointer-events:none; }
+  background:#e6cc8a; color:var(--red-deep); border-radius:999px; padding:4px 12px; font-family:var(--font-title); font-weight:700; font-size:.85rem;
+  box-shadow:0 2px 0 #b38f4a; pointer-events:none; }
 .gz-shelf { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
 .gz-tile { position:relative; border:0; border-radius:16px; background:#fff; padding:6px 2px 5px; cursor:grab; touch-action:none;
-  box-shadow:0 4px 0 #ffd34e, var(--shadow-sm); display:flex; flex-direction:column; align-items:center; gap:1px;
+  box-shadow:0 4px 0 #e6cc8a, var(--shadow-sm); display:flex; flex-direction:column; align-items:center; gap:1px;
   font-family:var(--font-title); font-weight:600; font-size:.68rem; line-height:1.05; color:var(--ink); }
 .gz-tile .e { font-size:1.9rem; line-height:1.15; }
 .gz-tile.used { visibility:hidden; }
@@ -89,7 +89,7 @@ const CSS = `
 .gz-bowl .soup { transition: rx .5s ease, ry .5s ease; }
 .gz-bowl.full .garnish { opacity:1; transition: opacity .3s .4s; }
 .gz-bowl.next { animation: gz-pop .35s both, gz-ready 1s ease-in-out .4s infinite; }
-.gz-over { position:absolute; inset:0; z-index:30; display:grid; place-items:center; background:rgba(142,31,42,.28); padding:16px; }
+.gz-over { position:absolute; inset:0; z-index:30; display:grid; place-items:center; background:rgba(94,20,34,.28); padding:16px; }
 .gz-over .box { background:#fff; border-radius:24px; padding:20px; text-align:center; max-width:340px; box-shadow:var(--shadow);
   font-family:var(--font-title); font-weight:600; font-size:1.15rem; line-height:1.3; animation: gz-pop .35s cubic-bezier(.2,1.6,.4,1); }
 .gz-over .box p { margin:0 0 14px; }

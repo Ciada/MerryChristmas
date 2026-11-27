@@ -43,7 +43,7 @@ const UMBRELLA = `
     <path d="M87 138 L104 84" stroke="#6d4a31" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M98 112 C96 100 102 80 112 64 C114 82 110 102 104 116 Z" fill="#2f8a58"/>
     <path d="M101 112 C102 98 106 82 112 64" stroke="#1d6040" stroke-width="1.5" fill="none"/>
-    <path d="M97 112 L105 116" stroke="#ffd34e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M97 112 L105 116" stroke="#e6cc8a" stroke-width="3" stroke-linecap="round"/>
     <path d="M112 64 L115 56" stroke="#6d4a31" stroke-width="2.5" stroke-linecap="round"/>
     <circle cx="87" cy="135" r="5" fill="#f6d5c1"/>
   </g>`;
@@ -55,14 +55,14 @@ const CSS = `
 .af-map svg { height:150px; width:auto; flex:none; overflow:visible; }
 .af-map .land { fill:#33406b; stroke:#4d5c8c; stroke-width:2; stroke-linejoin:round; }
 .af-map .dot { fill:#56628c; transition: fill .3s, r .3s; }
-.af-map .dot.on { fill:#ffd34e; animation: af-twinkle 1.2s ease-in-out infinite; }
+.af-map .dot.on { fill:#e6cc8a; animation: af-twinkle 1.2s ease-in-out infinite; }
 @keyframes af-twinkle { 50% { fill:#fff3b8; } }
 .af-map.ovation svg { animation: af-jump .5s ease-in-out infinite; }
 @keyframes af-jump { 50% { transform: translateY(-5px) scale(1.03); } }
 .af-side { flex:1; min-width:0; color:#fff; }
-.af-side .lbl { font-family:var(--font-title); font-weight:700; font-size:.95rem; line-height:1.15; color:#ffd34e; }
+.af-side .lbl { font-family:var(--font-title); font-weight:700; font-size:.95rem; line-height:1.15; color:#e6cc8a; }
 .af-bar { margin-top:8px; height:16px; border-radius:999px; background:#121a33; overflow:hidden; box-shadow: inset 0 2px 3px rgba(0,0,0,.4); }
-.af-bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, #4fc28b, #ffd34e, #ff5a5f);
+.af-bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, #4fc28b, #e6cc8a, #ff5a5f);
   transition: width .9s cubic-bezier(.3,1.3,.5,1); }
 .af-pct { margin-top:6px; font-family:var(--font-title); font-weight:700; font-size:1.5rem; }
 .af-react { margin-top:4px; font-size:.85rem; line-height:1.2; min-height:2.4em; opacity:.95; }
@@ -86,10 +86,10 @@ const CSS = `
 .af-answers { width:100%; max-width:420px; display:flex; flex-direction:column; gap:9px; }
 .af-ans { border:0; border-radius:18px; padding:12px 14px; cursor:pointer; text-align:left;
   background:#fff; color:var(--ink); font-family:var(--font-title); font-weight:600; font-size:1.02rem; line-height:1.2;
-  box-shadow: 0 4px 0 #ffd34e, var(--shadow-sm); display:flex; gap:10px; align-items:center;
+  box-shadow: 0 4px 0 #e6cc8a, var(--shadow-sm); display:flex; gap:10px; align-items:center;
   animation: af-pop .3s cubic-bezier(.2,1.6,.4,1) both; }
 .af-ans b { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--red); color:#fff; font-size:.9rem; }
-.af-ans:active { transform: translateY(3px); box-shadow: 0 1px 0 #ffd34e, var(--shadow-sm); }
+.af-ans:active { transform: translateY(3px); box-shadow: 0 1px 0 #e6cc8a, var(--shadow-sm); }
 .af-ans:disabled { animation:none; opacity:.45; }
 .af-ans.picked { opacity:1; background:#fff6d6; }
 .af-clap { position:absolute; pointer-events:none; font-size:1.6rem; animation: af-clap 1.1s ease-out forwards; z-index:6; }

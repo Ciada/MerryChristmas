@@ -22,7 +22,7 @@ const HOUSES = ["#f3b93a", "#e8532e", "#f07db1", "#f6efe2", "#e0a24b", "#d65b5b"
 const CSS = `
 .lg-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
 .lg-say { min-height:2.4em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
-.lg-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(221,61,71,.25), var(--shadow-sm);
+.lg-say span { background:#fff; border-radius:16px; padding:5px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: lg-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .lg-say b { color:var(--red); }
 @keyframes lg-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
@@ -35,7 +35,7 @@ const CSS = `
 .lg-frame i:nth-child(3) { left:-2px; bottom:-2px; border-right:0; border-top:0; border-radius:0 0 0 6px; }
 .lg-frame i:nth-child(4) { right:-2px; bottom:-2px; border-left:0; border-top:0; border-radius:0 0 6px 0; }
 .lg-frame b { position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; border:2px solid rgba(255,255,255,.8); }
-.lg-frame.ok i { border-color:#ffd34e; }
+.lg-frame.ok i { border-color:#e6cc8a; }
 .lg-frame.ok { box-shadow: 0 0 0 9999px rgba(0,0,0,.1), 0 0 18px rgba(255,211,78,.9); }
 .lg-flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
 .lg-flash.go { animation: lg-flash .45s ease-out; }
@@ -45,11 +45,11 @@ const CSS = `
 .lg-shots span { width:30px; height:36px; border-radius:4px; background:#fff; box-shadow:var(--shadow-sm); display:grid; place-items:center; font-size:.9rem; opacity:.45; }
 .lg-shots span.on { opacity:1; background:#fff6d6; }
 .lg-light { flex:1; min-width:0; font-family:var(--font-title); font-weight:700; font-size:.92rem; color:var(--ink); text-align:center; }
-.lg-light.gold { color:#c98b16; }
+.lg-light.gold { color:#b38f4a; }
 .lg-shoot { width:76px; height:76px; border-radius:50%; border:6px solid #fff; background:var(--red); color:#fff; font-size:1.9rem; cursor:pointer;
   box-shadow: 0 0 0 3px var(--red), 0 5px 0 3px var(--red-deep), var(--shadow); flex:none; }
 .lg-shoot:active { transform: translateY(3px); }
-.lg-pol { position:absolute; inset:0; z-index:30; display:grid; place-items:center; padding:20px; background:rgba(120,20,32,.45); }
+.lg-pol { position:absolute; inset:0; z-index:30; display:grid; place-items:center; padding:20px; background:rgba(70,14,26,.45); }
 .lg-pol .box { width:min(100%, 300px); text-align:center; animation: lg-card .6s cubic-bezier(.2,1.3,.4,1) both; }
 .lg-pol .box .polaroid { transform: rotate(-3deg); }
 .lg-pol h3 { margin:0 0 10px; color:#fff; font-family:var(--font-title); font-size:1.4rem; text-shadow:0 2px 0 rgba(0,0,0,.2); }
@@ -285,7 +285,7 @@ export default class Liguria extends Level {
     cx.fillStyle = rgb(mix([170, 80, 60], [70, 40, 40], night)); cx.beginPath(); cx.moveTo(bx - 3, by); cx.lineTo(bx + W * 0.025, by - 22); cx.lineTo(bx + W * 0.05 + 3, by); cx.fill();
     cx.fillStyle = "#3d3733"; cx.fillRect(bx + W * 0.015, by + 12, W * 0.02, 12);
     // barchette
-    for (const [bxp, byp, col] of [[0.22, 0.72, "#dd3d47"], [0.52, 0.8, "#4f9be0"], [0.82, 0.74, "#f3b93a"]]) {
+    for (const [bxp, byp, col] of [[0.22, 0.72, "#9e2a3a"], [0.52, 0.8, "#4f9be0"], [0.82, 0.74, "#f3b93a"]]) {
       const x = bxp * W, y = byp * H + Math.sin(performance.now() / 700 + bxp * 10) * 2;
       cx.fillStyle = col; cx.beginPath(); cx.moveTo(x - 20, y); cx.lineTo(x + 20, y); cx.lineTo(x + 14, y + 8); cx.lineTo(x - 14, y + 8); cx.closePath(); cx.fill();
       cx.fillStyle = "#fff"; cx.fillRect(x - 6, y - 7, 10, 7);
