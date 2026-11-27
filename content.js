@@ -17,6 +17,7 @@ export const CONTENT = {
   levels: [
     {
       id: 1,
+      icon: "👃",
       title: "Boop!",
       intro: "Tocca il nasino. Servono 10 boop!",
       memory: {
@@ -26,6 +27,7 @@ export const CONTENT = {
     },
     {
       id: 2,
+      icon: "🐶",
       title: "Il cane che fa bau",
       intro: "Trascina ogni verso sul cane del suo paese.",
       memory: {
@@ -35,60 +37,70 @@ export const CONTENT = {
     },
     {
       id: 3,
+      icon: "✏️",
       title: "Collo o colo?",
       intro: "Scegli la parola giusta. Attento alle doppie! Ne servono 6 su 8.",
       memory: { photo: "assets/photos/doppie.jpg", caption: "Le doppie: messe e tolte a caso, con amore." },
     },
     {
       id: 4,
+      icon: "🛏️",
       title: "Attento ai chiodi",
       intro: "Porta Giada a letto al buio. Occhio ai chiodi!",
       memory: { photo: "assets/photos/chiodi.jpg", caption: "Non ci sono chiodi per terra. Forse." },
     },
     {
       id: 5,
+      icon: "☂️",
       title: "Intervista davanti a tutta l'Africa",
       intro: "Rispondi all'intervista. Tutta l'Africa ti guarda!",
       memory: { photo: "assets/photos/africa.jpg", caption: "Un ombrello, un microfono, un continente intero." },
     },
     {
       id: 6,
+      icon: "🍅",
       title: "Gazpacho express",
       intro: "Gli ospiti arrivano! Prepara il gazpacho.",
       memory: { photo: "assets/photos/gazpacho.jpg", caption: "Il summer party e il tuo gazpacho." },
     },
     {
       id: 7,
+      icon: "🎱",
       title: "Il colpo da maestro",
       intro: "Dì a Giada dove tirare. 3 palle in buca!",
       memory: { photo: "assets/photos/biliardo.jpg", caption: "Mi dicevi dove colpire. E funzionava." },
     },
     {
       id: 8,
+      icon: "🏎️",
       title: "Officina RC",
       intro: "Costruisci la macchinina e guidala al traguardo.",
       memory: { photo: "assets/photos/rc.jpg", caption: "Costruire cose insieme è il nostro gioco preferito." },
     },
     {
       id: 9,
+      icon: "⛰️",
       title: "Salva Giada in montagna",
       intro: "Aiuta Giada ad arrivare in cima!",
       memory: { photo: "assets/photos/montagna.jpg", caption: "La montagna, e io senza fiato." },
     },
     {
       id: 10,
+      icon: "🚗",
       title: "Strada per il Nivolet",
       intro: "Guida sui tornanti. Attento alle marmotte!",
       memory: { photo: "assets/photos/nivolet.jpg", caption: "Quest'estate, sempre in montagna con te." },
     },
     {
       id: 11,
+      icon: "🍂",
       title: "Le foglie più belle",
       intro: "Raccogli solo le foglie belle. Ne servono 12.",
       memory: { photo: "assets/photos/foglie.jpg", caption: "Le foglie più belle dell'autunno." },
     },
     {
       id: 12,
+      icon: "🌅",
       title: "Tramonto in Liguria",
       intro: "Scatta 3 foto perfette al tramonto.",
       memory: { photo: "assets/photos/liguria-1.jpg", caption: "Il mare, gli amici, le foto più belle." },
@@ -96,24 +108,45 @@ export const CONTENT = {
     },
     {
       id: 13,
+      icon: "🎭",
       title: "A teatro",
       intro: "Giada dorme. Tieni la sua testa sulla tua spalla.",
       memory: { photo: "assets/photos/teatro.jpg", caption: "A teatro mi addormento sempre su di te." },
     },
     {
       id: 14,
+      icon: "🌿",
       title: "La corona d'alloro",
       intro: "Costruisci la corona con le foglie di alloro.",
       memory: { photo: "assets/photos/laurea.jpg", caption: "Dottore! La corona che ti mancava." },
     },
     {
       id: 15,
+      icon: "✨",
       title: "Le stelle di Ceresole",
       intro: "Unisci le stelle. Segui il luccichio.",
       memory: { photo: "assets/photos/ceresole.jpg", caption: "Le stelle sul lago di Ceresole." },
       initials: ["B", "G"],
     },
   ],
+
+  // ---------------------------------------------------------------------
+  //  CALENDARIO DELL'AVVENTO — si apre una casella nuova ogni giorno.
+  //  startDate: null = il giorno in cui apre il gioco per la prima volta,
+  //  oppure una data fissa, es. "2026-12-10" (casella 1 quel giorno, la 15 il 24).
+  // ---------------------------------------------------------------------
+  calendar: {
+    startDate: null,
+    subtitle: "Il nostro calendario dell'avvento",
+    today: "Oggi si apre la casella {n} ✨",
+    tomorrow: "Domani si apre la casella {n} ❄",
+    later: "La casella {n} si apre tra {d} giorni ❄",
+    lockedDay: "Ancora chiusa! Si apre domani ✨",
+    lockedDays: "Ancora chiusa! Si apre tra {d} giorni ✨",
+    lockedPrev: "Prima apri la casella {n}!",
+    finaleReady: "Tutte aperte! Apri il regalo 🎁",
+    finaleLocked: "Il regalo si apre dopo la casella 15 ✨",
+  },
 
   // Testi del livello 2 (puoi cambiarli qui)
   dogs: {

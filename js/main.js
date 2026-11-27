@@ -5,6 +5,7 @@ import { Sfx } from "./audio.js";
 import { celebrate } from "./fx.js";
 import { el, esc, onLongPress, showMemoryCard } from "./ui.js";
 import { renderMap } from "./map.js";
+import { isPlayable } from "./calendar.js";
 import { renderGallery } from "./gallery.js";
 import { renderFinale } from "./finale.js";
 import { loadLevel } from "../levels/index.js";
@@ -37,7 +38,7 @@ async function route() {
   let m;
   if ((m = h.match(/^#\/livello\/(\d+)$/))) {
     const id = +m[1];
-    if (id < 1 || id > TOTAL || !Save.isUnlocked(id)) return go("#/");
+    if (id < 1 || id > TOTAL || !isPlayable(id)) return go("#/");
     return playLevel(id);
   }
   if (h === "#/finale") {

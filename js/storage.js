@@ -1,6 +1,6 @@
 // Salvataggio progressi in localStorage (con fallback in memoria se non disponibile)
 const KEY = "ilnostroanno.v1";
-const defaults = () => ({ completed: [], sound: true, finaleSeen: false, introSeen: [] });
+const defaults = () => ({ completed: [], sound: true, finaleSeen: false, introSeen: [], startDay: null, allDays: false });
 
 let state = load();
 
@@ -39,6 +39,10 @@ export const Save = {
   introSeen: (id) => state.introSeen.includes(id),
   markIntro(id) { if (!state.introSeen.includes(id)) { state.introSeen.push(id); persist(); } },
   setSound(on) { state.sound = !!on; persist(); },
+  /** giorno di partenza del calendario (fissato alla prima apertura) */
+  ensureStart(today) { if (!state.startDay) { state.startDay = today; persist(); } return state.startDay; },
+  /** modalità prova: tutte le caselle aperte senza aspettare i giorni */
+  setAllDays(on) { state.allDays = !!on; persist(); },
   setFinaleSeen() { state.finaleSeen = true; persist(); },
   reset() { const sound = state.sound; state = { ...defaults(), sound }; persist(); },
 };

@@ -18,12 +18,20 @@ poi apri <http://localhost:5180>. Questo server disattiva la cache, così vedi s
 
 Sul PC puoi simulare il telefono: F12 → icona "dispositivo" → 390×844.
 
+## Calendario dell'avvento
+
+Le 15 caselle si aprono **una al giorno**, in ordine: la casella 1 il primo giorno, la 2 il giorno dopo e così via
+(se salta un giorno, le recupera dopo). Il primo giorno è quello in cui apre il gioco per la prima volta,
+oppure una data fissa in `content.js` → `calendar.startDate` (es. `"2026-12-10"`: la casella 15 arriva il 24).
+Le caselle superate restano aperte e mostrano la foto del ricordo.
+
 ## Trucchi per i test
 
 | Dove | Come | Effetto |
 |---|---|---|
 | Dentro un livello | tieni premuto il **titolo del livello** 3 secondi | vinci il livello |
-| Mappa | tieni premuto il **titolo "Il nostro anno"** 3 secondi | salta il livello corrente |
+| Calendario | tieni premuto il **titolo "Il nostro anno"** 3 secondi | supera la casella corrente (anche se non è ancora il suo giorno) |
+| Calendario | tieni premuto il **sottotitolo** 3 secondi | modalità prova: tutte le caselle aperte senza aspettare i giorni (di nuovo per tornare normale) |
 | Galleria ricordi | link in fondo "Ricomincia da capo" | azzera i progressi |
 
 Livello 1 da tastiera: Spazio/Invio = boop.
@@ -41,7 +49,8 @@ index.html          pagina unica
 content.js          TESTI E FOTO (da modificare)
 css/style.css       stile globale
 js/main.js          motore: routing, avvio livelli, vittoria, card ricordo
-js/map.js           mappa a sentiero innevato
+js/map.js           calendario dell'avvento (caselle sul paesino innevato)
+js/calendar.js      una casella al giorno: date e sblocchi
 js/finale.js        busta + lettera + premio
 js/gallery.js       galleria dei ricordi
 js/characters.js    personaggi SVG (Giada, lui, cani)
