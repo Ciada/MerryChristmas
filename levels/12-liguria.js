@@ -2,7 +2,13 @@
 // Lui trascina il mirino per inquadrare e scatta nel momento giusto: sole dentro l'inquadratura e luce dorata.
 // Servono 3 foto perfette; dopo ognuna compare una vera foto (extraPhotos del livello) in una polaroid.
 import { Level } from "./base.js";
-import { el, esc, pick, polaroid } from "../js/ui.js";
+import { el, esc, pick, polaroid, rand } from "../js/ui.js";
+import { giadaSVG } from "../js/characters.js";
+
+// pose di Giada: umore del viso, inclinazione; "blink" = occhi chiusi (foto da rifare)
+const POSES = [
+  { mood: "smile", rot: -6 }, { mood: "happy", rot: 5 }, { mood: "laugh", rot: 0 }, { mood: "smile", rot: 8 }, { mood: "happy", rot: -3 },
+];
 
 const CYCLE = 11;                 // secondi per un tramonto completo
 const GOLD = [0.45, 0.74];        // finestra della luce dorata (avanzamento del sole 0..1)
@@ -28,6 +34,11 @@ const CSS = `
 @keyframes lg-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
 .lg-scene { position:relative; flex:1; min-height:0; width:100%; max-width:440px; border-radius:20px; overflow:hidden; box-shadow:var(--shadow); touch-action:none; cursor:grab; }
 .lg-scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.lg-giada { position:absolute; left:42%; bottom:5%; height:31%; aspect-ratio:120/200; transform:translateX(-50%); pointer-events:none; }
+.lg-giada .pose { width:100%; height:100%; transform-origin:50% 100%; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.lg-giada .pose svg { width:100%; height:100%; display:block; filter: drop-shadow(0 4px 3px rgba(40,10,10,.3)); }
+.lg-giada.hop .pose { animation: lg-hop .35s ease; }
+@keyframes lg-hop { 50% { translate: 0 -6%; } }
 .lg-frame { position:absolute; left:0; top:0; pointer-events:none; border-radius:6px; box-shadow: 0 0 0 9999px rgba(0,0,0,.18); }
 .lg-frame i { position:absolute; width:22px; height:22px; border:4px solid #fff; }
 .lg-frame i:nth-child(1) { left:-2px; top:-2px; border-right:0; border-bottom:0; border-radius:6px 0 0 0; }
@@ -69,12 +80,13 @@ export default class Liguria extends Level {
     this.shots = 0;
     this.t = 0.12;            // avanzamento del tramonto (0..1), poi ricomincia
     this.running = false;
-    this.frame = { cx: 0.5, cy: 0.45 };
+    this.frame = { cx: 0.53, cy: 0.53 };
+    this.pose = POSES[0]; this.blink = false; this.poseT = 1.5;
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const wrap = el(`<div class="lg-wrap">
       <div class="lg-say"></div>
-      <div class="lg-scene"><canvas></canvas><div class="lg-frame"><i></i><i></i><i></i><i></i><b></b></div><div class="lg-flash"></div></div>
+      <div class="lg-scene"><canvas></canvas><div class="lg-giada"><div class="pose">${giadaSVG({ mood: "smile" })}</div></div><div class="lg-frame"><i></i><i></i><i></i><i></i><b></b></div><div class="lg-flash"></div></div>
       <div class="lg-bottom">
         <div class="lg-shots">${Array.from({ length: this.need }, () => `<span>📷</span>`).join("")}</div>
         <div class="lg-light"></div>
@@ -85,6 +97,8 @@ export default class Liguria extends Level {
     this.wrap = wrap;
     this.sayBox = wrap.querySelector(".lg-say");
     this.scene = wrap.querySelector(".lg-scene");
+    this.giada = wrap.querySelector(".lg-giada");
+    this.poseEl = wrap.querySelector(".lg-giada .pose");
     this.canvas = wrap.querySelector("canvas");
     this.frameEl = wrap.querySelector(".lg-frame");
     this.flash = wrap.querySelector(".lg-flash");
@@ -121,7 +135,7 @@ export default class Liguria extends Level {
     this.fit();
     this._ro = new ResizeObserver(() => this.fit());
     this._ro.observe(this.scene);
-    this.loop((dt) => { if (this.running) this.t += dt / CYCLE; if (this.t > 1.08) this.t = 0.05; this.draw(); this.updateLight(); });
+    this.loop((dt) => { if (this.running) { this.t += dt / CYCLE; this.posing(dt); } if (this.t > 1.08) this.t = 0.05; this.draw(); this.updateLight(); });
     this.hud(`📸 Foto perfette: 0/${this.need}`);
   }
 
@@ -139,7 +153,8 @@ export default class Liguria extends Level {
     this.W = r.width; this.H = r.height; this.dpr = dpr;
     this.canvas.width = Math.round(r.width * dpr);
     this.canvas.height = Math.round(r.height * dpr);
-    this.fw = 0.5; this.fh = Math.min(0.36, (this.W * 0.5 * 0.8) / this.H);
+    // inquadratura verticale (ritratto): ci stanno Giada e il sole
+    this.fw = 0.56; this.fh = Math.min(0.46, (this.W * 0.56 * 1.3) / this.H);
     this.setFrame(this.frame.cx, this.frame.cy);
   }
 
@@ -164,23 +179,53 @@ export default class Liguria extends Level {
     return Math.abs(s.x - this.frame.cx) < hw - 0.02 && s.y > this.frame.cy - hh + 0.01 && s.y < this.frame.cy + hh;
   }
 
+  /** Giada cambia posa ogni tanto; a volte chiude gli occhi per un attimo */
+  posing(dt) {
+    this.poseT -= dt;
+    if (this.poseT > 0) return;
+    if (!this.blink && Math.random() < 0.3) {
+      this.blink = true; this.poseT = 0.6;
+      this.setPose({ ...this.pose, mood: "sleep" });
+      return;
+    }
+    this.blink = false;
+    let next; do { next = pick(POSES); } while (next === this.pose && POSES.length > 1);
+    this.pose = next; this.poseT = rand(1.6, 2.6);
+    this.setPose(next, true);
+    if (Math.random() < 0.35 && this.cfg.poses) this.say(pick(this.cfg.poses));
+  }
+  setPose(p, hop = false) {
+    this.poseEl.innerHTML = giadaSVG({ mood: p.mood });
+    this.poseEl.style.transform = `rotate(${p.rot}deg)`;
+    if (hop) { this.giada.classList.remove("hop"); void this.giada.offsetWidth; this.giada.classList.add("hop"); }
+  }
+  giadaInFrame() {
+    const g = this.giada.getBoundingClientRect(), s = this.scene.getBoundingClientRect();
+    if (!g.width) return false;
+    const hx = (g.left + g.width / 2 - s.left) / s.width, hy = (g.top + g.height * 0.26 - s.top) / s.height;
+    const hw = this.fw / 2, hh = this.fh / 2;
+    return Math.abs(hx - this.frame.cx) < hw - 0.04 && hy > this.frame.cy - hh + 0.03 && hy < this.frame.cy + hh - 0.03;
+  }
+
   light() { return this.t < GOLD[0] ? "early" : this.t > GOLD[1] ? "late" : "gold"; }
 
   updateLight() {
     const l = this.light();
     const txt = l === "gold" ? "✨ luce dorata!" : l === "early" ? "☀️ troppa luce" : "🌙 poca luce";
     if (txt !== this._lt) { this._lt = txt; this.lightEl.textContent = txt; this.lightEl.classList.toggle("gold", l === "gold"); }
-    this.frameEl.classList.toggle("ok", l === "gold" && this.sunInFrame());
+    this.frameEl.classList.toggle("ok", l === "gold" && this.sunInFrame() && this.giadaInFrame() && !this.blink);
   }
 
   shoot() {
     if (!this.running || this.won) return;
     this.ctx.sfx.shutter();
     this.flash.classList.remove("go"); void this.flash.offsetWidth; this.flash.classList.add("go");
+    if (!this.giadaInFrame()) return this.say(this.cfg.noGiada || "Non mi vedi!");
     if (!this.sunInFrame()) return this.say(this.cfg.noSun || "Il sole non c'è!");
     const l = this.light();
     if (l === "early") return this.say(this.cfg.tooEarly || "Troppa luce!");
     if (l === "late") return this.say(this.cfg.tooLate || "Troppo buio!");
+    if (this.blink) return this.say(this.cfg.blink || "Ho chiuso gli occhi!");
     // foto perfetta!
     this.running = false;
     const i = this.shots++;
@@ -195,6 +240,7 @@ export default class Liguria extends Level {
       ov.remove();
       if (this.shots >= this.need) return this.finish();
       this.t = 0.12; // il giorno dopo, un altro tramonto
+      this.blink = false; this.setPose(this.pose);
       this.running = true;
       this.say(this.cfg.start);
     });
@@ -290,6 +336,11 @@ export default class Liguria extends Level {
       cx.fillStyle = col; cx.beginPath(); cx.moveTo(x - 20, y); cx.lineTo(x + 20, y); cx.lineTo(x + 14, y + 8); cx.lineTo(x - 14, y + 8); cx.closePath(); cx.fill();
       cx.fillStyle = "#fff"; cx.fillRect(x - 6, y - 7, 10, 7);
     }
+    // terrazza con la balaustra in primo piano (qui sta Giada)
+    const ty = H * 0.9;
+    cx.fillStyle = rgb(mix([233, 214, 186], [110, 90, 100], night)); cx.fillRect(0, ty, W, H - ty);
+    cx.fillStyle = rgb(mix([214, 190, 160], [90, 75, 85], night)); cx.fillRect(0, ty, W, 6);
+    for (let x = 6; x < W; x += 18) { cx.fillStyle = rgb(mix([222, 200, 170], [95, 80, 90], night)); cx.fillRect(x, ty + 9, 8, H - ty - 9); }
   }
 }
 

@@ -101,8 +101,8 @@ export const CONTENT = {
     {
       id: 12,
       icon: "🌅",
-      title: "Tramonto in Liguria",
-      intro: "Scatta 3 foto perfette al tramonto.",
+      title: "La foto perfetta al tramonto",
+      intro: "Fai a Giada la foto perfetta: lei, il sole e la luce dorata. Ne servono 3!",
       memory: { photo: "assets/photos/liguria-1.jpg", caption: "Il mare, gli amici, le foto più belle." },
       extraPhotos: ["assets/photos/liguria-1.jpg", "assets/photos/liguria-2.jpg", "assets/photos/liguria-3.jpg"],
     },
@@ -313,7 +313,10 @@ export const CONTENT = {
   // Livello 12 — Tramonto in Liguria. Dopo ogni foto perfetta compare una vera foto (extraPhotos del livello 12).
   liguria: {
     need: 3,
-    start: "Inquadra il sole e scatta con la luce dorata!",
+    start: "Fammi la foto perfetta: io, il sole e la luce dorata!",
+    noGiada: "Non mi vedi! Inquadra anche me!",
+    blink: "Ho chiuso gli occhi! Rifalla!",
+    poses: ["Così?", "E così?", "Il mio lato migliore!", "Prendi anche il sole!", "Sto sorridendo abbastanza?"],
     tooEarly: "Troppa luce! Aspetta che il sole scenda.",
     tooLate: "Ormai è buio… aspetta il prossimo tramonto!",
     noSun: "Il sole non è nell'inquadratura!",
