@@ -5,6 +5,7 @@
 //         Sull'erba rallenta, niente "game over".
 import { Level } from "./base.js";
 import { el, esc, pick, shuffle } from "../js/ui.js";
+import { tr } from "../js/i18n.js";
 
 // ---------- pezzi (vista laterale, viewBox 300×170) ----------
 const PARTS = {
@@ -62,7 +63,7 @@ const CSS = `
 .rc-bench { position:relative; width:100%; max-width:420px; flex:1; min-height:0; border-radius:22px; display:grid; place-items:center;
   background: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 22px 22px, #2f6fa8;
   box-shadow: 0 5px 0 #1f4f7a, var(--shadow); overflow:hidden; }
-.rc-bench::before { content:"PROGETTO: MACCHININA"; position:absolute; left:14px; top:10px; color:rgba(255,255,255,.7);
+.rc-bench::before { content:attr(data-label); position:absolute; left:14px; top:10px; color:rgba(255,255,255,.7);
   font-family:var(--font-title); font-weight:700; font-size:.72rem; letter-spacing:1.5px; }
 .rc-bench svg.rc-car { width:96%; height:auto; max-height:100%; overflow:visible; }
 .rc-slot { fill:none; stroke:rgba(255,255,255,.75); stroke-width:2; stroke-dasharray:6 5; }
@@ -117,7 +118,7 @@ export default class Officina extends Level {
   buildBench() {
     const slots = DRAW_ORDER.map((k) => `<g class="rc-slotwrap" data-slot="${k}">${PARTS[k].svg.replace(/<text[\s\S]*?<\/text>/g, "")}</g>`).join("");
     const parts = DRAW_ORDER.map((k) => `<g class="rc-part" data-part="${k}">${PARTS[k].svg}</g>`).join("");
-    this.bench = el(`<div class="rc-bench"><svg class="rc-car" viewBox="20 24 262 128" xmlns="http://www.w3.org/2000/svg">
+    this.bench = el(`<div class="rc-bench" data-label="${esc(tr("PROGETTO: MACCHININA"))}"><svg class="rc-car" viewBox="20 24 262 128" xmlns="http://www.w3.org/2000/svg">
       <g class="slots">${slots}</g>${parts}</svg></div>`);
     // le sagome tratteggiate: stesso disegno, solo contorno
     this.bench.querySelectorAll(".rc-slotwrap *").forEach((n) => {

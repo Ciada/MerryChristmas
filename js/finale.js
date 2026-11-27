@@ -5,6 +5,7 @@ import { Sfx } from "./audio.js";
 import { startSnow, celebrate } from "./fx.js";
 import { el, esc } from "./ui.js";
 import { lightsSVG } from "./map.js";
+import { langButton } from "./i18n.js";
 
 export function renderFinale(app, { onGallery, onBack }) {
   const F = CONTENT.finale;
@@ -32,6 +33,7 @@ export function renderFinale(app, { onGallery, onBack }) {
       <div class="envelope-label"><em>${esc(F.envelopeLabel)}</em><small>tocca per aprire</small></div>
     </div>
   </section>`);
+  s.appendChild(langButton("fin-lang"));
   app.appendChild(s);
   const stopSnow = startSnow(s.querySelector(".snow-canvas"), { count: 50 });
   const stage = s.querySelector(".stage");

@@ -7,9 +7,10 @@ import { el, esc, onLongPress, showMemoryCard } from "./ui.js";
 import { renderMap } from "./map.js";
 import { isPlayable } from "./calendar.js";
 import { startEmojiIcons } from "./emoji.js";
+import { tr, langButton } from "./i18n.js";
 
-// le emoji diventano icone pastello disegnate apposta
-startEmojiIcons();
+// le emoji diventano icone disegnate apposta; in russo i testi del codice vengono tradotti
+startEmojiIcons(document.body, tr);
 import { renderGallery } from "./gallery.js";
 import { renderFinale } from "./finale.js";
 import { loadLevel } from "../levels/index.js";
@@ -72,12 +73,13 @@ async function playLevel(id) {
     <div class="level-bar">
       <button class="icon-btn" data-act="back" aria-label="Mappa">←</button>
       <h1 class="level-title"><small>Livello ${id} di ${TOTAL}</small>${esc(level.title)}</h1>
-      <button class="icon-btn" data-act="sound" aria-label="Suono">${Save.get().sound ? "🔊" : "🔇"}</button>
+      <span class="bar-right"><span class="lang-slot"></span><button class="icon-btn" data-act="sound" aria-label="Suono">${Save.get().sound ? "🔊" : "🔇"}</button></span>
     </div>
     <div class="level-stage">
       <div class="level-hud" hidden><div class="pill"></div></div>
     </div>
   </section>`);
+  screen.querySelector(".lang-slot").replaceWith(langButton());
   app.appendChild(screen);
   const stageWrap = screen.querySelector(".level-stage");
   const hudBox = screen.querySelector(".level-hud");

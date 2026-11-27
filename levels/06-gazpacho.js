@@ -221,7 +221,7 @@ export default class Gazpacho extends Level {
     if (fly) this.flyToBlender(t, it.e);
     this.timeout(() => {
       this.ctx.sfx.pop();
-      this.addBits(it.n);
+      this.addBits(it.id || it.n);
       this.count++;
       this.juice = Math.min(0.78, (this.count / this.need) * 0.78);
       this.updateHud();

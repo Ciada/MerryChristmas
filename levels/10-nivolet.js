@@ -4,6 +4,7 @@
 // All'arrivo l'auto si ferma, la musica si calma e compare la foto del panorama con una dissolvenza lenta.
 import { Level } from "./base.js";
 import { el, esc, pick, photoEl } from "../js/ui.js";
+import { tr } from "../js/i18n.js";
 
 const SEG = 200, ROAD_W = 2000, CAM_H = 1000, DRAW = 140, RUMBLE = 3;
 const CAM_DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);
@@ -378,8 +379,8 @@ export default class Nivolet extends Level {
       cx.strokeStyle = "#9e2a3a"; cx.lineWidth = Math.max(1, 60 * u); cx.strokeRect(x - w / 2, y - 900 * u - h, w, h);
       if (w > 18) {
         cx.fillStyle = "#3d3733"; cx.textAlign = "center";
-        cx.font = `700 ${Math.max(6, 150 * u)}px Fredoka, sans-serif`; cx.fillText("Nivolet", x, y - 900 * u - h * 0.55);
-        cx.font = `700 ${Math.max(6, 190 * u)}px Fredoka, sans-serif`; cx.fillText(s.text, x, y - 900 * u - h * 0.18);
+        cx.font = `700 ${Math.max(6, 150 * u)}px Fredoka, sans-serif`; cx.fillText(tr("Nivolet"), x, y - 900 * u - h * 0.55);
+        cx.font = `700 ${Math.max(6, 190 * u)}px Fredoka, sans-serif`; cx.fillText(tr(s.text), x, y - 900 * u - h * 0.18);
       }
     } else if (s.type === "marmot") {
       const h = 340 * u, w = 260 * u;
@@ -396,8 +397,8 @@ export default class Nivolet extends Level {
       cx.fillStyle = "#2f8a58"; cx.fillRect(x - w / 2, y - 1100 * u - h, w, h);
       if (w > 30) {
         cx.fillStyle = "#fff"; cx.textAlign = "center";
-        cx.font = `700 ${Math.max(6, 170 * u)}px Fredoka, sans-serif`; cx.fillText("COLLE DEL", x, y - 1100 * u - h * 0.6);
-        cx.font = `700 ${Math.max(6, 210 * u)}px Fredoka, sans-serif`; cx.fillText("NIVOLET", x, y - 1100 * u - h * 0.2);
+        cx.font = `700 ${Math.max(6, 170 * u)}px Fredoka, sans-serif`; cx.fillText(tr("COLLE DEL"), x, y - 1100 * u - h * 0.6);
+        cx.font = `700 ${Math.max(6, 210 * u)}px Fredoka, sans-serif`; cx.fillText(tr("NIVOLET"), x, y - 1100 * u - h * 0.2);
       }
     }
     cx.restore();

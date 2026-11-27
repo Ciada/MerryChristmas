@@ -8,8 +8,12 @@ const esc = (k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const RE = new RegExp(`(?:${keys.map(esc).join("|")})${VS}?`, "gu");
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "TITLE"]);
 
+let transform = (t) => t;
+
 function replaceIn(node) {
-  const text = node.nodeValue;
+  let text = node.nodeValue;
+  const tx = transform(text);
+  if (tx !== text) { node.nodeValue = tx; text = tx; }
   RE.lastIndex = 0;
   if (!RE.test(text)) return;
   RE.lastIndex = 0;
@@ -40,7 +44,8 @@ function walk(root) {
   list.forEach(replaceIn);
 }
 
-export function startEmojiIcons(root = document.body) {
+export function startEmojiIcons(root = document.body, textTransform) {
+  if (textTransform) transform = textTransform;
   walk(root);
   new MutationObserver((muts) => {
     for (const m of muts) {

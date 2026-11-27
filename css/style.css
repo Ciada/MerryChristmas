@@ -391,6 +391,11 @@ img { -webkit-user-drag: none; }
 .prize-box h3 { font-family: var(--font-title); font-style: italic; font-weight: 600; margin: 0 0 8px; color: var(--red); font-size: 1.45rem; }
 .prize-box .code { font-family: var(--font-title); font-size: 1.6rem; letter-spacing: 3px; margin-top: 10px; color: var(--red-deep); }
 
+/* ---------- lingua ---------- */
+.bar-right { display: flex; gap: 8px; align-items: center; }
+.lang-btn { font-family: var(--font-body); font-weight: 700; font-size: .82rem; letter-spacing: 1px; color: var(--red); }
+.fin-lang { position: absolute; right: 12px; top: calc(46px + var(--safe-top)); z-index: 6; box-shadow: 0 3px 0 #3e0c17; }
+
 /* ---------- icone al posto delle emoji ---------- */
 .pi, span.pi {
   display: inline-block !important; width: 1.2em !important; height: 1.2em !important; min-width: 0 !important;

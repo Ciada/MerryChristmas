@@ -9,6 +9,7 @@ import { startSnow, confetti } from "./fx.js";
 import { el, esc, toast, onLongPress } from "./ui.js";
 import { daysUntil, fill, isPlayable } from "./calendar.js";
 import { ICONS } from "./icons.js";
+import { langButton } from "./i18n.js";
 
 const TOTAL = CONTENT.levels.length;
 // griglia 4×4, riga per riga: numeri sparsi come nei calendari veri
@@ -30,12 +31,13 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
         <h1 class="map-title">${esc(CONTENT.gameTitle)}</h1>
         <p class="map-sub">${doneCount ? `${doneCount}/${TOTAL} caselle aperte ★` : esc(cal.subtitle || CONTENT.gameSubtitle)}</p>
       </div>
-      <button class="icon-btn" data-act="sound" aria-label="Suono">${Save.get().sound ? "🔊" : "🔇"}</button>
+      <span class="bar-right"><span class="lang-slot"></span><button class="icon-btn" data-act="sound" aria-label="Suono">${Save.get().sound ? "🔊" : "🔇"}</button></span>
     </header>
     <div class="cal-area"><div class="cal-board">${lightsSVG()}<div class="cal-grid"></div></div></div>
     <p class="cal-foot"><span></span></p>
     <canvas class="snow-canvas"></canvas>
   </section>`);
+  screen.querySelector(".lang-slot").replaceWith(langButton());
   app.appendChild(screen);
 
   const area = screen.querySelector(".cal-area");

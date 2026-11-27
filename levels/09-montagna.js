@@ -5,6 +5,7 @@
 import { Level } from "./base.js";
 import { el, esc, pick } from "../js/ui.js";
 import { giadaSVG } from "../js/characters.js";
+import { tr } from "../js/i18n.js";
 
 const LEN = 3000;                 // lunghezza del sentiero (px)
 const CHECKPOINTS = [0, 1000, 2000];
@@ -301,7 +302,7 @@ export default class Montagna extends Level {
       const ty = sy(LEN + 46);
       cx.fillStyle = "#6d4a31"; cx.fillRect(tx - 2, ty - 70, 4, 70);
       cx.fillStyle = "#9e2a3a"; cx.beginPath(); cx.moveTo(tx + 2, ty - 70); cx.lineTo(tx + 40, ty - 60); cx.lineTo(tx + 2, ty - 48); cx.fill();
-      cx.fillStyle = "#fff"; cx.font = "700 11px Fredoka, sans-serif"; cx.fillText("VETTA", tx - 16, ty - 76);
+      cx.fillStyle = "#fff"; cx.font = "700 11px Fredoka, sans-serif"; cx.textAlign = "center"; cx.fillText(tr("VETTA"), tx, ty - 76); cx.textAlign = "start";
     }
 
     // posizione di Giada

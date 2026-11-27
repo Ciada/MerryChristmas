@@ -42,11 +42,19 @@ Livello 1 da tastiera: Spazio/Invio = boop.
 - **Foto**: in `assets/photos/` con i nomi indicati in `content.js` (vedi `assets/photos/LEGGIMI.txt`).
   Se una foto manca compare un segnaposto, quindi puoi aggiungerle quando vuoi.
 
+## Lingua russa
+
+In ogni schermata c'è il pulsante **RU / IT**. I testi in russo sono in [`content-ru.js`](content-ru.js),
+con la stessa struttura di `content.js` (se un testo manca, resta quello italiano). In fondo al file c'è
+il dizionario per i pochi testi scritti nel codice dei livelli. La lettera del finale va scritta in entrambi i file.
+
 ## Struttura
 
 ```
 index.html          pagina unica
 content.js          TESTI E FOTO (da modificare)
+content-ru.js       testi in russo
+js/i18n.js          scelta della lingua (pulsante IT/RU)
 css/style.css       stile globale
 js/main.js          motore: routing, avvio livelli, vittoria, card ricordo
 js/map.js           calendario dell'avvento (caselle sul paesino innevato)
