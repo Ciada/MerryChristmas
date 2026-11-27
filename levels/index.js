@@ -10,6 +10,7 @@ export const LEVEL_FILES = {
   7: "07-biliardo.js",
   8: "08-rc.js",
   9: "09-montagna.js",
+  10: "10-nivolet.js",
 };
 
 export async function loadLevel(id) {

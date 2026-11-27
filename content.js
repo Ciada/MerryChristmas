@@ -281,6 +281,18 @@ export const CONTENT = {
     win: "In cima! Ce l'ho fatta (grazie a te) ⛰️",
   },
 
+  // Livello 10 — Strada per il Nivolet. All'arrivo compare la foto del livello (assets/photos/nivolet.jpg).
+  nivolet: {
+    km: 18,
+    start: "Si parte! Destinazione: Colle del Nivolet.",
+    offroad: ["Fuori strada! Riparto dalla curva.", "Ops, il burrone! Riproviamo la curva."],
+    marmot: ["Attento alla marmotta! 🐹", "Fiuuu… la marmotta ti ha perdonato.", "Le marmotte hanno la precedenza!"],
+    arrive: "Colle del Nivolet · 2612 m",
+    arriveText: "Ce l'abbiamo fatta. Guarda che posto.",
+    continue: "Continua",
+    tilt: "Inclina",
+  },
+
   // Livello 1
   boop: {
     target: 10,
