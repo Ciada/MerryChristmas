@@ -280,7 +280,7 @@ export const CONTENT = {
 
   // Livello 9 — Salva Giada in montagna. Le barre calano; tocca l'aiuto giusto prima che una arrivi a zero.
   montagna: {
-    help: { fame: "Panino", sete: "Acqua", caldo: "Ventaglio", stanco: "Panchina" },
+    help: { fame: "Baguette", sete: "Acqua", caldo: "Ventilatore", stanco: "Panchina" },
     bars: { fame: "Fame", sete: "Sete", caldo: "Caldo", stanco: "Stanchezza" },
     low: { fame: "Ho fame…", sete: "Che sete…", caldo: "Che caldo!", stanco: "Sono stanchissima…" },
     thanks: ["Grazie amore!", "Ahh, meglio!", "Salvata!", "Tu sì che sai!"],

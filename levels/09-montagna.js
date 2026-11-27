@@ -1,19 +1,21 @@
 // Livello 9 — Salva Giada in montagna.
 // Giada sale da sola un sentiero (scorrimento laterale automatico). Quattro barre calano: Fame, Sete,
-// Caldo, Stanchezza. Lui tocca gli aiuti (panino, acqua, ventaglio, panchina). Se una barra arriva a zero
+// Caldo, Stanchezza. Lui tocca gli aiuti (baguette, acqua, ventilatore portatile, panchina). Se una barra arriva a zero
 // Giada si accascia in modo drammatico e riparte dall'ultimo checkpoint. Vince quando arriva in cima.
 import { Level } from "./base.js";
 import { el, esc, pick } from "../js/ui.js";
-import { giadaSVG } from "../js/characters.js";
+import { giadaHikerSVG } from "../js/characters.js";
+import { PICONS } from "../js/picons.js";
 import { tr } from "../js/i18n.js";
 
 const LEN = 3000;                 // lunghezza del sentiero (px)
 const CHECKPOINTS = [0, 1000, 2000];
-const WALK = 115;                 // px al secondo
+const WALK = 72;                  // px al secondo (passo tranquillo)
 // secondi per passare da pieno a vuoto
-const DECAY = { fame: 24, sete: 16, caldo: 19, stanco: 21 };
+const DECAY = { fame: 36, sete: 24, caldo: 28, stanco: 32 };
 const KEYS = ["fame", "sete", "caldo", "stanco"];
-const ICON = { fame: "🥪", sete: "💧", caldo: "🪭", stanco: "🪑" };
+const pi = (svg) => `<span class="pi">${svg}</span>`;
+const ICON = { fame: pi(PICONS["🥖"]), sete: "💧", caldo: pi(PICONS.fan), stanco: "🪑" };
 const BAR_ICON = { fame: "🍞", sete: "🥤", caldo: "☀️", stanco: "😮‍💨" };
 const COOLDOWN = 1.4;
 
@@ -36,8 +38,15 @@ const CSS = `
 .mt-giada { position:absolute; width:92px; aspect-ratio:120/200; transform-origin:50% 100%; pointer-events:none; z-index:2; }
 .mt-giada .spr { width:100%; height:100%; transform-origin:50% 100%; }
 .mt-giada .spr svg { width:100%; height:100%; display:block; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
-.mt-giada.walk .spr { animation: mt-walk .45s ease-in-out infinite; }
-@keyframes mt-walk { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+.mt-giada.walk .spr { animation: mt-walk .7s ease-in-out infinite; }
+@keyframes mt-walk { 0%,50%,100% { transform: translateY(0); } 25%,75% { transform: translateY(-3px); } }
+.mt-giada .leg-l, .mt-giada .leg-r, .mt-giada .arm-l, .mt-giada .arm-r { transform-box: view-box; }
+.mt-giada.walk .leg-l { animation: mt-leg .7s ease-in-out infinite; }
+.mt-giada.walk .leg-r { animation: mt-leg .7s ease-in-out -.35s infinite; }
+.mt-giada.walk .arm-l { animation: mt-arm .7s ease-in-out -.35s infinite; }
+.mt-giada.walk .arm-r { animation: mt-arm .7s ease-in-out infinite; }
+@keyframes mt-leg { 0%,100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
+@keyframes mt-arm { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
 .mt-giada.sit .spr { transform: scaleY(.86); }
 .mt-giada.down .spr { transform: translate(-6px, 8px) rotate(80deg); transition: transform .5s cubic-bezier(.5,-0.4,.6,1.4); }
 .mt-giada.cheer .spr { animation: mt-cheer .5s ease-in-out infinite; }
@@ -79,7 +88,7 @@ export default class Montagna extends Level {
       <div class="mt-scene"><canvas></canvas>
         <svg class="mt-bench" viewBox="0 0 96 40" style="display:none"><rect x="6" y="8" width="84" height="7" rx="3" fill="#a8794d"/><rect x="6" y="18" width="84" height="7" rx="3" fill="#8a5a36"/>
           <rect x="14" y="24" width="6" height="16" fill="#5a3a24"/><rect x="76" y="24" width="6" height="16" fill="#5a3a24"/></svg>
-        <div class="mt-giada"><div class="spr">${giadaSVG({ mood: "smile" })}</div></div>
+        <div class="mt-giada"><div class="spr">${giadaHikerSVG({ mood: "smile" })}</div></div>
       </div>
       <div class="mt-help">${help}</div>
     </div>`);
@@ -116,7 +125,7 @@ export default class Montagna extends Level {
     this.canvas.height = Math.round(r.height * dpr);
   }
 
-  mood(m) { this.spr.innerHTML = giadaSVG({ mood: m }); }
+  mood(m) { this.spr.innerHTML = giadaHikerSVG({ mood: m }); }
 
   bubble(text, ms = 1600) {
     this.scene.querySelectorAll(".mt-bubble").forEach((b) => b.remove());
@@ -268,6 +277,7 @@ export default class Montagna extends Level {
     // montagne lontane (parallasse)
     mountains(cx, W, H, camX * 0.15, H * 0.5, 110, "#9fb6d6", "#fff");
     mountains(cx, W, H, camX * 0.35 + 300, H * 0.62, 80, "#7fa98a", null);
+    forest(cx, W, camX * 0.5, H * 0.66, "#3f6b52");
 
     // terreno
     cx.beginPath();
@@ -283,16 +293,19 @@ export default class Montagna extends Level {
     for (let px = -10; px <= W + 10; px += 6) cx.lineTo(px, sy(camX + px) - 3);
     cx.strokeStyle = "#7cc77a"; cx.lineWidth = 3; cx.stroke();
 
-    // pini, sassi e fiori lungo il sentiero
-    const step = 90;
-    for (let k = Math.floor((camX - 60) / step); k <= Math.floor((camX + W + 60) / step); k++) {
-      const wx = k * step + ((k * 37) % 40), px = wx - camX;
+    // pini lungo il sentiero (sul pendio); tra uno e l'altro sassi e fiori
+    const step = 64;
+    for (let k = Math.floor((camX - 80) / step); k <= Math.floor((camX + W + 80) / step); k++) {
+      const h = (((k * 9301 + 49297) % 233280) + 233280) % 233280 / 233280;
+      const wx = k * step + h * 30, px = wx - camX;
+      if (wx > LEN - 30 && wx < LEN + 120) continue; // la vetta resta libera
       const gy = sy(wx);
-      const h = (k * 9301 + 49297) % 233280 / 233280;
-      if (wx > LEN + 40) continue;
-      if (k % 3 === 0) pine(cx, px, gy + 18 + h * 10, 0.8 + h * 0.5);
-      else if (k % 3 === 1) { cx.fillStyle = "#9aa3ab"; ellipse(cx, px, gy + 10, 9, 5); }
-      else { cx.fillStyle = ["#9e2a3a", "#e6cc8a", "#fff"][k % 3 === 2 ? Math.floor(h * 3) : 0]; for (let f = 0; f < 3; f++) circle(cx, px + f * 6, gy + 12 + (f % 2) * 3, 2.6); }
+      pine(cx, px, gy - 6 - h * 10, 0.75 + h * 0.45);
+      if (k % 2 === 0) {
+        const fx = px + 30, fy = sy(wx + 30) + 14;
+        if (h < 0.5) { cx.fillStyle = "#9aa3ab"; ellipse(cx, fx, fy, 8, 4.5); }
+        else { cx.fillStyle = ["#9e2a3a", "#e6cc8a", "#fff"][Math.floor(h * 6) % 3]; for (let f = 0; f < 3; f++) circle(cx, fx + f * 6, fy + (f % 2) * 3, 2.4); }
+      }
     }
     // checkpoint
     for (const c of CHECKPOINTS.slice(1)) flag(cx, c - camX, sy(c), c <= this.check ? "#4f7d63" : "#9e2a3a");
@@ -345,9 +358,23 @@ function mountains(cx, W, H, off, base, amp, col, snow) {
 function pine(cx, x, y, s) {
   cx.save(); cx.translate(x, y); cx.scale(s, s);
   cx.fillStyle = "#6d4a31"; cx.fillRect(-3, -8, 6, 10);
-  cx.fillStyle = "#2f8a58";
-  for (let i = 0; i < 3; i++) { cx.beginPath(); cx.moveTo(0, -48 + i * 12); cx.lineTo(16 - i * 0, -22 + i * 9); cx.lineTo(-16, -22 + i * 9); cx.closePath(); cx.fill(); }
+  for (let i = 0; i < 4; i++) {
+    const top = -62 + i * 13, w = 8 + i * 6, base = top + 22;
+    cx.fillStyle = "#2f5d46"; cx.beginPath(); cx.moveTo(0, top); cx.lineTo(w, base); cx.lineTo(-w, base); cx.closePath(); cx.fill();
+    cx.fillStyle = "#3f7a58"; cx.beginPath(); cx.moveTo(0, top); cx.lineTo(-w, base); cx.lineTo(0, base); cx.closePath(); cx.fill();
+  }
   cx.restore();
+}
+/** fila di pini lontani (sagome) che scorre con la parallasse */
+function forest(cx, W, off, base, col) {
+  const step = 22;
+  cx.fillStyle = col;
+  for (let k = Math.floor(off / step) - 1; k <= Math.ceil((off + W) / step) + 1; k++) {
+    const h = (((k * 7919 + 104729) % 1000) + 1000) % 1000 / 1000;
+    const x = k * step - off, ht = 26 + h * 26, w = 9 + h * 5;
+    cx.beginPath(); cx.moveTo(x, base - ht); cx.lineTo(x + w, base + 4); cx.lineTo(x - w, base + 4); cx.closePath(); cx.fill();
+  }
+  cx.fillRect(0, base + 2, W, 40);
 }
 function flag(cx, x, y, col) {
   cx.fillStyle = "#5a3a24"; cx.fillRect(x - 1.5, y - 46, 3, 46);

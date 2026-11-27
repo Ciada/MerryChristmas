@@ -174,3 +174,48 @@ export function dogSVG({ fur = "#d9a46b", ear = "#9a6337", spot = null, expr = "
     ${face}
   </svg>`;
 }
+
+/** Giada in tenuta da escursione: maglietta e pantaloncini corti aderenti color antracite, scarpe da trekking.
+ *  Gambe e braccia sono gruppi separati (.leg-l/.leg-r/.arm-l/.arm-r) che si possono animare. viewBox 0 0 120 200 */
+export function giadaHikerSVG({ mood = "smile", className = "" } = {}) {
+  const P = PAL;
+  const TEE = "#3b3d42", SHORTS = "#2e3035", SHOE = "#6b5a55", SOLE = "#f3ece0";
+  const leg = (x, cls) => `<g class="${cls}" style="transform-origin:${x + 3.5}px 142px">
+      <path d="M${x - 1} 140 L${x + 8} 140 L${x + 7.5} 182 L${x - 0.5} 182 Z" fill="${P.skin}"/>
+      <path d="M${x - 1} 140 L${x + 8} 140 L${x + 8} 154 L${x - 1} 154 Z" fill="${SHORTS}"/>
+      <path d="M${x - 3} 181 C${x - 3} 177 ${x + 10} 177 ${x + 11} 181 L${x + 11} 186 L${x - 3} 186 Z" fill="${SHOE}"/>
+      <rect x="${x - 3.5}" y="185" width="15" height="2.6" rx="1.2" fill="${SOLE}"/>
+    </g>`;
+  const arm = (x0, x1, cls, ox) => `<g class="${cls}" style="transform-origin:${ox}px 92px">
+      <path d="M${x0} 92 C${x0 + (x1 - x0) * 0.6} 104 ${x1} 116 ${x1} 130" stroke="${P.skin}" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+      <path d="M${x0} 92 C${x0 + (x1 - x0) * 0.3} 97 ${x0 + (x1 - x0) * 0.5} 100 ${x0 + (x1 - x0) * 0.55} 103" stroke="${TEE}" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <circle cx="${x1}" cy="133" r="4.3" fill="${P.skin}"/>
+    </g>`;
+  return `<svg class="${className}" viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg" aria-label="Giada">
+  <path d="M28 50 C24 22 46 12 60 12 C78 12 98 22 93 52 C96 78 100 96 92 112 C84 118 76 112 74 104 L46 104 C44 112 34 118 27 112 C20 96 24 78 28 50 Z" fill="${P.giadaHair}"/>
+  ${leg(50, "leg-r")}
+  ${arm(80, 86, "arm-r", 79)}
+  ${leg(63, "leg-l")}
+  <!-- pantaloncini -->
+  <path d="M45 124 L75 124 L77 146 L62 146 L60 138 L58 146 L43 146 Z" fill="${SHORTS}"/>
+  <!-- maglietta -->
+  <path d="M43 86 L77 86 L79 104 L76 128 L44 128 L41 104 Z" fill="${TEE}"/>
+  <path d="M52 86 Q60 93 68 86" fill="${P.skin}"/>
+  <path d="M52 86 Q60 93 68 86" fill="none" stroke="#55575d" stroke-width="2"/>
+  <path d="M46 126 L74 126" stroke="#55575d" stroke-width="1.6"/>
+  ${arm(40, 34, "arm-l", 41)}
+  <rect x="55" y="74" width="10" height="14" fill="${P.skinShade}"/>
+  <ellipse cx="60" cy="50" rx="29" ry="30" fill="${P.skin}"/>
+  <path d="M31 50 C30 28 44 18 60 18 C76 18 91 28 89 50 C84 38 74 30 62 26 C61 30 60 32 59 26 C47 30 36 38 31 50 Z" fill="${P.giadaHair}"/>
+  <path d="M30 48 C27 66 29 80 26 92" stroke="${P.giadaHair}" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M90 48 C93 66 91 80 94 92" stroke="${P.giadaHair}" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M66 24 C78 28 86 36 88 46" stroke="${P.giadaHairHi}" stroke-width="2" fill="none" opacity=".7"/>
+  ${eyes(48, 72, 52, mood, 5.5)}
+  ${mood === "smile" || mood === "talk" ? `<path d="M41 45 l-3 -2 M79 45 l3 -2" stroke="${P.ink}" stroke-width="1.6" stroke-linecap="round"/>` : ""}
+  <path d="M43 42 q5 -3 10 -1 M67 41 q5 -2 10 1" stroke="${P.giadaHair}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M60 58 q-2 4 1 5" stroke="${P.skinShade}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <circle cx="42" cy="62" r="6" fill="${P.cheek}" opacity=".55"/>
+  <circle cx="78" cy="62" r="6" fill="${P.cheek}" opacity=".55"/>
+  ${mouth(60, 68, mood)}
+</svg>`;
+}

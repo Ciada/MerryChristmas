@@ -136,7 +136,7 @@ export const RU_CONTENT = {
   },
 
   montagna: {
-    help: { fame: "Бутерброд", sete: "Вода", caldo: "Веер", stanco: "Скамейка" },
+    help: { fame: "Багет", sete: "Вода", caldo: "Вентилятор", stanco: "Скамейка" },
     bars: { fame: "Голод", sete: "Жажда", caldo: "Жара", stanco: "Усталость" },
     low: { fame: "Я голодная…", sete: "Как хочется пить…", caldo: "Как жарко!", stanco: "Я так устала…" },
     thanks: ["Спасибо, любимый!", "Ах, так лучше!", "Спасена!", "Вот это ты умеешь!"],
