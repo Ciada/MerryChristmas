@@ -270,6 +270,17 @@ export const CONTENT = {
     parts: { chassis: "telaio", wheel: "ruota", motor: "motore", battery: "batteria", body: "scocca" },
   },
 
+  // Livello 9 — Salva Giada in montagna. Le barre calano; tocca l'aiuto giusto prima che una arrivi a zero.
+  montagna: {
+    help: { fame: "Panino", sete: "Acqua", caldo: "Ventaglio", stanco: "Panchina" },
+    bars: { fame: "Fame", sete: "Sete", caldo: "Caldo", stanco: "Stanchezza" },
+    low: { fame: "Ho fame…", sete: "Che sete…", caldo: "Che caldo!", stanco: "Sono stanchissima…" },
+    thanks: ["Grazie amore!", "Ahh, meglio!", "Salvata!", "Tu sì che sai!"],
+    collapse: "Non ce la faccio… dimmi che manca poco",
+    checkpoint: "Checkpoint! ⛳",
+    win: "In cima! Ce l'ho fatta (grazie a te) ⛰️",
+  },
+
   // Livello 1
   boop: {
     target: 10,

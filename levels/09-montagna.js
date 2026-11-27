@@ -1,0 +1,354 @@
+// Livello 9 — Salva Giada in montagna.
+// Giada sale da sola un sentiero (scorrimento laterale automatico). Quattro barre calano: Fame, Sete,
+// Caldo, Stanchezza. Lui tocca gli aiuti (panino, acqua, ventaglio, panchina). Se una barra arriva a zero
+// Giada si accascia in modo drammatico e riparte dall'ultimo checkpoint. Vince quando arriva in cima.
+import { Level } from "./base.js";
+import { el, esc, pick } from "../js/ui.js";
+import { giadaSVG } from "../js/characters.js";
+
+const LEN = 3000;                 // lunghezza del sentiero (px)
+const CHECKPOINTS = [0, 1000, 2000];
+const WALK = 115;                 // px al secondo
+// secondi per passare da pieno a vuoto
+const DECAY = { fame: 24, sete: 16, caldo: 19, stanco: 21 };
+const KEYS = ["fame", "sete", "caldo", "stanco"];
+const ICON = { fame: "🥪", sete: "💧", caldo: "🪭", stanco: "🪑" };
+const BAR_ICON = { fame: "🍞", sete: "🥤", caldo: "☀️", stanco: "😮‍💨" };
+const COOLDOWN = 1.4;
+
+const ground = (x) => -x * 0.13 - 22 * Math.sin(x / 170) - 10 * Math.sin(x / 61 + 2) * Math.min(1, x / 300);
+const groundEnd = (x) => (x <= LEN ? ground(x) : ground(LEN) + (x - LEN) * 0.35); // dopo la vetta si scende
+
+const CSS = `
+.mt-wrap { position:absolute; inset:0; display:flex; flex-direction:column; padding:50px 12px 12px; gap:8px; align-items:center; }
+.mt-bars { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.mt-bar { background:#fff; border-radius:12px; padding:4px 6px 5px; box-shadow:0 3px 0 rgba(221,61,71,.2), var(--shadow-sm); }
+.mt-bar .top { display:flex; align-items:center; gap:3px; font-family:var(--font-title); font-weight:700; font-size:.66rem; color:var(--ink); white-space:nowrap; overflow:hidden; }
+.mt-bar .track { height:9px; border-radius:999px; background:#efe6d6; margin-top:3px; overflow:hidden; }
+.mt-bar .track i { display:block; height:100%; border-radius:999px; background:#4fc28b; transition: background .3s; }
+.mt-bar.low { animation: mt-flash .6s ease-in-out infinite; }
+.mt-bar.low .track i { background:#ff5a5f; }
+.mt-bar.mid .track i { background:#ffd34e; }
+@keyframes mt-flash { 50% { box-shadow:0 0 0 3px #ff5a5f, var(--shadow-sm); } }
+.mt-scene { position:relative; flex:1; min-height:0; width:100%; max-width:420px; border-radius:20px; overflow:hidden; box-shadow:var(--shadow); }
+.mt-scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.mt-giada { position:absolute; width:92px; aspect-ratio:120/200; transform-origin:50% 100%; pointer-events:none; z-index:2; }
+.mt-giada .spr { width:100%; height:100%; transform-origin:50% 100%; }
+.mt-giada .spr svg { width:100%; height:100%; display:block; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
+.mt-giada.walk .spr { animation: mt-walk .45s ease-in-out infinite; }
+@keyframes mt-walk { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+.mt-giada.sit .spr { transform: scaleY(.86); }
+.mt-giada.down .spr { transform: translate(-6px, 8px) rotate(80deg); transition: transform .5s cubic-bezier(.5,-0.4,.6,1.4); }
+.mt-giada.cheer .spr { animation: mt-cheer .5s ease-in-out infinite; }
+@keyframes mt-cheer { 50% { transform: translateY(-14px); } }
+.mt-bench { position:absolute; width:96px; transform:translate(-50%, 0); z-index:1; pointer-events:none; }
+.mt-bubble { position:absolute; z-index:3; transform:translate(-20%, -100%); max-width:62%; pointer-events:none;
+  background:#fff; border:3px solid var(--ink); border-radius:16px 16px 16px 4px; padding:5px 10px;
+  font-family:var(--font-title); font-weight:600; font-size:.95rem; line-height:1.2; color:var(--ink); animation: mt-pop .3s cubic-bezier(.2,1.6,.4,1); }
+@keyframes mt-pop { from { transform:translate(-20%, -100%) scale(.4); opacity:0 } to { transform:translate(-20%, -100%); opacity:1 } }
+.mt-gift { position:absolute; z-index:4; font-size:1.8rem; pointer-events:none; transform:translate(-50%,-50%);
+  transition: left .45s cubic-bezier(.4,0,.6,1), top .45s cubic-bezier(.3,-0.5,.7,1), opacity .45s, transform .45s; }
+.mt-help { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+.mt-btn { position:relative; border:0; border-radius:18px; background:#fff; padding:6px 2px 6px; cursor:pointer; overflow:hidden;
+  box-shadow:0 4px 0 #ffd34e, var(--shadow-sm); display:flex; flex-direction:column; align-items:center; gap:1px;
+  font-family:var(--font-title); font-weight:700; font-size:.72rem; color:var(--red-deep); }
+.mt-btn .e { font-size:1.9rem; line-height:1.15; }
+.mt-btn:active { transform: translateY(3px); box-shadow:0 1px 0 #ffd34e, var(--shadow-sm); }
+.mt-btn .cd { position:absolute; left:0; right:0; bottom:0; height:0; background:rgba(74,52,38,.18); }
+.mt-btn.need { box-shadow:0 4px 0 #ff5a5f, 0 0 0 3px #ff5a5f; }
+`;
+
+export default class Montagna extends Level {
+  build() {
+    const cfg = this.ctx.content.montagna || {};
+    this.cfg = cfg;
+    this.x = 0;
+    this.check = 0;
+    this.bars = { fame: 100, sete: 100, caldo: 100, stanco: 100 };
+    this.cd = { fame: 0, sete: 0, caldo: 0, stanco: 0 };
+    this.state = "wait"; // wait | walk | sit | down | top
+    this.sitT = 0;
+    this.lowSaid = {};
+
+    this.stage.appendChild(el(`<style>${CSS}</style>`));
+    const bars = KEYS.map((k) => `<div class="mt-bar" data-k="${k}"><div class="top">${BAR_ICON[k]} ${esc(cfg.bars?.[k] || k)}</div><div class="track"><i></i></div></div>`).join("");
+    const help = KEYS.map((k) => `<button class="mt-btn" data-k="${k}"><span class="e">${ICON[k]}</span>${esc(cfg.help?.[k] || k)}<span class="cd"></span></button>`).join("");
+    const wrap = el(`<div class="mt-wrap">
+      <div class="mt-bars">${bars}</div>
+      <div class="mt-scene"><canvas></canvas>
+        <svg class="mt-bench" viewBox="0 0 96 40" style="display:none"><rect x="6" y="8" width="84" height="7" rx="3" fill="#a8794d"/><rect x="6" y="18" width="84" height="7" rx="3" fill="#8a5a36"/>
+          <rect x="14" y="24" width="6" height="16" fill="#5a3a24"/><rect x="76" y="24" width="6" height="16" fill="#5a3a24"/></svg>
+        <div class="mt-giada"><div class="spr">${giadaSVG({ mood: "smile" })}</div></div>
+      </div>
+      <div class="mt-help">${help}</div>
+    </div>`);
+    this.stage.appendChild(wrap);
+    this.scene = wrap.querySelector(".mt-scene");
+    this.canvas = wrap.querySelector("canvas");
+    this.giada = wrap.querySelector(".mt-giada");
+    this.spr = wrap.querySelector(".spr");
+    this.bench = wrap.querySelector(".mt-bench");
+    this.barEls = Object.fromEntries(KEYS.map((k) => [k, wrap.querySelector(`.mt-bar[data-k=${k}]`)]));
+    this.btnEls = Object.fromEntries(KEYS.map((k) => [k, wrap.querySelector(`.mt-btn[data-k=${k}]`)]));
+    KEYS.forEach((k) => this.listen(this.btnEls[k], "click", () => this.give(k)));
+    this.listen(window, "keydown", (e) => { const n = +e.key; if (n >= 1 && n <= 4) this.give(KEYS[n - 1]); });
+
+    this.fit();
+    this._ro = new ResizeObserver(() => this.fit());
+    this._ro.observe(this.scene);
+    this.loop((dt) => { this.update(dt); this.draw(); });
+    this.renderBars();
+    this.hud("⛰️ 0%");
+  }
+
+  destroy() { this._ro?.disconnect(); super.destroy(); }
+  reset() { this._ro?.disconnect(); super.reset(); }
+
+  start() { this.state = "walk"; this.giada.classList.add("walk"); }
+
+  fit() {
+    const r = this.scene.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.W = r.width; this.H = r.height; this.dpr = dpr;
+    this.canvas.width = Math.round(r.width * dpr);
+    this.canvas.height = Math.round(r.height * dpr);
+  }
+
+  mood(m) { this.spr.innerHTML = giadaSVG({ mood: m }); }
+
+  bubble(text, ms = 1600) {
+    this.scene.querySelectorAll(".mt-bubble").forEach((b) => b.remove());
+    if (!text) return;
+    const b = el(`<div class="mt-bubble">${esc(text)}</div>`);
+    b.style.left = `${this.gx + 30}px`;
+    b.style.top = `${this.gy - 120}px`;
+    this.scene.appendChild(b);
+    if (ms) this.timeout(() => b.remove(), ms);
+  }
+
+  // ---------- aiuti ----------
+  give(k) {
+    if (this.state !== "walk" && this.state !== "sit") return;
+    if (this.cd[k] > 0) return;
+    this.cd[k] = COOLDOWN;
+    this.ctx.sfx.pop();
+    this.flyGift(k);
+    this.timeout(() => {
+      this.bars[k] = 100;
+      this.lowSaid[k] = false;
+      if (k === "stanco") this.sit();
+      if (Math.random() < 0.6) this.bubble(pick(this.cfg.thanks || ["Grazie!"]), 1200);
+      this.renderBars();
+    }, 380);
+  }
+
+  flyGift(k) {
+    const s = this.scene.getBoundingClientRect(), b = this.btnEls[k].getBoundingClientRect();
+    const g = el(`<div class="mt-gift">${ICON[k]}</div>`);
+    g.style.left = `${b.left + b.width / 2 - s.left}px`;
+    g.style.top = `${b.top - s.top}px`;
+    this.scene.appendChild(g);
+    void g.offsetWidth;
+    g.style.left = `${this.gx}px`;
+    g.style.top = `${this.gy - 60}px`;
+    g.style.transform = "translate(-50%,-50%) scale(.6)";
+    g.style.opacity = "0";
+    this.timeout(() => g.remove(), 480);
+  }
+
+  sit() {
+    this.state = "sit";
+    this.sitT = 1.3;
+    this.giada.classList.remove("walk");
+    this.giada.classList.add("sit");
+    this.bench.style.display = "";
+  }
+
+  // ---------- gioco ----------
+  update(dt) {
+    if (!this.W) return;
+    for (const k of KEYS) this.cd[k] = Math.max(0, this.cd[k] - dt);
+
+    if (this.state === "walk" || this.state === "sit") {
+      if (this.state === "walk") {
+        this.x = Math.min(LEN, this.x + WALK * dt);
+        // checkpoint
+        const cp = CHECKPOINTS.filter((c) => c <= this.x).pop();
+        if (cp > this.check) { this.check = cp; this.ctx.sfx.good(); this.bubble(this.cfg.checkpoint, 1300); }
+        if (this.x >= LEN) return this.summit();
+      } else {
+        this.sitT -= dt;
+        if (this.sitT <= 0) { this.state = "walk"; this.giada.classList.remove("sit"); this.giada.classList.add("walk"); this.bench.style.display = "none"; }
+      }
+      // le barre calano (seduta si riposa e cala tutto più piano)
+      const slow = this.state === "sit" ? 0.3 : 1;
+      for (const k of KEYS) {
+        this.bars[k] = Math.max(0, this.bars[k] - (100 / DECAY[k]) * dt * slow);
+        if (this.bars[k] < 30 && !this.lowSaid[k]) { this.lowSaid[k] = true; this.bubble(this.cfg.low?.[k], 1500); }
+        if (this.bars[k] <= 0) return this.collapse();
+      }
+      this.renderBars();
+      const pct = Math.round((this.x / LEN) * 100);
+      if (pct !== this._pct) { this._pct = pct; this.hud(`⛰️ ${pct}%`); }
+    }
+  }
+
+  renderBars() {
+    for (const k of KEYS) {
+      const v = this.bars[k];
+      const b = this.barEls[k];
+      b.querySelector("i").style.width = `${v}%`;
+      b.classList.toggle("low", v < 30);
+      b.classList.toggle("mid", v >= 30 && v < 55);
+      this.btnEls[k].classList.toggle("need", v < 30);
+      this.btnEls[k].querySelector(".cd").style.height = `${(this.cd[k] / COOLDOWN) * 100}%`;
+    }
+  }
+
+  collapse() {
+    this.state = "down";
+    this.ctx.sfx.wrong();
+    this.giada.classList.remove("walk", "sit");
+    this.bench.style.display = "none";
+    this.mood("sleep");
+    this.giada.classList.add("down");
+    this.bubble(this.cfg.collapse || "Non ce la faccio…", 0);
+    this.renderBars();
+    this.timeout(() => { this.giada.style.transition = "opacity .4s"; this.giada.style.opacity = "0"; }, 2300);
+    this.timeout(() => {
+      this.x = this.check;
+      for (const k of KEYS) { this.bars[k] = 100; this.cd[k] = 0; this.lowSaid[k] = false; }
+      this.bubble("");
+      this.mood("smile");
+      this.giada.classList.remove("down");
+      this.giada.style.opacity = "1";
+      this.giada.classList.add("walk");
+      this.renderBars();
+      this.state = "walk";
+    }, 2800);
+  }
+
+  summit() {
+    this.state = "top";
+    this.giada.classList.remove("walk", "sit");
+    this.giada.classList.add("cheer");
+    this.mood("laugh");
+    this.ctx.sfx.good();
+    this.hud("⛰️ Vetta!");
+    this.bubble(this.cfg.win || "In cima!", 0);
+    this.timeout(() => this.onWin(), 1600);
+  }
+
+  // ---------- disegno ----------
+  draw() {
+    const { W, H, dpr } = this;
+    if (!W) return;
+    const cx = this.canvas.getContext("2d");
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const gxScreen = W * 0.3;
+    const camX = this.x - gxScreen;
+    const baseY = H * 0.74;
+    const sy = (x) => baseY + (groundEnd(x) - ground(this.x));
+
+    // cielo
+    const sky = cx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#5fb4ff"); sky.addColorStop(0.6, "#bfe3f5"); sky.addColorStop(1, "#eaf6fb");
+    cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+    // sole
+    cx.fillStyle = "rgba(255,230,120,.35)"; circle(cx, W * 0.82, H * 0.14, 34);
+    cx.fillStyle = "#ffd34e"; circle(cx, W * 0.82, H * 0.14, 20);
+    // nuvole
+    cx.fillStyle = "rgba(255,255,255,.9)";
+    for (let i = 0; i < 4; i++) {
+      const x = ((i * 190 - camX * 0.1) % (W + 160) + W + 160) % (W + 160) - 80, y = H * (0.1 + (i % 2) * 0.1);
+      circle(cx, x, y, 14); circle(cx, x + 16, y - 6, 17); circle(cx, x + 34, y, 13);
+    }
+    // montagne lontane (parallasse)
+    mountains(cx, W, H, camX * 0.15, H * 0.5, 110, "#9fb6d6", "#fff");
+    mountains(cx, W, H, camX * 0.35 + 300, H * 0.62, 80, "#7fa98a", null);
+
+    // terreno
+    cx.beginPath();
+    cx.moveTo(-10, H + 10);
+    for (let px = -10; px <= W + 10; px += 6) cx.lineTo(px, sy(camX + px));
+    cx.lineTo(W + 10, H + 10); cx.closePath();
+    cx.fillStyle = "#62b660"; cx.fill();
+    // sentiero
+    cx.beginPath();
+    for (let px = -10; px <= W + 10; px += 6) cx.lineTo(px, sy(camX + px) + 2);
+    cx.strokeStyle = "#d8b27a"; cx.lineWidth = 9; cx.lineJoin = "round"; cx.stroke();
+    cx.beginPath();
+    for (let px = -10; px <= W + 10; px += 6) cx.lineTo(px, sy(camX + px) - 3);
+    cx.strokeStyle = "#7cc77a"; cx.lineWidth = 3; cx.stroke();
+
+    // pini, sassi e fiori lungo il sentiero
+    const step = 90;
+    for (let k = Math.floor((camX - 60) / step); k <= Math.floor((camX + W + 60) / step); k++) {
+      const wx = k * step + ((k * 37) % 40), px = wx - camX;
+      const gy = sy(wx);
+      const h = (k * 9301 + 49297) % 233280 / 233280;
+      if (wx > LEN + 40) continue;
+      if (k % 3 === 0) pine(cx, px, gy + 18 + h * 10, 0.8 + h * 0.5);
+      else if (k % 3 === 1) { cx.fillStyle = "#9aa3ab"; ellipse(cx, px, gy + 10, 9, 5); }
+      else { cx.fillStyle = ["#ff8fc7", "#ffd34e", "#fff"][k % 3 === 2 ? Math.floor(h * 3) : 0]; for (let f = 0; f < 3; f++) circle(cx, px + f * 6, gy + 12 + (f % 2) * 3, 2.6); }
+    }
+    // checkpoint
+    for (const c of CHECKPOINTS.slice(1)) flag(cx, c - camX, sy(c), c <= this.check ? "#4fc28b" : "#dd3d47");
+    // vetta
+    const tx = LEN + 46 - camX;
+    if (tx > -60 && tx < W + 60) {
+      const ty = sy(LEN + 46);
+      cx.fillStyle = "#6d4a31"; cx.fillRect(tx - 2, ty - 70, 4, 70);
+      cx.fillStyle = "#dd3d47"; cx.beginPath(); cx.moveTo(tx + 2, ty - 70); cx.lineTo(tx + 40, ty - 60); cx.lineTo(tx + 2, ty - 48); cx.fill();
+      cx.fillStyle = "#fff"; cx.font = "700 11px Fredoka, sans-serif"; cx.fillText("VETTA", tx - 16, ty - 76);
+    }
+
+    // posizione di Giada
+    const gx = gxScreen, gy = sy(this.x);
+    this.gx = gx; this.gy = gy;
+    const gw = this.giada.offsetWidth || 92, gh = gw * (200 / 120);
+    this.giada.style.left = `${gx - gw / 2}px`;
+    this.giada.style.top = `${gy - gh + 6}px`;
+    const slope = Math.atan2(ground(this.x + 10) - ground(this.x - 10), 20);
+    this.giada.style.transform = this.state === "down" ? "" : `rotate(${(slope * 0.35).toFixed(3)}rad)`;
+    if (this.bench.style.display !== "none") { this.bench.style.left = `${gx}px`; this.bench.style.top = `${gy - 44}px`; }
+  }
+}
+
+function circle(cx, x, y, r) { cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill(); }
+function ellipse(cx, x, y, rx, ry) { cx.beginPath(); cx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); cx.fill(); }
+function mountains(cx, W, H, off, base, amp, col, snow) {
+  // cime a punta ogni ~130px (altezze diverse ma fisse), scorrono con la parallasse
+  const step = 130;
+  const k0 = Math.floor((off - step) / step), k1 = Math.ceil((off + W + step) / step);
+  const pts = [];
+  for (let k = k0; k <= k1; k++) {
+    const hsh = ((k * 9301 + 49297) % 233280 + 233280) % 233280 / 233280;
+    const px = k * step - off + (hsh - 0.5) * 40;
+    pts.push([px, base - amp * (0.45 + 0.55 * hsh)]);
+    pts.push([px + step / 2, base - amp * 0.18 * hsh]);
+  }
+  cx.beginPath(); cx.moveTo(pts[0][0], H);
+  for (const [x, y] of pts) cx.lineTo(x, y);
+  cx.lineTo(pts[pts.length - 1][0], H); cx.closePath();
+  cx.fillStyle = col; cx.fill();
+  if (snow) {
+    cx.fillStyle = snow;
+    for (let i = 0; i < pts.length; i += 2) {
+      const [x, y] = pts[i], d = 16;
+      cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + d * 1.1, y + d); cx.lineTo(x + 4, y + d * 0.75); cx.lineTo(x - 4, y + d); cx.lineTo(x - d * 1.1, y + d); cx.closePath(); cx.fill();
+    }
+  }
+}
+function pine(cx, x, y, s) {
+  cx.save(); cx.translate(x, y); cx.scale(s, s);
+  cx.fillStyle = "#6d4a31"; cx.fillRect(-3, -8, 6, 10);
+  cx.fillStyle = "#2f8a58";
+  for (let i = 0; i < 3; i++) { cx.beginPath(); cx.moveTo(0, -48 + i * 12); cx.lineTo(16 - i * 0, -22 + i * 9); cx.lineTo(-16, -22 + i * 9); cx.closePath(); cx.fill(); }
+  cx.restore();
+}
+function flag(cx, x, y, col) {
+  cx.fillStyle = "#5a3a24"; cx.fillRect(x - 1.5, y - 46, 3, 46);
+  cx.fillStyle = col; cx.beginPath(); cx.moveTo(x + 1.5, y - 46); cx.lineTo(x + 26, y - 39); cx.lineTo(x + 1.5, y - 32); cx.fill();
+}
