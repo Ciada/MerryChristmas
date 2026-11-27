@@ -84,13 +84,13 @@ function faceSVG() {
   <!-- bocca -->
   <path class="mouth-smile" d="M136 256 q14 11 28 0" stroke="${P.ink}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
   <ellipse class="mouth-o" cx="150" cy="259" rx="8" ry="10" fill="#8a3b36" stroke="${P.ink}" stroke-width="3" style="display:none"/>
-  <!-- NASO (si sposta): piccolo e a punta, come nel disegno -->
+  <!-- NASO (si sposta): tondo -->
   <g class="nose" transform="translate(${NOSE_HOME.x} ${NOSE_HOME.y})">
     <g class="squash">
       <circle r="34" fill="transparent"/>
-      <path d="M1 -18 C5 -8 11 2 11 8 C11 13 6 15 0 15 C-6 15 -11 13 -10 9 C-9 6 -5 5 -2 6" fill="${P.skinShade}"/>
-      <path d="M1 -18 C5 -8 11 2 11 8 C11 13 6 15 0 15" fill="none" stroke="#d99a7c" stroke-width="2.6" stroke-linecap="round"/>
-      <ellipse cx="-3" cy="9" rx="4" ry="2.6" fill="#fff" opacity=".45"/>
+      <ellipse cx="1" cy="2" rx="13" ry="11.5" fill="#e3a98a"/>
+      <ellipse cx="0" cy="0" rx="12" ry="10.5" fill="${P.skinShade}"/>
+      <ellipse cx="-4" cy="-3.5" rx="4.5" ry="3" fill="#fff" opacity=".55"/>
     </g>
   </g>
 </svg>`;
