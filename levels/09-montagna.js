@@ -12,13 +12,13 @@ const LEN = 3000;                 // lunghezza del sentiero (px)
 const CHECKPOINTS = [0, 1000, 2000];
 const WALK = 50;                  // px al secondo (passo lento, circa un minuto fino in cima)
 // secondi per passare da pieno a vuoto
-const DECAY = { fame: 24, sete: 16, caldo: 19, stanco: 22 };
+const DECAY = { fame: 34, sete: 24, caldo: 28, stanco: 32 };
 const KEYS = ["fame", "sete", "caldo", "stanco"];
 const pi = (svg) => `<span class="pi">${svg}</span>`;
 const ICON = { fame: pi(PICONS["🥖"]), sete: "💧", caldo: pi(PICONS.fan), stanco: "🪑", choco: "🍫" };
 const HELP = [...KEYS, "choco"]; // il cioccolatino si usa una volta sola
 const BAR_ICON = { fame: "🍞", sete: "🥤", caldo: "☀️", stanco: "😮‍💨" };
-const COOLDOWN = 1.4;
+const COOLDOWN = 1;
 
 // azioni: braccio destro piegato con la mano davanti alla bocca/viso e l'oggetto in mano
 // (coordinate del disegno di Giada, 120×200: spalla destra in 80,92; bocca in 60,68)
@@ -349,11 +349,11 @@ export default class Montagna extends Level {
       const slow = this.state === "sit" ? 0.3 : 1;
       for (const k of KEYS) {
         this.rateT[k] -= dt;
-        if (this.rateT[k] <= 0) { this.rate[k] = rand(0.3, 2.4); this.rateT[k] = rand(1.5, 4); }
+        if (this.rateT[k] <= 0) { this.rate[k] = rand(0.5, 1.6); this.rateT[k] = rand(2, 4.5); }
         this.bars[k] = Math.max(0, this.bars[k] - (100 / DECAY[k]) * this.rate[k] * dt * slow);
         // calo improvviso (mai fino a zero di colpo: c'è sempre il tempo di reagire)
-        if (this.state !== "sit" && Math.random() < dt * 0.07 && this.bars[k] > 30) {
-          this.bars[k] = Math.max(12, this.bars[k] - rand(16, 30));
+        if (this.state !== "sit" && Math.random() < dt * 0.03 && this.bars[k] > 45) {
+          this.bars[k] = Math.max(30, this.bars[k] - rand(10, 20));
           const bEl = this.barEls[k]; bEl.classList.remove("drop"); void bEl.offsetWidth; bEl.classList.add("drop");
           this.ctx.sfx.tap();
         }
