@@ -11,7 +11,8 @@
 export const CONTENT = {
   gameTitle: "Il nostro anno",
   gameSubtitle: "Un regalo di Natale per te ❤",
-  playerName: "lui",          // come chiamare il giocatore nei testi (es. il suo nome)
+  playerName: "Khartoshka",   // come lo chiama Giada
+  giadaNick: "Giadatina",     // come la chiama lui
   giadaName: "Giada",
 
   levels: [
@@ -176,7 +177,7 @@ export const CONTENT = {
       { pic: "💸", text: "Costa tanto, è ...", options: ["carro", "caro"], answer: "caro" },
       { pic: "✒️", text: "Serve per scrivere.", options: ["penna", "pena"], answer: "penna" },
     ],
-    laughs: ["ahahah di nuovo?!", "ahah, le doppie!", "ahahah no!", "ahahah amore…", "ahah, ci risiamo!"],
+    laughs: ["ahahah di nuovo?!", "ahah, le doppie!", "ahahah no!", "ahahah Khartoshka…", "ahah, ci risiamo!"],
     good: ["Esatto!", "Bravo!", "Perfetto!", "Sììì!"],
     retry: "Quasi! Le doppie sono difficili… riproviamo?",
   },
@@ -185,7 +186,7 @@ export const CONTENT = {
   chiodi: {
     nails: 9,
     phone: 3,
-    lightsOff: "Tranquilla, non ci sono chiodi per terra!",
+    lightsOff: "Tranquilla, Giadatina, non ci sono chiodi per terra!",
     firstFlash: "…e QUELLI cosa sono?!",
     ouch: ["AHIA!", "AHIAAA!", "Ahia ahia ahia!"],
     afterOuch: ["…forse uno c'era.", "Ops. Quello prima non c'era.", "Giuro che non c'erano!", "Era piccolo, dai."],
@@ -245,7 +246,7 @@ export const CONTENT = {
       { e: "🍫", n: "cioccolato" }, { e: "🍌", n: "banana" }, { e: "🐟", n: "pesce" }, { e: "☁️", n: "marshmallow" },
     ],
     start: "Gli ospiti arrivano tra un minuto! Il gazpacho!",
-    wrong: ["{N}?! Nel gazpacho?!", "Amore… {n}? No.", "Spagna, perdonalo.", "Bleah! {N} no!", "{N}? Ma sei serio?"],
+    wrong: ["{N}?! Nel gazpacho?!", "Khartoshka… {n}? No.", "Spagna, perdonalo.", "Bleah! {N} no!", "{N}? Ma sei serio?"],
     blend: "Ora frulla! Tieni premuto il frullatore.",
     pour: "Perfetto! Versalo nelle ciotole.",
     win: "Ding dong! Gli ospiti sono qui, e il gazpacho è pronto! 🎉",
@@ -255,13 +256,13 @@ export const CONTENT = {
   // Livello 7 — Il colpo da maestro. "need" = palle da mandare in buca.
   biliardo: {
     need: 3,
-    aim: "Coach, dove tiro?",
+    aim: "Khartoshka, dove tiro?",
     shoot: ["Qui? Ok, ci provo!", "Mi fido di te!", "Va bene, coach!", "Tiro!"],
-    potted: ["Sììì! Sei un genio!", "In buca! Come hai fatto?!", "Funziona sempre!", "Coach del secolo!"],
+    potted: ["Sììì! Khartoshka, sei un genio!", "In buca! Come hai fatto?!", "Funziona sempre!", "Coach del secolo!"],
     miss: ["Quasi! Riprovo.", "Hmm… un altro consiglio?", "La prossima è quella buona!"],
     scratch: "Oops, la bianca è caduta! La rimetto.",
     win: "Tre in buca! Il colpo da maestro! 🎱",
-    shootButton: "Dai, Giada!",
+    shootButton: "Dai, Giadatina!",
   },
 
   // Livello 8 — Officina RC: prima si monta la macchinina, poi si guida fino al traguardo.
@@ -284,12 +285,12 @@ export const CONTENT = {
     chocoLine: "Un cioccolatino! Mi sento rinata!",
     bars: { fame: "Fame", sete: "Sete", caldo: "Caldo", stanco: "Stanchezza" },
     low: { fame: "Ho fame…", sete: "Che sete…", caldo: "Che caldo!", stanco: "Sono stanchissima…" },
-    thanks: ["Grazie amore!", "Ahh, meglio!", "Salvata!", "Tu sì che sai!"],
+    thanks: ["Grazie Khartoshka!", "Ahh, meglio!", "Salvata!", "Tu sì che sai!"],
     collapse: "Non ce la faccio… dimmi che manca poco",
     checkpoint: "Checkpoint! ⛳",
     win: "Il lago! Ce l'ho fatta (grazie a te) ❤",
-    lui: ["Tieni!", "Ecco qua!", "Forza, amore!", "Ci penso io!"],
-    luiWorried: "Giada! Ti tengo io!",
+    lui: ["Tieni!", "Ecco qua!", "Forza, Giadatina!", "Ci penso io!"],
+    luiWorried: "Giadatina! Ti tengo io!",
   },
 
   // Livello 10 — Strada per il Nivolet. All'arrivo compare la foto del livello (assets/photos/nivolet.jpg).
@@ -341,7 +342,7 @@ export const CONTENT = {
   // Livello 15 — Il cubo magico. Le composizioni: "moves" in notazione standard (R, R', R2…).
   cubo: {
     solved: "Ce l'ho fatta! Ho risolto il cubo! 🎉",
-    take: "Tu: «Bravissima! Me lo presti un attimo?»",
+    take: "Tu: «Brava, Giadatina! Me lo presti un attimo?»",
     patterns: [
       { name: "Righe", moves: "R2 L2", wow: "Righe?! Ma come hai fatto?!" },
       { name: "Scacchiera", moves: "R2 L2 U2 D2 F2 B2", wow: "Una scacchiera! Sei un mago!" },
@@ -402,7 +403,7 @@ export const CONTENT = {
   // ---------------------------------------------------------------------
   finale: {
     envelopeLabel: "Per te",
-    letterTitle: "Amore mio,",
+    letterTitle: "Mia Khartoshka,",
     letter:
       "[Qui scrivo la mia lettera.]\n\n" +
       "Questo è stato il nostro anno: boop, cani che fanno bau, doppie sbagliate, montagne, tramonti e stelle.\n\n" +
