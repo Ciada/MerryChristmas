@@ -140,6 +140,18 @@ export const CONTENT = {
     retry: "Quasi! Le doppie sono difficili… riproviamo?",
   },
 
+  // Livello 4 — "nails" = quanti chiodi, "phone" = quante volte si accende il telefono
+  chiodi: {
+    nails: 9,
+    phone: 3,
+    lightsOff: "Tranquilla, non ci sono chiodi per terra!",
+    firstFlash: "…e QUELLI cosa sono?!",
+    ouch: ["AHIA!", "AHIAAA!", "Ahia ahia ahia!"],
+    afterOuch: ["…forse uno c'era.", "Ops. Quello prima non c'era.", "Giuro che non c'erano!", "Era piccolo, dai."],
+    phoneButton: "Accendi il telefono",
+    win: "Sana e salva. Buonanotte ❤",
+  },
+
   // Livello 1
   boop: {
     target: 10,

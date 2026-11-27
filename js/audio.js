@@ -77,6 +77,25 @@ export const Sfx = {
     }
     tone({ freq: 1568, dur: 0.6, vol: 0.05, type: "sine", delay: t });
   },
+  /** interruttore della luce */
+  click() {
+    noise({ dur: 0.03, vol: 0.2, freq: 3000 });
+    tone({ freq: 1800, dur: 0.03, vol: 0.05, type: "square", delay: 0.01 });
+  },
+  /** passo leggero */
+  step() { noise({ dur: 0.05, vol: 0.05, freq: 500 }); },
+  /** muro / mobile */
+  bump() { tone({ freq: 140, to: 90, dur: 0.1, vol: 0.14, type: "sine" }); },
+  /** AHIA! */
+  ouch() {
+    tone({ freq: 900, to: 420, dur: 0.22, vol: 0.16, type: "sawtooth" });
+    tone({ freq: 700, to: 300, dur: 0.3, vol: 0.12, type: "triangle", delay: 0.12 });
+  },
+  /** tuono lontano */
+  thunder() {
+    noise({ dur: 0.9, vol: 0.22, freq: 120 });
+    noise({ dur: 0.6, vol: 0.12, freq: 260, delay: 0.15 });
+  },
   chime() {
     [1046, 1318, 1568, 2093].forEach((f, i) => tone({ freq: f, dur: 0.5, vol: 0.07, type: "sine", delay: i * 0.09 }));
   },
