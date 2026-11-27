@@ -3,16 +3,16 @@
 // Caldo, Stanchezza. Lui tocca gli aiuti (baguette, acqua, ventilatore portatile, panchina). Se una barra arriva a zero
 // Giada si accascia in modo drammatico e riparte dall'ultimo checkpoint. Vince quando arriva in cima.
 import { Level } from "./base.js";
-import { el, esc, pick } from "../js/ui.js";
+import { el, esc, pick, rand } from "../js/ui.js";
 import { giadaHikerSVG } from "../js/characters.js";
 import { PICONS } from "../js/picons.js";
 import { tr } from "../js/i18n.js";
 
 const LEN = 3000;                 // lunghezza del sentiero (px)
 const CHECKPOINTS = [0, 1000, 2000];
-const WALK = 72;                  // px al secondo (passo tranquillo)
+const WALK = 50;                  // px al secondo (passo lento, circa un minuto fino in cima)
 // secondi per passare da pieno a vuoto
-const DECAY = { fame: 36, sete: 24, caldo: 28, stanco: 32 };
+const DECAY = { fame: 24, sete: 16, caldo: 19, stanco: 22 };
 const KEYS = ["fame", "sete", "caldo", "stanco"];
 const pi = (svg) => `<span class="pi">${svg}</span>`;
 const ICON = { fame: pi(PICONS["🥖"]), sete: "💧", caldo: pi(PICONS.fan), stanco: "🪑" };
@@ -30,6 +30,7 @@ const CSS = `
 .mt-bar .track { height:9px; border-radius:999px; background:#efe6d6; margin-top:3px; overflow:hidden; }
 .mt-bar .track i { display:block; height:100%; border-radius:999px; background:#4f7d63; transition: background .3s; }
 .mt-bar.low { animation: mt-flash .6s ease-in-out infinite; }
+.mt-bar.drop { animation: shake .4s ease; }
 .mt-bar.low .track i { background:#9e2a3a; }
 .mt-bar.mid .track i { background:#e6cc8a; }
 @keyframes mt-flash { 50% { box-shadow:0 0 0 3px #9e2a3a, var(--shadow-sm); } }
@@ -79,6 +80,9 @@ export default class Montagna extends Level {
     this.state = "wait"; // wait | walk | sit | down | top
     this.sitT = 0;
     this.lowSaid = {};
+    // ogni barra cala a una velocità che cambia a caso; ogni tanto c'è un calo improvviso
+    this.rate = { fame: 1, sete: 1, caldo: 1, stanco: 1 };
+    this.rateT = { fame: 0, sete: 0, caldo: 0, stanco: 0 };
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const bars = KEYS.map((k) => `<div class="mt-bar" data-k="${k}"><div class="top">${BAR_ICON[k]} ${esc(cfg.bars?.[k] || k)}</div><div class="track"><i></i></div></div>`).join("");
@@ -194,7 +198,15 @@ export default class Montagna extends Level {
       // le barre calano (seduta si riposa e cala tutto più piano)
       const slow = this.state === "sit" ? 0.3 : 1;
       for (const k of KEYS) {
-        this.bars[k] = Math.max(0, this.bars[k] - (100 / DECAY[k]) * dt * slow);
+        this.rateT[k] -= dt;
+        if (this.rateT[k] <= 0) { this.rate[k] = rand(0.3, 2.4); this.rateT[k] = rand(1.5, 4); }
+        this.bars[k] = Math.max(0, this.bars[k] - (100 / DECAY[k]) * this.rate[k] * dt * slow);
+        // calo improvviso (mai fino a zero di colpo: c'è sempre il tempo di reagire)
+        if (this.state === "walk" && Math.random() < dt * 0.07 && this.bars[k] > 30) {
+          this.bars[k] = Math.max(12, this.bars[k] - rand(16, 30));
+          const bEl = this.barEls[k]; bEl.classList.remove("drop"); void bEl.offsetWidth; bEl.classList.add("drop");
+          this.ctx.sfx.tap();
+        }
         if (this.bars[k] < 30 && !this.lowSaid[k]) { this.lowSaid[k] = true; this.bubble(this.cfg.low?.[k], 1500); }
         if (this.bars[k] <= 0) return this.collapse();
       }
@@ -294,15 +306,16 @@ export default class Montagna extends Level {
     cx.strokeStyle = "#7cc77a"; cx.lineWidth = 3; cx.stroke();
 
     // pini lungo il sentiero (sul pendio); tra uno e l'altro sassi e fiori
-    const step = 64;
-    for (let k = Math.floor((camX - 80) / step); k <= Math.floor((camX + W + 80) / step); k++) {
+    // pini alti (circa il doppio di Giada), con radici sul pendio sopra il sentiero
+    const step = 120;
+    for (let k = Math.floor((camX - 160) / step); k <= Math.floor((camX + W + 160) / step); k++) {
       const h = (((k * 9301 + 49297) % 233280) + 233280) % 233280 / 233280;
-      const wx = k * step + h * 30, px = wx - camX;
+      const wx = k * step + h * 50, px = wx - camX;
       if (wx > LEN - 30 && wx < LEN + 120) continue; // la vetta resta libera
       const gy = sy(wx);
-      pine(cx, px, gy - 6 - h * 10, 0.75 + h * 0.45);
+      pine(cx, px, gy - 4 - h * 8, 4.2 + h * 1.6);
       if (k % 2 === 0) {
-        const fx = px + 30, fy = sy(wx + 30) + 14;
+        const fx = px + 60, fy = sy(wx + 60) + 14;
         if (h < 0.5) { cx.fillStyle = "#9aa3ab"; ellipse(cx, fx, fy, 8, 4.5); }
         else { cx.fillStyle = ["#9e2a3a", "#e6cc8a", "#fff"][Math.floor(h * 6) % 3]; for (let f = 0; f < 3; f++) circle(cx, fx + f * 6, fy + (f % 2) * 3, 2.4); }
       }
@@ -356,7 +369,7 @@ function mountains(cx, W, H, off, base, amp, col, snow) {
   }
 }
 function pine(cx, x, y, s) {
-  cx.save(); cx.translate(x, y); cx.scale(s, s);
+  cx.save(); cx.translate(x, y); cx.scale(s * 0.68, s); // più alto che largo, come un abete vero
   cx.fillStyle = "#6d4a31"; cx.fillRect(-3, -8, 6, 10);
   for (let i = 0; i < 4; i++) {
     const top = -62 + i * 13, w = 8 + i * 6, base = top + 22;
