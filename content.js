@@ -244,6 +244,18 @@ export const CONTENT = {
     timeout: "Gli ospiti sono arrivati… e il gazpacho no! Riproviamo?",
   },
 
+  // Livello 7 — Il colpo da maestro. "need" = palle da mandare in buca.
+  biliardo: {
+    need: 3,
+    aim: "Coach, dove tiro?",
+    shoot: ["Qui? Ok, ci provo!", "Mi fido di te!", "Va bene, coach!", "Tiro!"],
+    potted: ["Sììì! Sei un genio!", "In buca! Come hai fatto?!", "Funziona sempre!", "Coach del secolo!"],
+    miss: ["Quasi! Riprovo.", "Hmm… un altro consiglio?", "La prossima è quella buona!"],
+    scratch: "Oops, la bianca è caduta! La rimetto.",
+    win: "Tre in buca! Il colpo da maestro! 🎱",
+    shootButton: "Dai, Giada!",
+  },
+
   // Livello 1
   boop: {
     target: 10,
