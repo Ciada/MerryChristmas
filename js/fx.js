@@ -46,7 +46,7 @@ export function startSnow(canvas, { count = 70 } = {}) {
 }
 
 /** Esplosione di coriandoli sul canvas globale. */
-const COLORS = ["#c0393f", "#2f5d46", "#d9a441", "#f1d48c", "#e9a1a0", "#ffffff", "#8fb39a"];
+const COLORS = ["#9e2a3a", "#4f7d63", "#c9a45c", "#ead8a8", "#fbf6ee", "#7d1f2e", "#a9c2a6"]; // rosso vino, verde, oro, avorio
 let parts = [], running = false;
 export function confetti({ x = 0.5, y = 0.45, amount = 140, spread = 1 } = {}) {
   const canvas = document.getElementById("fx-canvas");

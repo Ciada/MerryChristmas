@@ -62,7 +62,7 @@ const CSS = `
 .af-side { flex:1; min-width:0; color:#fff; }
 .af-side .lbl { font-family:var(--font-title); font-weight:700; font-size:.95rem; line-height:1.15; color:#e6cc8a; }
 .af-bar { margin-top:8px; height:16px; border-radius:999px; background:#121a33; overflow:hidden; box-shadow: inset 0 2px 3px rgba(0,0,0,.4); }
-.af-bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, #4fc28b, #e6cc8a, #ff5a5f);
+.af-bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, #4f7d63, #d9bc76, #9e2a3a);
   transition: width .9s cubic-bezier(.3,1.3,.5,1); }
 .af-pct { margin-top:6px; font-family:var(--font-title); font-weight:700; font-size:1.5rem; }
 .af-react { margin-top:4px; font-size:.85rem; line-height:1.2; min-height:2.4em; opacity:.95; }

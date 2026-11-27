@@ -11,7 +11,7 @@ const TW = 100, TH = 175, R = 3.2, RAIL = 7;
 // [x, y, raggio disegnato, raggio di cattura] — cattura generosa: il gioco deve essere facile
 const POCKETS = [[0, 0, 6.4, 9.5], [TW, 0, 6.4, 9.5], [0, TH / 2, 5.8, 7.5], [TW, TH / 2, 5.8, 7.5], [0, TH, 6.4, 9.5], [TW, TH, 6.4, 9.5]];
 const CUE_START = { x: 50, y: 135 };
-const COLORS = ["#f3b93a", "#2f78b7", "#9e2a3a", "#7d4fa8", "#f07a2e", "#2f8a58"];
+const COLORS = ["#c9a45c", "#4f7d63", "#9e2a3a", "#2f4a3c", "#e3cba8", "#7d1f2e"];
 const MAX_SPEED = 240;
 
 const CSS = `
@@ -29,7 +29,7 @@ const CSS = `
 @keyframes bl-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
 .bl-row { display:flex; gap:8px; align-items:center; }
 .bl-power { flex:1; position:relative; height:40px; border-radius:999px; background:#fff; box-shadow: 0 3px 0 #e6cc8a, var(--shadow-sm); touch-action:none; cursor:pointer; overflow:hidden; }
-.bl-power i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:linear-gradient(90deg, #4fc28b, #e6cc8a, #ff5a5f); }
+.bl-power i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:linear-gradient(90deg, #4f7d63, #d9bc76, #9e2a3a); }
 .bl-power span { position:absolute; inset:0; display:grid; place-items:center; font-family:var(--font-title); font-weight:700; font-size:.85rem; color:var(--ink); text-shadow:0 1px 0 rgba(255,255,255,.8); pointer-events:none; }
 .bl-shoot { flex:none; padding:.65em 1em; font-size:1rem; }
 .bl-shoot:disabled { opacity:.5; }
@@ -384,7 +384,7 @@ export default class Biliardo extends Level {
       cx.strokeStyle = "rgba(0,0,0,.25)"; cx.lineWidth = 2.6;
       cx.beginPath(); cx.moveTo(sx + 1, sy + 1.5); cx.lineTo(ex + 1, ey + 1.5); cx.stroke();
       const grad = cx.createLinearGradient(sx, sy, ex, ey);
-      grad.addColorStop(0, "#f6efe2"); grad.addColorStop(0.03, "#f6efe2"); grad.addColorStop(0.04, "#5fb4ff");
+      grad.addColorStop(0, "#f6efe2"); grad.addColorStop(0.03, "#f6efe2"); grad.addColorStop(0.04, "#4f7d63");
       grad.addColorStop(0.06, "#e8c99a"); grad.addColorStop(0.7, "#c79a6b"); grad.addColorStop(0.72, "#3d2a1e"); grad.addColorStop(1, "#3d2a1e");
       cx.strokeStyle = grad; cx.lineWidth = 2;
       cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(ex, ey); cx.stroke();

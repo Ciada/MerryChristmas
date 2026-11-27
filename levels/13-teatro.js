@@ -94,7 +94,7 @@ const CSS = `
 @keyframes tt-bub { from { transform:translate(-50%,-100%) scale(.4); opacity:0 } to { transform:translate(-50%,-100%); opacity:1 } }
 .tt-bar { width:100%; max-width:440px; display:flex; align-items:center; gap:10px; font-family:var(--font-title); font-weight:700; font-size:.9rem; color:var(--ink); }
 .tt-bar .track { flex:1; height:16px; border-radius:999px; background:#fff; box-shadow: inset 0 2px 3px rgba(0,0,0,.12), var(--shadow-sm); overflow:hidden; }
-.tt-bar .track i { display:block; height:100%; width:0; border-radius:999px; background: linear-gradient(90deg, #f07db1, #9e2a3a); transition: width .2s linear; }
+.tt-bar .track i { display:block; height:100%; width:0; border-radius:999px; background: linear-gradient(90deg, #d9bc76, #9e2a3a); transition: width .2s linear; }
 .tt-bar .state { min-width:4.6em; text-align:right; }
 `;
 

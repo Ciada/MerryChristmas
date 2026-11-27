@@ -13,8 +13,8 @@
   --green-soft: #8fb39a;
   --gold: #c9a45c;
   --gold-soft: #ead8a8;
-  --pink: #e9a1a0;
-  --mint: #bfdccf;
+  --pink: #d89a9c;
+  --mint: #d6e2d1;
   --shadow: 0 6px 18px rgba(74, 52, 38, .18);
   --shadow-sm: 0 3px 8px rgba(74, 52, 38, .16);
   --radius: 22px;
@@ -166,8 +166,8 @@ img { -webkit-user-drag: none; }
 .door.p0 { --c: #9e2a3a; } .door.p0 .front { background: radial-gradient(circle, rgba(234,216,168,.8) 0 2px, transparent 2.6px) 0 0 / 14px 14px, #9e2a3a; }
 .door.p1 { --c: #4f7d63; } .door.p1 .front { background: repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 4px, transparent 4px 12px), #5d8a6e; }
 .door.p2 { --c: #a8823e; } .door.p2 .front { background: radial-gradient(circle, rgba(255,255,255,.85) 0 1.6px, transparent 2.2px) 0 0 / 12px 12px, radial-gradient(circle, rgba(255,255,255,.4) 0 1.2px, transparent 1.8px) 6px 6px / 12px 12px, #d6b26c; }
-.door.p3 { --c: #b86a78; } .door.p3 .front { background: repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 3px, transparent 3px 14px), #d9959f; }
-.door.p4 { --c: #5b7c9e; } .door.p4 .front { background: linear-gradient(rgba(255,255,255,.22) 50%, transparent 50%) 0 0 / 100% 14px, linear-gradient(90deg, rgba(255,255,255,.22) 50%, transparent 50%) 0 0 / 14px 100%, #7f9fbf; }
+.door.p3 { --c: #9e2a3a; } .door.p3 .front { background: radial-gradient(circle, rgba(158,42,58,.55) 0 1.8px, transparent 2.4px) 0 0 / 12px 12px, radial-gradient(circle, rgba(79,125,99,.5) 0 1.4px, transparent 2px) 6px 6px / 12px 12px, #f6efe2; }
+.door.p4 { --c: #4f7d63; } .door.p4 .front { background: linear-gradient(90deg, transparent 44%, rgba(234,216,168,.55) 44% 50%, transparent 50%) 0 0 / 20px 20px, linear-gradient(transparent 44%, rgba(234,216,168,.55) 44% 50%, transparent 50%) 0 0 / 20px 20px, linear-gradient(90deg, rgba(79,125,99,.55) 50%, transparent 50%) 0 0 / 20px 20px, linear-gradient(rgba(79,125,99,.55) 50%, transparent 50%) 0 0 / 20px 20px, #9e2a3a; }
 .door.p5 { --c: #9e2a3a; } .door.p5 .front { background: repeating-linear-gradient(-45deg, #f8efe1 0 6px, #b45563 6px 12px); }
 .door.gift { --c: #b38f4a; }
 .door.gift .front { background: radial-gradient(circle, #fff 0 2px, transparent 2.6px) 0 0 / 12px 12px, linear-gradient(150deg, #ffd66b, #f0a92e); }
@@ -195,10 +195,10 @@ img { -webkit-user-drag: none; }
   background-color: #fff6e6;
   background-image:
     radial-gradient(circle, rgba(158,42,58,.2) 0 3px, transparent 3.6px),
-    radial-gradient(circle, rgba(47,138,88,.20) 0 2.5px, transparent 3.1px),
-    radial-gradient(circle, rgba(240,178,58,.30) 0 3px, transparent 3.6px),
-    radial-gradient(circle, rgba(79,155,224,.20) 0 2.5px, transparent 3.1px),
-    radial-gradient(circle, rgba(240,125,177,.22) 0 2.5px, transparent 3.1px),
+    radial-gradient(circle, rgba(79,125,99,.2) 0 2.4px, transparent 3px),
+    radial-gradient(circle, rgba(201,164,92,.3) 0 2.6px, transparent 3.2px),
+    radial-gradient(circle, rgba(201,164,92,.22) 0 2px, transparent 2.6px),
+    radial-gradient(circle, rgba(158,42,58,.14) 0 2px, transparent 2.6px),
     radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.9), transparent 70%);
   background-size: 86px 86px, 70px 70px, 104px 104px, 92px 92px, 78px 78px, 100% 100%;
   background-position: 0 0, 31px 47px, 58px 12px, 12px 63px, 49px 29px, 0 0;
@@ -373,6 +373,15 @@ img { -webkit-user-drag: none; }
 }
 .prize-box h3 { font-family: var(--font-title); margin: 0 0 6px; color: var(--green); font-size: 1.3rem; }
 .prize-box .code { font-family: var(--font-title); font-size: 1.6rem; letter-spacing: 2px; margin-top: 8px; color: var(--red-deep); }
+
+/* ---------- icone al posto delle emoji ---------- */
+.pi, span.pi {
+  display: inline-block !important; width: 1.2em !important; height: 1.2em !important; min-width: 0 !important;
+  vertical-align: -0.22em; line-height: 1; margin: 0 !important; padding: 0 !important; border: 0 !important;
+  border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  animation: none !important; transform: none !important; opacity: 1 !important; filter: none !important;
+}
+.pi svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 /* ---------- util ---------- */
 .toast {

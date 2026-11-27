@@ -87,7 +87,7 @@ const CSS = `
 .nc-pad button { width:64px; height:56px; border:0; border-radius:16px; background:var(--paper); color:var(--ink);
   font-size:1.6rem; font-weight:700; box-shadow:0 4px 0 var(--cream-2), var(--shadow-sm); cursor:pointer; }
 .nc-pad button:active { transform:translateY(3px); box-shadow:0 1px 0 var(--cream-2), var(--shadow-sm); }
-.nc-pad .phone { background:#33415e; color:#fff; box-shadow:0 4px 0 #1d2638, var(--shadow-sm); font-size:1.05rem; line-height:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.nc-pad .phone { background:#2f4a3c; color:#fff; box-shadow:0 4px 0 #1c2e25, var(--shadow-sm); font-size:1.05rem; line-height:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
 .nc-pad .phone small { font-size:.7rem; opacity:.85; }
 .nc-pad .phone:disabled { opacity:.4; }
 .nc-sleep { z-index:7; pointer-events:none; opacity:0; transition: opacity .45s; }

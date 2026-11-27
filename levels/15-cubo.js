@@ -91,7 +91,7 @@ const CSS = `
 .rb-recipe { width:100%; max-width:420px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; min-height:34px; }
 .rb-chip { min-width:38px; padding:5px 8px; border-radius:10px; background:#fff; font-family:var(--font-title); font-weight:700; font-size:1rem; text-align:center;
   box-shadow:var(--shadow-sm); color:var(--ink); }
-.rb-chip.done { background:#4fc28b; color:#fff; }
+.rb-chip.done { background:#4f7d63; color:#fff; }
 .rb-chip.now { box-shadow: 0 0 0 3px #e6cc8a, var(--shadow-sm); transform: translateY(-2px); }
 .rb-pad { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
 .rb-btn { height:48px; border:0; border-radius:14px; background:#fff; cursor:pointer; font-family:var(--font-title); font-weight:700; font-size:1.05rem; color:var(--ink);

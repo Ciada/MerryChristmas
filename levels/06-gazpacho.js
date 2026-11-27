@@ -33,7 +33,7 @@ const BLENDER = `<svg viewBox="0 0 140 220" xmlns="http://www.w3.org/2000/svg" a
 const BOWL = `<svg viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="50" cy="64" rx="34" ry="5" fill="rgba(74,52,38,.15)"/>
   <path d="M8 26 Q12 62 50 62 Q88 62 92 26 Z" fill="#fff" stroke="#e2d7c4" stroke-width="2"/>
-  <path d="M14 34 Q22 56 50 56 Q78 56 86 34" fill="none" stroke="#4f9be0" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <path d="M14 34 Q22 56 50 56 Q78 56 86 34" fill="none" stroke="#9e2a3a" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
   <ellipse cx="50" cy="26" rx="42" ry="9" fill="#f3ece0" stroke="#e2d7c4" stroke-width="2"/>
   <ellipse class="soup" cx="50" cy="27" rx="0" ry="0" fill="rgb(217,71,58)"/>
   <g class="garnish" opacity="0"><rect x="38" y="22" width="7" height="6" rx="1" fill="#d8a865"/><rect x="52" y="24" width="6" height="5" rx="1" fill="#d8a865"/><circle cx="60" cy="27" r="2" fill="#5aa457"/></g>
@@ -43,8 +43,8 @@ const CSS = `
 .gz-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px;
   background:
     linear-gradient(rgba(255,255,255,.0) 0, rgba(255,255,255,0) 64%, transparent 64%),
-    linear-gradient(90deg, rgba(79,155,224,.12) 1px, transparent 1px) 0 0 / 34px 34px,
-    linear-gradient(rgba(79,155,224,.12) 1px, transparent 1px) 0 0 / 34px 34px; }
+    linear-gradient(90deg, rgba(79,125,99,.12) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(rgba(79,125,99,.12) 1px, transparent 1px) 0 0 / 34px 34px; }
 .gz-say { min-height:2.7em; max-width:420px; display:flex; align-items:center; justify-content:center; text-align:center; }
 .gz-say span { background:#fff; border-radius:16px; padding:6px 12px; box-shadow:0 3px 0 rgba(158,42,58,.22), var(--shadow-sm);
   font-family:var(--font-title); font-weight:600; font-size:1.02rem; line-height:1.25; animation: gz-pop .3s cubic-bezier(.2,1.6,.4,1); }

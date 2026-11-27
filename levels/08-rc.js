@@ -22,8 +22,8 @@ const PARTS = {
     <rect x="194" y="74" width="9" height="16" rx="3" fill="#9e2a3a"/>
     <path d="M160 68 q-6 -8 -14 -4" stroke="#9e2a3a" stroke-width="2.5" fill="none"/>` },
   battery: { bbox: [74, 70, 72, 28], svg: `
-    <rect x="78" y="74" width="64" height="22" rx="5" fill="#2f78b7"/>
-    <rect x="78" y="74" width="64" height="7" rx="4" fill="#5fb4ff"/>
+    <rect x="78" y="74" width="64" height="22" rx="5" fill="#4f7d63"/>
+    <rect x="78" y="74" width="64" height="7" rx="4" fill="#86a891"/>
     <text x="110" y="92" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#fff" text-anchor="middle">+ 7.2V</text>` },
   body: { bbox: [40, 30, 228, 74], svg: `
     <path d="M44 98 C44 80 56 72 78 70 L106 46 C112 40 120 38 128 38 L190 38 C204 38 214 46 222 56 L240 70 C256 72 264 82 264 98 Z" fill="#9e2a3a"/>
@@ -382,7 +382,7 @@ export default class Officina extends Level {
         cx.fillStyle = "#2f8a58"; circle(cx, x, sy, 15);
         cx.fillStyle = "#3aa36d"; circle(cx, x - 4, sy - 4, 8);
       } else {
-        const col = ["#ff8fc7", "#e6cc8a", "#fff"][k % 3];
+        const col = ["#9e2a3a", "#e6cc8a", "#fff"][k % 3];
         cx.fillStyle = col;
         for (let f = 0; f < 4; f++) circle(cx, x + (f % 2) * 8 - 4, sy + Math.floor(f / 2) * 8 - 4, 3);
       }

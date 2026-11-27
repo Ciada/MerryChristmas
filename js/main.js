@@ -6,6 +6,10 @@ import { celebrate } from "./fx.js";
 import { el, esc, onLongPress, showMemoryCard } from "./ui.js";
 import { renderMap } from "./map.js";
 import { isPlayable } from "./calendar.js";
+import { startEmojiIcons } from "./emoji.js";
+
+// le emoji diventano icone pastello disegnate apposta
+startEmojiIcons();
 import { renderGallery } from "./gallery.js";
 import { renderFinale } from "./finale.js";
 import { loadLevel } from "../levels/index.js";

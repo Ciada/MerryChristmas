@@ -30,7 +30,7 @@ const CSS = `
 .nv-pad button.dir.on { transform: translateY(4px); box-shadow:0 1px 0 #e6cc8a, var(--shadow-sm); background:#fff6d6; }
 .nv-pad .tilt { border:0; border-radius:14px; background:#fff; padding:8px 10px; font-family:var(--font-title); font-weight:700; font-size:.72rem;
   color:var(--ink-soft); box-shadow:var(--shadow-sm); cursor:pointer; }
-.nv-pad .tilt.on { background:#4fc28b; color:#fff; }
+.nv-pad .tilt.on { background:#4f7d63; color:#fff; }
 .nv-end { position:absolute; inset:0; z-index:40; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px;
   opacity:0; transition: opacity 3.2s ease; }
 .nv-end.on { opacity:1; }
