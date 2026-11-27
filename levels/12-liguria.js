@@ -232,7 +232,7 @@ export default class Liguria extends Level {
     this.shotEls[i]?.classList.add("on");
     this.hud(`📸 Foto perfette: ${this.shots}/${this.need}`);
     this.ctx.sfx.good();
-    const ov = el(`<div class="lg-pol"><div class="box"><h3>${esc(pick(this.cfg.perfect || ["Perfetta!"]))} ${this.shots}/${this.need}</h3><div class="slot"></div>
+    const ov = el(`<div class="lg-pol"><div class="box"><h3>${esc(pick(this.cfg.perfect || ["Perfetta!"]))}${this.need > 1 ? ` ${this.shots}/${this.need}` : ""}</h3><div class="slot"></div>
       <button class="btn gold">${esc(this.cfg.next || "Avanti")} →</button></div></div>`);
     ov.querySelector(".slot").replaceWith(polaroid({ photo: this.photos[i], caption: this.cfg.captions?.[i] || "" }));
     ov.querySelector("button").addEventListener("click", () => {
@@ -249,6 +249,7 @@ export default class Liguria extends Level {
 
   finish() {
     this.say(this.cfg.win);
+    if (this.need <= 1) { this.ctx.sfx.chime(); this.timeout(() => this.onWin(), 600); return; }
     const ov = el(`<div class="lg-pol"><div class="box"><h3>${esc(this.cfg.win || "Tre foto perfette!")}</h3><div class="lg-final"></div></div></div>`);
     const fin = ov.querySelector(".lg-final");
     for (let k = 0; k < this.need; k++) fin.appendChild(polaroid({ photo: this.photos[k], caption: "" }, { small: true }));
