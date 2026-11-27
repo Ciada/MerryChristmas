@@ -122,6 +122,13 @@ export const CONTENT = {
     },
     {
       id: 15,
+      icon: "🧊",
+      title: "Il cubo magico",
+      intro: "Giada ha risolto il cubo! Ora prendilo tu e crea delle composizioni.",
+      memory: { photo: "assets/photos/cubo.jpg", caption: "Io imparo a risolverlo, tu ci disegni sopra." },
+    },
+    {
+      id: 16,
       icon: "✨",
       title: "Le stelle di Ceresole",
       intro: "Unisci le stelle. Segui il luccichio.",
@@ -133,7 +140,7 @@ export const CONTENT = {
   // ---------------------------------------------------------------------
   //  CALENDARIO DELL'AVVENTO — si apre una casella nuova ogni giorno.
   //  startDate: null = il giorno in cui apre il gioco per la prima volta,
-  //  oppure una data fissa, es. "2026-12-10" (casella 1 quel giorno, la 15 il 24).
+  //  oppure una data fissa, es. "2026-12-09" (casella 1 quel giorno, la 16 il 24).
   // ---------------------------------------------------------------------
   calendar: {
     startDate: null,
@@ -145,7 +152,8 @@ export const CONTENT = {
     lockedDays: "Ancora chiusa! Si apre tra {d} giorni ✨",
     lockedPrev: "Prima apri la casella {n}!",
     finaleReady: "Tutte aperte! Apri il regalo 🎁",
-    finaleLocked: "Il regalo si apre dopo la casella 15 ✨",
+    finaleLocked: "Il regalo si apre dopo l'ultima casella ✨",
+    finaleButton: "🎁 Apri il regalo",
   },
 
   // Testi del livello 2 (puoi cambiarli qui)
@@ -322,6 +330,21 @@ export const CONTENT = {
     start: "Shhh… inizia lo spettacolo. (Muovi la spalla sotto la sua testa!)",
     wake: ["Non stavo dormendo!", "Sono sveglissima!", "Stavo solo riposando gli occhi!", "Eh? Chi? Cosa? Bellissimo!"],
     end: "Mi sono persa qualcosa? Bellissimo spettacolo! 🎭",
+  },
+
+  // Livello 15 — Il cubo magico. Le composizioni: "moves" in notazione standard (R, R', R2…).
+  cubo: {
+    solved: "Ce l'ho fatta! Ho risolto il cubo! 🎉",
+    take: "Tu: «Bravissima! Me lo presti un attimo?»",
+    patterns: [
+      { name: "Righe", moves: "R2 L2", wow: "Righe?! Ma come hai fatto?!" },
+      { name: "Scacchiera", moves: "R2 L2 U2 D2 F2 B2", wow: "Una scacchiera! Sei un mago!" },
+      { name: "Pois", moves: "R L' F B' U D' R L'", wow: "I pois!! È bellissimo. Rifallo!" },
+    ],
+    wrong: "Ops, quella no! Torno indietro.",
+    again: "Aspetta, lo risolvo io… ok, di nuovo fatto! 😅",
+    nextButton: "Un'altra composizione →",
+    win: "Io imparo a risolverlo, tu ci fai le opere d'arte ❤",
   },
 
   // Livello 1

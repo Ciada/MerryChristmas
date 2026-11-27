@@ -48,7 +48,7 @@ export function showMemoryCard(level, { onNext, onReplay } = {}) {
   const ui = CONTENT.ui;
   const ov = el(`<div class="overlay" role="dialog" aria-modal="true">
     <div class="memory-card">
-      <div class="kicker">${esc(ui.cardTitle)} · ${level.id}/15</div>
+      <div class="kicker">${esc(ui.cardTitle)} · ${level.id}/${CONTENT.levels.length}</div>
       <h2>${esc(level.title)}</h2>
       <div class="slot"></div>
       <div class="actions">

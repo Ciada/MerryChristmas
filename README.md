@@ -20,9 +20,9 @@ Sul PC puoi simulare il telefono: F12 → icona "dispositivo" → 390×844.
 
 ## Calendario dell'avvento
 
-Le 15 caselle si aprono **una al giorno**, in ordine: la casella 1 il primo giorno, la 2 il giorno dopo e così via
+Le 16 caselle si aprono **una al giorno**, in ordine: la casella 1 il primo giorno, la 2 il giorno dopo e così via
 (se salta un giorno, le recupera dopo). Il primo giorno è quello in cui apre il gioco per la prima volta,
-oppure una data fissa in `content.js` → `calendar.startDate` (es. `"2026-12-10"`: la casella 15 arriva il 24).
+oppure una data fissa in `content.js` → `calendar.startDate` (es. `"2026-12-09"`: la casella 16 arriva il 24).
 Le caselle superate restano aperte e mostrano la foto del ricordo.
 
 ## Trucchi per i test

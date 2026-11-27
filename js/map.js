@@ -1,5 +1,6 @@
 // Calendario dell'avvento: 16 caselle uguali di carta regalo colorata (numeri in ordine sparso, come nei
-// calendari veri), l'ultima è il regalo finale. Sopra, un filo di lucine che brillano.
+// calendari veri). Quando sono tutte aperte, sotto compare il pulsante del regalo finale.
+// Sopra, un filo di lucine che brillano.
 // Una casella nuova al giorno (vedi calendar.js). Le caselle superate restano aperte e mostrano il ricordo.
 import { CONTENT } from "../content.js";
 import { Save } from "./storage.js";
@@ -9,12 +10,12 @@ import { el, esc, toast, onLongPress } from "./ui.js";
 import { daysUntil, fill, isPlayable } from "./calendar.js";
 
 const TOTAL = CONTENT.levels.length;
-// griglia 4×4, riga per riga: numeri sparsi, il regalo finale nell'ultima casella
+// griglia 4×4, riga per riga: numeri sparsi come nei calendari veri
 const GRID = [
   4, 12, 1, 9,
   10, 6, 13, 3,
   7, 15, 2, 14,
-  11, 5, 8, "finale",
+  11, 5, 8, 16,
 ];
 const PAPERS = 6; // fantasie di carta regalo (classi .p0 … .p5 in style.css)
 
@@ -62,12 +63,15 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
       ${done ? `<span class="star">★</span>` : ""}
     </button>`);
     d.style.animationDelay = `${i * 35}ms`;
+    // lo sportello aperto si piega verso sinistra: la casella a sinistra deve stare sopra, così il suo
+    // contenuto resta leggibile e dello sportello si vede solo il bordo; la casella di oggi sta sopra a tutte
+    d.style.zIndex = (state === "today" ? 30 : 10) + (3 - c);
     if (done) loadThumb(d.querySelector(".inside"), lv.memory?.photo);
 
     d.addEventListener("click", () => {
       Sfx.unlock();
       if (isFinale) {
-        if (!playable) return refuse(d, cal.finaleLocked || "Il regalo si apre dopo la casella 15 ✨");
+        if (!playable) return refuse(d, cal.finaleLocked || "Il regalo si apre dopo l'ultima casella ✨");
         Sfx.chime();
         return openDoor(d, onFinale);
       }
@@ -90,6 +94,12 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
   }
   foot.textContent = msg;
   foot.hidden = !msg;
+  // tutte aperte: la riga sotto diventa il pulsante del regalo finale
+  if (current === null) {
+    const gift = el(`<button class="btn gold cal-gift">${esc(cal.finaleButton || "🎁 Apri il regalo")}</button>`);
+    gift.addEventListener("click", () => { Sfx.unlock(); Sfx.chime(); onFinale(); });
+    foot.replaceWith(gift);
+  }
 
   // ---------- dimensioni: caselle un po' più alte che larghe, la tavola riempie lo spazio ----------
   const layout = () => {
@@ -153,6 +163,7 @@ function openDoor(d, then) {
   if (d.classList.contains("opening")) return;
   Sfx.pop();
   d.classList.add("opening");
+  d.style.zIndex = 50; // mentre si apre, lo sportello passa sopra a tutto
   setTimeout(then, 750);
 }
 
