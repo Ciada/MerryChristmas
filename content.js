@@ -302,6 +302,20 @@ export const CONTENT = {
     win: "Il mazzo più bello dell'autunno 🍂",
   },
 
+  // Livello 12 — Tramonto in Liguria. Dopo ogni foto perfetta compare una vera foto (extraPhotos del livello 12).
+  liguria: {
+    need: 3,
+    start: "Inquadra il sole e scatta con la luce dorata!",
+    tooEarly: "Troppa luce! Aspetta che il sole scenda.",
+    tooLate: "Ormai è buio… aspetta il prossimo tramonto!",
+    noSun: "Il sole non è nell'inquadratura!",
+    perfect: ["Foto perfetta!", "Che luce!", "Questa la incorniciamo!"],
+    captions: ["Il mare, gli amici, le foto più belle.", "Quella luce dorata…", "Il tramonto più bello."],
+    win: "Tre foto perfette! Che tramonto ❤",
+    shoot: "Scatta",
+    next: "Avanti",
+  },
+
   // Livello 1
   boop: {
     target: 10,

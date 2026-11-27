@@ -117,6 +117,8 @@ export const Sfx = {
   note(freq, dur = 0.2, vol = 0.06, type = "triangle", delay = 0) { tone({ freq, dur, vol, type, delay }); },
   /** foglia secca che si sbriciola */
   crunch() { noise({ dur: 0.16, vol: 0.14, freq: 2600 }); noise({ dur: 0.1, vol: 0.08, freq: 1400, delay: 0.05 }); },
+  /** scatto della macchina fotografica */
+  shutter() { noise({ dur: 0.04, vol: 0.22, freq: 3200 }); noise({ dur: 0.05, vol: 0.16, freq: 1800, delay: 0.09 }); },
   chime() {
     [1046, 1318, 1568, 2093].forEach((f, i) => tone({ freq: f, dur: 0.5, vol: 0.07, type: "sine", delay: i * 0.09 }));
   },
