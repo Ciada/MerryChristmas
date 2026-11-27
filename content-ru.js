@@ -294,6 +294,7 @@ export const RU_SUBS = [
   ["Foglie belle:", "Красивые листья:"],
   ["che mazzo!", "какой букет!"],
   ["Foto perfette:", "Идеальные фото:"],
+  ["La foto perfetta", "Идеальное фото"],
   ["luce dorata!", "золотой свет!"],
   ["troppa luce", "слишком светло"],
   ["poca luce", "мало света"],

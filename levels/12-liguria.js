@@ -55,6 +55,9 @@ const CSS = `
 .lg-shots { display:flex; gap:6px; }
 .lg-shots span { width:30px; height:36px; border-radius:4px; background:#fff; box-shadow:var(--shadow-sm); display:grid; place-items:center; font-size:.9rem; opacity:.45; }
 .lg-shots span.on { opacity:1; background:#fff6d6; }
+.lg-zoom { display:flex; gap:6px; }
+.lg-zoom button { width:44px; height:44px; border:0; border-radius:50%; background:#fff; color:var(--red); font-size:1.5rem; font-weight:700; line-height:1; cursor:pointer; box-shadow:0 3px 0 #e6cc8a, var(--shadow-sm); }
+.lg-zoom button:active { transform: translateY(2px); }
 .lg-light { flex:1; min-width:0; font-family:var(--font-title); font-weight:700; font-size:.92rem; color:var(--ink); text-align:center; }
 .lg-light.gold { color:#b38f4a; }
 .lg-shoot { width:76px; height:76px; border-radius:50%; border:6px solid #fff; background:var(--red); color:#fff; font-size:1.9rem; cursor:pointer;
@@ -88,7 +91,8 @@ export default class Liguria extends Level {
       <div class="lg-say"></div>
       <div class="lg-scene"><canvas></canvas><div class="lg-giada"><div class="pose">${giadaSVG({ mood: "smile" })}</div></div><div class="lg-frame"><i></i><i></i><i></i><i></i><b></b></div><div class="lg-flash"></div></div>
       <div class="lg-bottom">
-        <div class="lg-shots">${Array.from({ length: this.need }, () => `<span>📷</span>`).join("")}</div>
+        ${this.need > 1 ? `<div class="lg-shots">${Array.from({ length: this.need }, () => `<span>📷</span>`).join("")}</div>` : ""}
+        <div class="lg-zoom"><button data-z="-1" aria-label="Rimpicciolisci">−</button><button data-z="1" aria-label="Ingrandisci">+</button></div>
         <div class="lg-light"></div>
         <button class="lg-shoot" aria-label="${esc(cfg.shoot || "Scatta")}">📸</button>
       </div>
@@ -105,38 +109,52 @@ export default class Liguria extends Level {
     this.lightEl = wrap.querySelector(".lg-light");
     this.shotEls = [...wrap.querySelectorAll(".lg-shots span")];
 
-    // mirino: si trascina ovunque sulla scena (o si tocca per spostarlo lì)
-    let drag = null;
+    // mirino: un dito lo sposta (o un tocco lo porta lì), due dita lo ingrandiscono / rimpiccioliscono
+    const pts = new Map();
+    let drag = null, pinch = null;
+    const dist = () => { const [a2, b2] = [...pts.values()]; return Math.hypot(a2.x - b2.x, a2.y - b2.y); };
     this.listen(this.scene, "pointerdown", (e) => {
       try { this.scene.setPointerCapture(e.pointerId); } catch {}
-      drag = { x: e.clientX, y: e.clientY, cx: this.frame.cx, cy: this.frame.cy, moved: false };
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { pinch = { d: dist(), z: this.zoom }; drag = null; }
+      else if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, cx: this.frame.cx, cy: this.frame.cy, moved: false };
     });
     this.listen(this.scene, "pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size === 2) { this.setZoom(pinch.z * (dist() / Math.max(10, pinch.d))); return; }
       if (!drag) return;
       const dx = (e.clientX - drag.x) / this.W, dy = (e.clientY - drag.y) / this.H;
       if (Math.abs(dx) + Math.abs(dy) > 0.01) drag.moved = true;
       this.setFrame(drag.cx + dx, drag.cy + dy);
     });
-    this.listen(this.scene, "pointerup", (e) => {
-      if (drag && !drag.moved) {
+    const up = (e) => {
+      if (drag && !drag.moved && !pinch && e.type === "pointerup") {
         const r = this.scene.getBoundingClientRect();
         this.setFrame((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
       }
-      drag = null;
-    });
-    this.listen(this.scene, "pointercancel", () => { drag = null; });
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = null;
+      if (pts.size === 0) drag = null;
+    };
+    this.listen(this.scene, "pointerup", up);
+    this.listen(this.scene, "pointercancel", up);
+    this.listen(this.scene, "wheel", (e) => { e.preventDefault(); this.setZoom(this.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+    wrap.querySelectorAll(".lg-zoom button").forEach((bt) => this.listen(bt, "click", () => { this.ctx.sfx.tap(); this.setZoom(this.zoom * (bt.dataset.z > 0 ? 1.15 : 1 / 1.15)); }));
     this.listen(wrap.querySelector(".lg-shoot"), "click", () => this.shoot());
     this.listen(window, "keydown", (e) => {
       const k = { ArrowLeft: [-0.04, 0], ArrowRight: [0.04, 0], ArrowUp: [0, -0.04], ArrowDown: [0, 0.04] }[e.key];
       if (k) { this.setFrame(this.frame.cx + k[0], this.frame.cy + k[1]); e.preventDefault(); }
       if (e.code === "Space" || e.key === "Enter") { this.shoot(); e.preventDefault(); }
+      if (e.key === "+" || e.key === "=") this.setZoom(this.zoom * 1.15);
+      if (e.key === "-") this.setZoom(this.zoom / 1.15);
     });
 
     this.fit();
     this._ro = new ResizeObserver(() => this.fit());
     this._ro.observe(this.scene);
     this.loop((dt) => { if (this.running) { this.t += dt / CYCLE; this.posing(dt); } if (this.t > 1.08) this.t = 0.05; this.draw(); this.updateLight(); });
-    this.hud(`📸 Foto perfette: 0/${this.need}`);
+    this.hud(this.need > 1 ? `📸 Foto perfette: 0/${this.need}` : "📸 La foto perfetta");
   }
 
   destroy() { this._ro?.disconnect(); super.destroy(); }
@@ -154,7 +172,15 @@ export default class Liguria extends Level {
     this.canvas.width = Math.round(r.width * dpr);
     this.canvas.height = Math.round(r.height * dpr);
     // inquadratura verticale (ritratto): ci stanno Giada e il sole
-    this.fw = 0.56; this.fh = Math.min(0.46, (this.W * 0.56 * 1.3) / this.H);
+    this.fw0 = 0.56; this.fh0 = Math.min(0.46, (this.W * 0.56 * 1.3) / this.H);
+    this.setZoom(this.zoom || 1);
+  }
+
+  /** grandezza del mirino (stesse proporzioni), tra metà e quasi tutta la scena */
+  setZoom(z) {
+    const maxZ = Math.min(0.96 / this.fw0, 0.96 / this.fh0);
+    this.zoom = Math.max(0.55, Math.min(maxZ, z));
+    this.fw = this.fw0 * this.zoom; this.fh = this.fh0 * this.zoom;
     this.setFrame(this.frame.cx, this.frame.cy);
   }
 
@@ -230,7 +256,7 @@ export default class Liguria extends Level {
     this.running = false;
     const i = this.shots++;
     this.shotEls[i]?.classList.add("on");
-    this.hud(`📸 Foto perfette: ${this.shots}/${this.need}`);
+    if (this.need > 1) this.hud(`📸 Foto perfette: ${this.shots}/${this.need}`);
     this.ctx.sfx.good();
     const ov = el(`<div class="lg-pol"><div class="box"><h3>${esc(pick(this.cfg.perfect || ["Perfetta!"]))}${this.need > 1 ? ` ${this.shots}/${this.need}` : ""}</h3><div class="slot"></div>
       <button class="btn gold">${esc(this.cfg.next || "Avanti")} →</button></div></div>`);
