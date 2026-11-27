@@ -293,6 +293,15 @@ export const CONTENT = {
     tilt: "Inclina",
   },
 
+  // Livello 11 — Le foglie più belle. Tocca solo quelle belle (rosse, arancio, dorate, intere).
+  foglie: {
+    need: 12,
+    start: "Raccogli solo le foglie più belle!",
+    good: ["Bellissima!", "Questa sì!", "Che colore!", "Per il mazzo!", "Perfetta!"],
+    bad: ["Quella è secca!", "È rotta, lasciala!", "Crunch… no.", "Brutta! Un'altra."],
+    win: "Il mazzo più bello dell'autunno 🍂",
+  },
+
   // Livello 1
   boop: {
     target: 10,
