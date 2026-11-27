@@ -362,6 +362,15 @@ export const CONTENT = {
     winLine: "Ecco la corona che ti mancava ❤",
   },
 
+  // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).
+  stelle: {
+    start: "Unisci le stelle col dito. Segui il luccichio ✨",
+    heartDone: "Un cuore nel cielo… ❤",
+    initials: "Ora le nostre iniziali.",
+    initialsDone: "Siamo noi due, scritti nel cielo.",
+    shooting: "Una stella cadente! Toccala ✨",
+  },
+
   // Livello 1
   boop: {
     target: 10,

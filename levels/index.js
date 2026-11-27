@@ -16,6 +16,7 @@ export const LEVEL_FILES = {
   13: "13-teatro.js",
   14: "14-corona.js",
   15: "15-cubo.js",
+  16: "16-stelle.js",
 };
 
 export async function loadLevel(id) {
