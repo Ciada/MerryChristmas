@@ -19,6 +19,39 @@ const ICON = { fame: pi(PICONS["🥖"]), sete: "💧", caldo: pi(PICONS.fan), st
 const BAR_ICON = { fame: "🍞", sete: "🥤", caldo: "☀️", stanco: "😮‍💨" };
 const COOLDOWN = 1.4;
 
+// azioni: braccio destro piegato con la mano davanti alla bocca/viso e l'oggetto in mano
+// (coordinate del disegno di Giada, 120×200: spalla destra in 80,92; bocca in 60,68)
+const SKIN = "#f6d5c1", TEE = "#3b3d42";
+const bentArm = (ex, ey, hx, hy) => `
+  <path d="M80 92 L${ex} ${ey}" stroke="${TEE}" stroke-width="10" stroke-linecap="round"/>
+  <path d="M${ex} ${ey} L${hx} ${hy}" stroke="${SKIN}" stroke-width="7.5" stroke-linecap="round"/>`;
+const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="4.4" fill="${SKIN}"/>`;
+const ACTS = {
+  sete: { dur: 1.5, mood: "happy", draw: () => `${bentArm(93, 110, 72, 79)}
+    <g class="pa" style="transform-origin:72px 79px"><g transform="translate(72 79) rotate(-55)">
+      <rect x="-6" y="-15" width="12" height="22" rx="5" fill="#4f7d63" stroke="#2f4a3c" stroke-width="1.2"/>
+      <rect x="-6" y="-8" width="12" height="4.5" fill="#86a891"/>
+      <rect x="-3.5" y="-21" width="7" height="6.5" rx="1.5" fill="#c9a45c" stroke="#8a6a3a" stroke-width="1"/>
+    </g></g>${hand(72, 79)}` },
+  fame: { dur: 1.7, mood: "happy", draw: () => `${bentArm(93, 112, 73, 82)}
+    <g class="pa" style="transform-origin:73px 82px"><g transform="translate(73 82) rotate(-48)">
+      <g class="bag-full"><path d="M-3.5 -24 C-3.5 -27 3.5 -27 3.5 -24 L3.5 18 C3.5 21 -3.5 21 -3.5 18 Z" fill="#e3c28f" stroke="#a8733f" stroke-width="1.2"/>
+        <path d="M-2.5 -18 l4 2.5 M-2.5 -8 l4 2.5 M-2.5 2 l4 2.5 M-2.5 12 l4 2.5" stroke="#b98b62" stroke-width="1.3" stroke-linecap="round"/></g>
+      <g class="bag-half"><path d="M-3.5 -7 L-1.5 -9 L0 -7 L1.8 -9.5 L3.5 -7 L3.5 18 C3.5 21 -3.5 21 -3.5 18 Z" fill="#e3c28f" stroke="#a8733f" stroke-width="1.2"/>
+        <path d="M-1.5 -7 L1.5 -7" stroke="#f6ecd4" stroke-width="2"/>
+        <path d="M-2.5 2 l4 2.5 M-2.5 12 l4 2.5" stroke="#b98b62" stroke-width="1.3" stroke-linecap="round"/></g>
+    </g></g>${hand(73, 82)}` },
+  caldo: { dur: 1.9, mood: "happy", draw: () => `${bentArm(96, 112, 86, 86)}
+    <g transform="translate(86 86) rotate(-28)">
+      <rect x="-2.5" y="-6" width="5" height="16" rx="2.5" fill="#86a891" stroke="#2f4a3c" stroke-width="1"/>
+      <circle cx="0" cy="-15" r="10" fill="#fbf6ee" stroke="#2f4a3c" stroke-width="1.4"/>
+      <g class="blades" style="transform-origin:0px -15px"><path d="M0 -15 C-2.5 -21 -0.5 -22.5 1.5 -21.5 C2.5 -19 1.5 -16.5 0 -15 Z M0 -15 C6 -17 7.5 -15 6.5 -13 C4 -12 1.5 -13 0 -15 Z M0 -15 C-3.5 -10 -5.5 -10.5 -6 -12.5 C-4.5 -14.5 -2 -15 0 -15 Z" fill="#9e2a3a"/></g>
+      <circle cx="0" cy="-15" r="1.6" fill="#2f4a3c"/>
+    </g>
+    <path class="wind" d="M72 60 q-4 2 -8 0 M72 66 q-5 2 -10 0 M72 72 q-4 2 -8 0" stroke="#cfd8d1" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${hand(86, 86)}` },
+};
+
 const ground = (x) => -x * 0.13 - 22 * Math.sin(x / 170) - 10 * Math.sin(x / 61 + 2) * Math.min(1, x / 300);
 const groundEnd = (x) => (x <= LEN ? ground(x) : ground(LEN) + (x - LEN) * 0.35); // dopo la vetta si scende
 
@@ -48,6 +81,23 @@ const CSS = `
 .mt-giada.walk .arm-r { animation: mt-arm .7s ease-in-out infinite; }
 @keyframes mt-leg { 0%,100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
 @keyframes mt-arm { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+.mt-giada.act .arm-r { opacity: 0; }
+.mt-giada .act-layer, .mt-giada .pa, .mt-giada .blades { transform-box: view-box; }
+.mt-giada.act .act-layer { animation: mt-raise .25s ease-out; }
+@keyframes mt-raise { from { opacity: 0; transform: translateY(8px); } }
+.mt-giada.act-sete .pa { animation: mt-drink .55s ease-in-out .25s infinite; }
+@keyframes mt-drink { 50% { transform: rotate(-16deg); } }
+.mt-giada.act-fame .pa { animation: mt-munch .32s ease-in-out .25s infinite; }
+@keyframes mt-munch { 50% { transform: translate(-1.5px, -1.5px); } }
+.mt-giada .bag-half { display: none; }
+.mt-giada.bitten .bag-full { display: none; }
+.mt-giada.bitten .bag-half { display: inline; }
+.mt-giada.act-caldo .blades { animation: mt-spin .18s linear infinite; }
+@keyframes mt-spin { to { transform: rotate(360deg); } }
+.mt-giada.act-caldo .wind { animation: mt-wind .5s ease-in-out infinite; }
+@keyframes mt-wind { 50% { opacity: .2; transform: translateX(-2px); } }
+.mt-crumb { position:absolute; z-index:3; width:5px; height:4px; border-radius:2px; background:#e3c28f; pointer-events:none; animation: mt-crumb .7s ease-in forwards; }
+@keyframes mt-crumb { to { transform: translate(var(--dx), 40px) rotate(120deg); opacity:0; } }
 .mt-giada.sit .spr { transform: scaleY(.86); }
 .mt-giada.down .spr { transform: translate(-6px, 8px) rotate(80deg); transition: transform .5s cubic-bezier(.5,-0.4,.6,1.4); }
 .mt-giada.cheer .spr { animation: mt-cheer .5s ease-in-out infinite; }
@@ -143,7 +193,7 @@ export default class Montagna extends Level {
 
   // ---------- aiuti ----------
   give(k) {
-    if (this.state !== "walk" && this.state !== "sit") return;
+    if (this.state !== "walk" && this.state !== "sit" && this.state !== "act") return;
     if (this.cd[k] > 0) return;
     this.cd[k] = COOLDOWN;
     this.ctx.sfx.pop();
@@ -151,7 +201,9 @@ export default class Montagna extends Level {
     this.timeout(() => {
       this.bars[k] = 100;
       this.lowSaid[k] = false;
+      if (this.state === "down" || this.state === "top") return;
       if (k === "stanco") this.sit();
+      else this.act(k);
       if (Math.random() < 0.6) this.bubble(pick(this.cfg.thanks || ["Grazie!"]), 1200);
       this.renderBars();
     }, 380);
@@ -171,7 +223,38 @@ export default class Montagna extends Level {
     this.timeout(() => g.remove(), 480);
   }
 
+  /** Giada si ferma un attimo: beve dalla borraccia, mangia mezza baguette o si fa vento */
+  act(k) {
+    const a = ACTS[k];
+    if (!a || this.state === "down" || this.state === "top") return;
+    this.clearAct();
+    this.state = "act";
+    this.actT = a.dur;
+    this.mood(a.mood);
+    const g = this.giada;
+    g.classList.remove("walk", "sit");
+    g.querySelector(".act-layer").innerHTML = a.draw();
+    void g.offsetWidth;
+    g.classList.add("act", `act-${k}`);
+    if (k === "fame") this.timeout(() => { if (this.state === "act") { g.classList.add("bitten"); this.crumbs(); this.ctx.sfx.crunch?.(); } }, 750);
+    if (k === "sete") this.timeout(() => this.ctx.sfx.pour?.(), 350);
+    if (k === "caldo") this.timeout(() => this.ctx.sfx.whir?.(), 300);
+  }
+  clearAct() {
+    const g = this.giada;
+    g.classList.remove("act", "act-sete", "act-fame", "act-caldo", "bitten");
+    const layer = g.querySelector(".act-layer"); if (layer) layer.innerHTML = "";
+  }
+  crumbs() {
+    for (let i = 0; i < 5; i++) {
+      const c = el(`<div class="mt-crumb" style="left:${this.gx + 6 + Math.random() * 10}px;top:${this.gy - 118}px;--dx:${(Math.random() * 30 - 15).toFixed(0)}px"></div>`);
+      this.scene.appendChild(c);
+      this.timeout(() => c.remove(), 750);
+    }
+  }
+
   sit() {
+    this.clearAct();
     this.state = "sit";
     this.sitT = 1.3;
     this.giada.classList.remove("walk");
@@ -184,19 +267,22 @@ export default class Montagna extends Level {
     if (!this.W) return;
     for (const k of KEYS) this.cd[k] = Math.max(0, this.cd[k] - dt);
 
-    if (this.state === "walk" || this.state === "sit") {
+    if (this.state === "walk" || this.state === "sit" || this.state === "act") {
       if (this.state === "walk") {
         this.x = Math.min(LEN, this.x + WALK * dt);
         // checkpoint
         const cp = CHECKPOINTS.filter((c) => c <= this.x).pop();
         if (cp > this.check) { this.check = cp; this.ctx.sfx.good(); this.bubble(this.cfg.checkpoint, 1300); }
         if (this.x >= LEN) return this.summit();
+      } else if (this.state === "act") {
+        this.actT -= dt;
+        if (this.actT <= 0) { this.clearAct(); this.mood("smile"); this.state = "walk"; this.giada.classList.add("walk"); }
       } else {
         this.sitT -= dt;
         if (this.sitT <= 0) { this.state = "walk"; this.giada.classList.remove("sit"); this.giada.classList.add("walk"); this.bench.style.display = "none"; }
       }
       // le barre calano (seduta si riposa e cala tutto più piano)
-      const slow = this.state === "sit" ? 0.3 : 1;
+      const slow = this.state === "walk" ? 1 : 0.3;
       for (const k of KEYS) {
         this.rateT[k] -= dt;
         if (this.rateT[k] <= 0) { this.rate[k] = rand(0.3, 2.4); this.rateT[k] = rand(1.5, 4); }
@@ -229,6 +315,7 @@ export default class Montagna extends Level {
   }
 
   collapse() {
+    this.clearAct();
     this.state = "down";
     this.ctx.sfx.wrong();
     this.giada.classList.remove("walk", "sit");
@@ -252,6 +339,7 @@ export default class Montagna extends Level {
   }
 
   summit() {
+    this.clearAct();
     this.state = "top";
     this.giada.classList.remove("walk", "sit");
     this.giada.classList.add("cheer");

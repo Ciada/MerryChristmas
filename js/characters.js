@@ -186,15 +186,16 @@ export function giadaHikerSVG({ mood = "smile", className = "" } = {}) {
       <path d="M${x - 3} 181 C${x - 3} 177 ${x + 10} 177 ${x + 11} 181 L${x + 11} 186 L${x - 3} 186 Z" fill="${SHOE}"/>
       <rect x="${x - 3.5}" y="185" width="15" height="2.6" rx="1.2" fill="${SOLE}"/>
     </g>`;
-  const arm = (x0, x1, cls, ox) => `<g class="${cls}" style="transform-origin:${ox}px 92px">
+  // la mano destra ha un "porta-oggetti" (.prop) per borraccia, baguette, ventilatore…
+  const arm = (x0, x1, cls, ox, prop = false) => `<g class="${cls}" style="transform-origin:${ox}px 92px">
       <path d="M${x0} 92 C${x0 + (x1 - x0) * 0.6} 104 ${x1} 116 ${x1} 130" stroke="${P.skin}" stroke-width="7.5" stroke-linecap="round" fill="none"/>
       <path d="M${x0} 92 C${x0 + (x1 - x0) * 0.3} 97 ${x0 + (x1 - x0) * 0.5} 100 ${x0 + (x1 - x0) * 0.55} 103" stroke="${TEE}" stroke-width="10" stroke-linecap="round" fill="none"/>
+      ${prop ? `<g class="prop"><g class="pa"></g></g>` : ""}
       <circle cx="${x1}" cy="133" r="4.3" fill="${P.skin}"/>
     </g>`;
   return `<svg class="${className}" viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg" aria-label="Giada">
   <path d="M28 50 C24 22 46 12 60 12 C78 12 98 22 93 52 C96 78 100 96 92 112 C84 118 76 112 74 104 L46 104 C44 112 34 118 27 112 C20 96 24 78 28 50 Z" fill="${P.giadaHair}"/>
   ${leg(50, "leg-r")}
-  ${arm(80, 86, "arm-r", 79)}
   ${leg(63, "leg-l")}
   <!-- pantaloncini -->
   <path d="M45 124 L75 124 L77 146 L62 146 L60 138 L58 146 L43 146 Z" fill="${SHORTS}"/>
@@ -217,5 +218,8 @@ export function giadaHikerSVG({ mood = "smile", className = "" } = {}) {
   <circle cx="42" cy="62" r="6" fill="${P.cheek}" opacity=".55"/>
   <circle cx="78" cy="62" r="6" fill="${P.cheek}" opacity=".55"/>
   ${mouth(60, 68, mood)}
+  <!-- braccio destro sopra a tutto: così può portare borraccia e baguette alla bocca -->
+  ${arm(80, 86, "arm-r", 79, true)}
+  <g class="act-layer"></g>
 </svg>`;
 }
