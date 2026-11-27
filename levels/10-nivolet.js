@@ -9,10 +9,11 @@ import { tr } from "../js/i18n.js";
 const SEG = 200, ROAD_W = 2000, CAM_H = 1000, DRAW = 140, RUMBLE = 3;
 const CAM_DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);
 const PLAYER_Z = CAM_H * CAM_DEPTH;
-const MAX_SPEED = 6800, ACCEL = MAX_SPEED / 3.5, OFF_LIMIT = MAX_SPEED / 3, CENTRIFUGAL = 0.2; // 0.2 × curva max 3.6 < 1: si tiene sempre
+const MAX_SPEED = 6800, ACCEL = MAX_SPEED / 3.5, OFF_LIMIT = MAX_SPEED / 3, CENTRIFUGAL = 0.17; // 0.17 × curva max 4.8 < 1: si tiene sempre
 const COLORS = {
-  light: { road: "#7a7570", grass: "#6cc06a", rumble: "#fff", lane: "#fff6d6" },
-  dark: { road: "#716c67", grass: "#62b660", rumble: "#9e2a3a", lane: null },
+  // strada di montagna grigia, bordi chiari, prati d'alta quota
+  light: { road: "#8d8882", grass: "#7ba654", rumble: "#dcd7ce", lane: "#ece7dd" },
+  dark: { road: "#87827c", grass: "#729d4d", rumble: "#b3aea5", lane: null },
 };
 
 const CSS = `
@@ -35,7 +36,7 @@ const CSS = `
 .nv-end { position:absolute; inset:0; z-index:40; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px;
   opacity:0; transition: opacity 3.2s ease; }
 .nv-end.on { opacity:1; }
-.nv-end .photo { width:min(100%, 460px); max-height:62%; aspect-ratio:4/3; border-radius:16px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.6); }
+.nv-end .photo { width:min(78%, 360px); max-height:64%; aspect-ratio:3/4; border-radius:16px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.6); }
 .nv-end .photo img { width:100%; height:100%; object-fit:cover; display:block; }
 .nv-end h2 { margin:0; color:#fff; font-family:var(--font-title); font-size:1.5rem; text-align:center; opacity:0; transition: opacity 1.5s ease 2.5s; }
 .nv-end p { margin:0; color:rgba(255,255,255,.85); font-size:1.05rem; text-align:center; opacity:0; transition: opacity 1.5s ease 3.4s; }
@@ -159,29 +160,34 @@ export default class Nivolet extends Level {
       for (let i = 0; i < leave; i++, k++) add(ease(curve, 0, i / leave), ease(y0, y1, k / total));
     };
     // percorso: rettilineo, poi tornanti in salita, un tratto lungo il lago, gli ultimi tornanti e il colle
-    road(10, 30, 10, 0, 0);
-    road(15, 25, 15, 2.2, 1200);
-    road(10, 20, 10, 0, 600);
-    road(15, 25, 15, -2.6, 1400);
-    road(15, 30, 15, 3.4, 1600);      // tornante
-    road(10, 20, 10, 0, 400);
-    road(15, 30, 15, -3.4, 1600);     // tornante
-    road(10, 25, 10, 1.4, 600);
-    road(15, 35, 15, 0, 0);           // lago
-    road(15, 25, 15, -2.0, 1200);
-    road(15, 30, 15, 3.6, 1800);      // tornante
-    road(15, 30, 15, -3.6, 1800);     // tornante
-    road(10, 25, 10, 1.6, 800);
-    road(10, 50, 10, 0, 200);         // il colle
+    // percorso: un breve rettilineo, poi tornanti stretti che si arrampicano, gli ultimi metri tra i laghi e il colle
+    road(10, 25, 10, 0, 0);
+    const hairpins = [4.2, -4.6, 3.8, -4.4, 4.8, -3.6, 4.4, -4.8, 3.9, -4.2, 4.6, -4.4];
+    hairpins.forEach((c, i) => {
+      road(10, 16 + (i % 3) * 4, 10, c, 2600);   // nei tornanti si sale ripidi
+      if (i % 3 === 2) road(6, 10, 6, 0, 150);  // un attimo di respiro
+    });
+    road(10, 25, 10, 1.2, 300);
+    road(10, 55, 10, 0, 0);
     this.trackLen = this.segs.length * SEG;
     this.finishZ = this.trackLen - 60 * SEG;
 
-    // decorazioni: pini, sassi, cartelli dei km, marmotte
+    // decorazioni d'alta quota: massi, ciuffi d'erba, chiazze di neve; pochi pini solo all'inizio
     const kmTotal = this.cfg?.km ?? 18;
-    for (let i = 8; i < this.segs.length - 20; i += 3 + (i % 5)) {
-      const side = i % 2 ? 1 : -1;
-      this.segs[i].sprites.push({ type: i % 7 === 0 ? "rock" : "pine", offset: side * (1.4 + ((i * 37) % 10) / 10 * 1.6) });
+    const n = this.segs.length;
+    for (let i = 8; i < n - 20; i += 2 + (i % 4)) {
+      const side = i % 2 ? 1 : -1, h = ((i * 37) % 10) / 10;
+      const type = i < 110 && i % 3 === 0 ? "pine" : i % 5 === 0 ? "snow" : i % 2 ? "rock" : "tuft";
+      const off = type === "snow" ? side * (4 + h * 4) : side * (1.35 + h * 1.8);
+      this.segs[i].sprites.push({ type, offset: off, s: 0.7 + h * 0.8 });
     }
+    // i laghi turchesi negli ultimi tornanti, prima del colle
+    const lake = (from, to, offset, col, sz) => {
+      for (let i = from; i < to; i++) this.segs[i].sprites.push({ type: "lake", offset, col, s: sz, edge: i === from || i === to - 1, glint: i % 5 === 0 });
+    };
+    lake(n - 200, n - 110, -3.1, "#3fb3c2", 1);     // il lago turchese
+    lake(n - 120, n - 50, 3.3, "#1f7aa3", 1.15);    // il lago blu
+
     for (let km = 1; km < kmTotal; km += 2) {
       const i = Math.floor((km / kmTotal) * (this.finishZ / SEG));
       this.segs[i].sprites.push({ type: "sign", offset: -1.35, text: `${kmTotal - km} km` });
@@ -306,10 +312,11 @@ export default class Nivolet extends Level {
 
     // cielo e montagne
     const sky = cx.createLinearGradient(0, 0, 0, H * 0.6);
-    sky.addColorStop(0, "#4f9be0"); sky.addColorStop(1, "#cfe9f7");
+    sky.addColorStop(0, "#4f97d4"); sky.addColorStop(1, "#d6ecf6");
     cx.fillStyle = sky; cx.fillRect(-10, 0, W + 20, H);
-    peaks(cx, W, H * 0.5, 120, this.skyOffset * 300, "#a9b9d6", true);
-    peaks(cx, W, H * 0.56, 70, this.skyOffset * 600 + 200, "#7fa98a", false);
+    peaks(cx, W, H * 0.42, 230, this.skyOffset * 300, "#a4a7a9", true);
+    peaks(cx, W, H * 0.48, 140, this.skyOffset * 600 + 200, "#8a8f86", true);
+    peaks(cx, W, H * 0.52, 60, this.skyOffset * 900 + 500, "#6f9449", false);
 
     const base = this.segAt(this.position);
     const basePct = (this.position % SEG) / SEG;
@@ -363,15 +370,29 @@ export default class Nivolet extends Level {
     cx.save();
     cx.beginPath(); cx.rect(-20, 0, this.W + 40, clip); cx.clip();
     const u = k * ROAD_W / 2000; // 1 unità ≈ 1/2000 di carreggiata
-    if (s.type === "pine") {
+    if (s.type === "lake") {
+      const w = 3000 * u * (s.s || 1), h = 420 * u;
+      if (s.edge) { cx.fillStyle = "#d8d2c3"; ell(cx, x, y, w * 1.05, h * 1.4); }
+      cx.fillStyle = s.col; ell(cx, x, y, w, h);
+      if (s.glint) { cx.fillStyle = "rgba(255,255,255,.4)"; ell(cx, x - w * 0.25, y, w * 0.18, h * 0.12); }
+    } else if (s.type === "tuft") {
+      const h = 160 * u * (s.s || 1);
+      cx.strokeStyle = "#4f7d3a"; cx.lineWidth = Math.max(1, 28 * u); cx.lineCap = "round";
+      cx.beginPath(); cx.moveTo(x - h * 0.5, y); cx.lineTo(x - h * 0.8, y - h); cx.moveTo(x, y); cx.lineTo(x, y - h * 1.2); cx.moveTo(x + h * 0.5, y); cx.lineTo(x + h * 0.8, y - h); cx.stroke();
+    } else if (s.type === "snow") {
+      const w = 900 * u * (s.s || 1);
+      cx.fillStyle = "rgba(255,255,255,.92)"; ell(cx, x, y - w * 0.05, w, w * 0.16);
+    } else if (s.type === "pine") {
       const h = 1500 * u, w = 700 * u;
       cx.fillStyle = "#6d4a31"; cx.fillRect(x - w * 0.06, y - h * 0.18, w * 0.12, h * 0.18);
       cx.fillStyle = "#2f8a58";
       for (let i = 0; i < 3; i++) tri(cx, x, y - h + i * h * 0.22, w * (0.32 + i * 0.12), h * 0.45);
       cx.fillStyle = "rgba(255,255,255,.85)"; tri(cx, x, y - h, w * 0.12, h * 0.12);
     } else if (s.type === "rock") {
-      cx.fillStyle = "#9aa3ab"; ell(cx, x, y - 180 * u, 380 * u, 200 * u);
-      cx.fillStyle = "#b9c3cc"; ell(cx, x - 90 * u, y - 240 * u, 150 * u, 90 * u);
+      const r = s.s || 1;
+      cx.fillStyle = "#8d9093"; ell(cx, x, y - 180 * u * r, 420 * u * r, 220 * u * r);
+      cx.fillStyle = "#b4b7b9"; ell(cx, x - 100 * u * r, y - 250 * u * r, 170 * u * r, 100 * u * r);
+      cx.fillStyle = "rgba(0,0,0,.12)"; ell(cx, x + 60 * u * r, y - 40 * u * r, 360 * u * r, 50 * u * r);
     } else if (s.type === "sign") {
       const w = 900 * u, h = 520 * u;
       cx.fillStyle = "#5a3a24"; cx.fillRect(x - 30 * u, y - 900 * u, 60 * u, 900 * u);
