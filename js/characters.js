@@ -223,3 +223,47 @@ export function giadaHikerSVG({ mood = "smile", className = "" } = {}) {
   <g class="act-layer"></g>
 </svg>`;
 }
+
+/** Lui in tenuta da escursione: maglietta azzurra, pantaloncini blu, scarpe da trekking, zaino.
+ *  Gambe e braccia separate (.leg-l/.leg-r/.arm-l/.arm-r) per camminare. viewBox 0 0 120 210 */
+export function luiHikerSVG({ mood = "smile", className = "" } = {}) {
+  const P = PAL;
+  const TEE = P.shirt, SHORTS = P.pants, SHOE = "#5a4a45", SOLE = "#f3ece0", PACK = "#4f7d63";
+  const leg = (x, cls) => `<g class="${cls}" style="transform-origin:${x + 4.5}px 146px">
+      <path d="M${x - 1} 144 L${x + 10} 144 L${x + 9.5} 190 L${x - 0.5} 190 Z" fill="${P.skin}"/>
+      <path d="M${x - 2} 140 L${x + 11} 140 L${x + 11} 162 L${x - 2} 162 Z" fill="${SHORTS}"/>
+      <path d="M${x - 3} 189 C${x - 3} 184 ${x + 12} 184 ${x + 13} 189 L${x + 13} 195 L${x - 3} 195 Z" fill="${SHOE}"/>
+      <rect x="${x - 3.5}" y="194" width="17" height="3" rx="1.4" fill="${SOLE}"/>
+    </g>`;
+  const arm = (x0, x1, cls, ox) => `<g class="${cls}" style="transform-origin:${ox}px 92px">
+      <path d="M${x0} 92 C${x0 + (x1 - x0) * 0.6} 108 ${x1} 122 ${x1} 136" stroke="${P.skin}" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+      <path d="M${x0} 92 C${x0 + (x1 - x0) * 0.3} 98 ${x0 + (x1 - x0) * 0.5} 102 ${x0 + (x1 - x0) * 0.55} 106" stroke="${TEE}" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <circle cx="${x1}" cy="139" r="5" fill="${P.skin}"/>
+    </g>`;
+  return `<svg class="${className}" viewBox="0 0 120 210" xmlns="http://www.w3.org/2000/svg" aria-label="lui">
+  <rect x="38" y="90" width="44" height="40" rx="10" fill="${PACK}"/>
+  ${leg(47, "leg-r")}
+  ${arm(80, 87, "arm-r", 79)}
+  ${leg(62, "leg-l")}
+  <path d="M42 86 L78 86 L80 140 L40 140 Z" fill="${TEE}"/>
+  <path d="M51 86 Q60 94 69 86" fill="${P.skin}"/>
+  <path d="M46 88 L48 138 M74 88 L72 138" stroke="${PACK}" stroke-width="4" stroke-linecap="round"/>
+  ${arm(40, 33, "arm-l", 41)}
+  <rect x="55" y="74" width="10" height="14" fill="${P.skinShade}"/>
+  <ellipse cx="84" cy="54" rx="4" ry="6" fill="${P.skin}"/>
+  <ellipse cx="36" cy="54" rx="4" ry="6" fill="${P.skin}"/>
+  <ellipse cx="60" cy="50" rx="26" ry="29" fill="${P.skin}"/>
+  <path d="M33 46 C30 22 46 12 62 13 C80 13 92 26 87 46 C84 36 80 32 74 30 C72 34 66 34 62 30 C58 34 50 34 46 30 C40 34 36 38 33 46 Z" fill="${P.luiHair}"/>
+  <path d="M52 14 l-4 -6 l8 4 M64 13 l2 -7 l4 7 M74 16 l6 -4 l-2 7" fill="${P.luiHair}" stroke="${P.luiHair}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M42 41 q6 -3 12 -1 M66 40 q6 -2 12 1" stroke="${P.luiHair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  ${eyes(48, 72, 52, mood, 4.6)}
+  <g fill="none" stroke="${P.glasses}" stroke-width="2.6">
+    <rect x="37" y="43" width="22" height="18" rx="6"/><rect x="61" y="43" width="22" height="18" rx="6"/>
+    <path d="M59 50 q1 -2 2 0"/><path d="M37 49 L32 48 M83 49 L88 48"/>
+  </g>
+  <path d="M60 58 q-3 6 1 7" stroke="${P.skinShade}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="42" cy="66" r="5.5" fill="${P.cheek}" opacity=".5"/>
+  <circle cx="78" cy="66" r="5.5" fill="${P.cheek}" opacity=".5"/>
+  ${mouth(60, 71, mood)}
+</svg>`;
+}

@@ -81,7 +81,7 @@ export const CONTENT = {
       id: 9,
       icon: "⛰️",
       title: "Salva Giada in montagna",
-      intro: "Aiuta Giada ad arrivare in cima!",
+      intro: "Aiuta Giada ad arrivare al lago! Tu le passi quello che le serve.",
       memory: { photo: "assets/photos/montagna.jpg", caption: "La montagna, e io senza fiato." },
     },
     {
@@ -280,13 +280,16 @@ export const CONTENT = {
 
   // Livello 9 — Salva Giada in montagna. Le barre calano; tocca l'aiuto giusto prima che una arrivi a zero.
   montagna: {
-    help: { fame: "Baguette", sete: "Acqua", caldo: "Ventilatore", stanco: "Panchina" },
+    help: { fame: "Baguette", sete: "Acqua", caldo: "Ventilatore", stanco: "Panchina", choco: "Cioccolatino" },
+    chocoLine: "Un cioccolatino! Mi sento rinata!",
     bars: { fame: "Fame", sete: "Sete", caldo: "Caldo", stanco: "Stanchezza" },
     low: { fame: "Ho fame…", sete: "Che sete…", caldo: "Che caldo!", stanco: "Sono stanchissima…" },
     thanks: ["Grazie amore!", "Ahh, meglio!", "Salvata!", "Tu sì che sai!"],
     collapse: "Non ce la faccio… dimmi che manca poco",
     checkpoint: "Checkpoint! ⛳",
-    win: "In cima! Ce l'ho fatta (grazie a te) ⛰️",
+    win: "Il lago! Ce l'ho fatta (grazie a te) ❤",
+    lui: ["Tieni!", "Ecco qua!", "Forza, amore!", "Ci penso io!"],
+    luiWorried: "Giada! Ti tengo io!",
   },
 
   // Livello 10 — Strada per il Nivolet. All'arrivo compare la foto del livello (assets/photos/nivolet.jpg).
