@@ -138,6 +138,7 @@ async function playLevel(id) {
   // popup introduttivo (il livello parte quando si preme "Gioca")
   const backdrop = el(`<div class="intro-backdrop"></div>`);
   const intro = el(`<div class="intro-toast">
+    <div class="intro-badge">${id}</div>
     <h2>${esc(level.title)}</h2>
     <p>${esc(level.intro)}</p>
     <button class="btn">${esc(CONTENT.ui.play)} ▶</button>

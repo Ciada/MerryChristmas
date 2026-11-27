@@ -29,7 +29,7 @@ const CSS = `
 .dog-grid { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,1fr); gap:8px; }
 .dog-grid > .dog-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self:center; width: calc(50% - 4px); }
 .dog-card {
-  position:relative; border:0; border-radius:20px; background:var(--paper); box-shadow: var(--shadow-sm);
+  position:relative; border:0; border-radius:20px; background:#fff; box-shadow: 0 4px 0 rgba(221,61,71,.18), var(--shadow-sm);
   display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:6px 6px 8px; min-height:0;
   transition: transform .15s ease, box-shadow .15s ease, background .2s;
   cursor:pointer;
