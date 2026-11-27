@@ -96,6 +96,14 @@ export const Sfx = {
     noise({ dur: 0.9, vol: 0.22, freq: 120 });
     noise({ dur: 0.6, vol: 0.12, freq: 260, delay: 0.15 });
   },
+  /** applausi: forza 1–3 (più forte = più mani) */
+  applause(power = 2) {
+    const claps = 10 + power * 14;
+    const dur = 0.9 + power * 0.4;
+    for (let i = 0; i < claps; i++) {
+      noise({ dur: 0.035, vol: 0.05 + Math.random() * 0.05 * power, freq: 900 + Math.random() * 1800, delay: Math.random() * dur });
+    }
+  },
   chime() {
     [1046, 1318, 1568, 2093].forEach((f, i) => tone({ freq: f, dur: 0.5, vol: 0.07, type: "sine", delay: i * 0.09 }));
   },

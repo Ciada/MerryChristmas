@@ -185,6 +185,46 @@ export const CONTENT = {
     win: "Sana e salva. Buonanotte ❤",
   },
 
+  // Livello 5 — Intervista davanti a tutta l'Africa.
+  // Ogni risposta ha "s" = quanto è teatrale (1, 2 o 3): più è alta, più l'Africa applaude.
+  // Si vince sempre: alla fine c'è la standing ovation.
+  africa: {
+    questions: [
+      { q: "Signore, tutta l'Africa la sta guardando. Come si sente?", answers: [
+        { t: "Bene, grazie. Ciao mamma!", s: 1 },
+        { t: "Sono nato per questo momento.", s: 2 },
+        { t: "*si inchina tre volte e piange*", s: 3 },
+      ] },
+      { q: "Qual è il segreto del suo successo?", answers: [
+        { t: "Dormire tanto.", s: 1 },
+        { t: "Il gazpacho. Sempre il gazpacho.", s: 2 },
+        { t: "Non posso dirlo: è un segreto di Stato.", s: 3 },
+      ] },
+      { q: "Cosa pensa delle doppie italiane?", answers: [
+        { t: "Sono un po' troppe.", s: 1 },
+        { t: "Le metto dove voglio io.", s: 2 },
+        { t: "Le dopie non esistono! Svegliatevi!", s: 3 },
+      ] },
+      { q: "Un messaggio per i cani italiani che fanno bau?", answers: [
+        { t: "Ciao cani.", s: 1 },
+        { t: "Woof. Pensateci.", s: 2 },
+        { t: "BAU! …scusate, mi sono emozionato.", s: 3 },
+      ] },
+      { q: "Ultima domanda: chi è la persona più bella del mondo?", answers: [
+        { t: "Io, allo specchio.", s: 1 },
+        { t: "La mia intervistatrice.", s: 2 },
+        { t: "Giada. E lo dico davanti a tutta l'Africa!", s: 3 },
+      ] },
+    ],
+    reactions: {
+      1: ["Interessante… l'Africa è tiepida.", "Qualcuno applaude in Marocco.", "Applauso educato dal Senegal."],
+      2: ["Applausi dal Kenya!", "Il Ghana approva!", "Fischi di gioia in Tanzania!"],
+      3: ["TUTTA l'Africa in piedi!!", "Il Sahara trema dagli applausi!", "Madagascar in lacrime!"],
+    },
+    meter: "Applausometro dell'Africa",
+    ovation: "Standing ovation continentale! 🌍",
+  },
+
   // Livello 1
   boop: {
     target: 10,
