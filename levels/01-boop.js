@@ -73,10 +73,10 @@ function faceSVG() {
   <g class="eyes-happy" style="display:none" stroke="#1d1918" stroke-width="6" fill="none" stroke-linecap="round">
     <path d="M92 174 q16 -20 32 0"/><path d="M176 174 q16 -20 32 0"/>
   </g>
-  <!-- occhiali squadrati e tondeggianti -->
+  <!-- occhiali blu: dritti sopra, più tondi sotto -->
   <g fill="none" stroke="${P.glasses}" stroke-width="6" stroke-linejoin="round">
-    <rect x="68" y="140" width="78" height="62" rx="20"/>
-    <rect x="154" y="140" width="78" height="62" rx="20"/>
+    <path d="M82 140 H132 Q146 140 146 154 V170 C146 192 133 203 114 203 H100 C81 203 68 192 68 170 V154 Q68 140 82 140 Z"/>
+    <path d="M168 140 H218 Q232 140 232 154 V170 C232 192 219 203 200 203 H186 C167 203 154 192 154 170 V154 Q154 140 168 140 Z"/>
     <path d="M146 162 q4 -6 8 0"/>
     <path d="M69 160 L52 156 M231 160 L248 156" stroke-linecap="round"/>
   </g>

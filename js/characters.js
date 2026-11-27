@@ -11,7 +11,7 @@ export const PAL = {
   dress: "#e3a29a",
   dressDot: "#c4544f",
   luiHair: "#221c1b",
-  glasses: "#6b2a22",
+  glasses: "#26416b",
   shirt: "#a9c4d5",
   shirtShade: "#8aa8bc",
   pants: "#2f3b50",
