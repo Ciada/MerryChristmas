@@ -6,6 +6,7 @@ export const LEVEL_FILES = {
   3: "03-doppie.js",
   4: "04-chiodi.js",
   5: "05-africa.js",
+  6: "06-gazpacho.js",
 };
 
 export async function loadLevel(id) {

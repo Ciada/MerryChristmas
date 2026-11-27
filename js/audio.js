@@ -104,6 +104,15 @@ export const Sfx = {
       noise({ dur: 0.035, vol: 0.05 + Math.random() * 0.05 * power, freq: 900 + Math.random() * 1800, delay: Math.random() * dur });
     }
   },
+  /** frullatore (chiamalo a ripetizione mentre frulla) */
+  whir() { tone({ freq: 140 + Math.random() * 30, to: 190, dur: 0.16, vol: 0.06, type: "sawtooth" }); },
+  /** campanello di casa: din-don */
+  doorbell() {
+    tone({ freq: 784, dur: 0.6, vol: 0.16, type: "sine" });
+    tone({ freq: 622, dur: 0.9, vol: 0.16, type: "sine", delay: 0.45 });
+  },
+  /** liquido versato */
+  pour() { noise({ dur: 0.5, vol: 0.08, freq: 600 }); },
   chime() {
     [1046, 1318, 1568, 2093].forEach((f, i) => tone({ freq: f, dur: 0.5, vol: 0.07, type: "sine", delay: i * 0.09 }));
   },

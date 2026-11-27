@@ -225,6 +225,25 @@ export const CONTENT = {
     ovation: "Standing ovation continentale! 🌍",
   },
 
+  // Livello 6 — Gazpacho express. "time" in secondi; "good" vanno nel frullatore, "bad" no.
+  gazpacho: {
+    time: 60,
+    bowls: 4,
+    good: [
+      { e: "🍅", n: "pomodori" }, { e: "🥒", n: "cetriolo" }, { e: "🫑", n: "peperone" }, { e: "🧄", n: "aglio" },
+      { e: "🫒", n: "olio" }, { e: "🍞", n: "pane raffermo" }, { e: "🍷", n: "aceto" }, { e: "🧂", n: "sale" },
+    ],
+    bad: [
+      { e: "🍫", n: "cioccolato" }, { e: "🍌", n: "banana" }, { e: "🐟", n: "pesce" }, { e: "☁️", n: "marshmallow" },
+    ],
+    start: "Gli ospiti arrivano tra un minuto! Il gazpacho!",
+    wrong: ["{N}?! Nel gazpacho?!", "Amore… {n}? No.", "Spagna, perdonalo.", "Bleah! {N} no!", "{N}? Ma sei serio?"],
+    blend: "Ora frulla! Tieni premuto il frullatore.",
+    pour: "Perfetto! Versalo nelle ciotole.",
+    win: "Ding dong! Gli ospiti sono qui, e il gazpacho è pronto! 🎉",
+    timeout: "Gli ospiti sono arrivati… e il gazpacho no! Riproviamo?",
+  },
+
   // Livello 1
   boop: {
     target: 10,
