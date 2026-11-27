@@ -178,7 +178,7 @@ function loadThumb(inside, src) {
 }
 
 /** Filo di lucine colorate sopra il calendario (brillano a turno). */
-function lightsSVG() {
+export function lightsSVG() {
   const colors = ["#f6e3b4", "#efb8b0", "#f6e3b4", "#c9dcc4", "#f6e3b4"]; // lucine calde e delicate
   const n = 11;
   let bulbs = "";

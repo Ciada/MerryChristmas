@@ -4,22 +4,32 @@ import { Save } from "./storage.js";
 import { Sfx } from "./audio.js";
 import { startSnow, celebrate } from "./fx.js";
 import { el, esc } from "./ui.js";
+import { lightsSVG } from "./map.js";
 
 export function renderFinale(app, { onGallery, onBack }) {
   const F = CONTENT.finale;
+  const ini = (CONTENT.levels[CONTENT.levels.length - 1]?.initials || ["", "G"]).filter(Boolean).join(" · ");
+  const holly = `<svg class="holly" viewBox="0 0 80 50" aria-hidden="true">
+    <path d="M40 30 C30 18 14 16 4 22 C10 24 10 30 6 34 C14 32 18 36 18 42 C24 36 32 36 40 30 Z" fill="#4f7d63" stroke="#2f4a3c" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M40 30 C50 18 66 16 76 22 C70 24 70 30 74 34 C66 32 62 36 62 42 C56 36 48 36 40 30 Z" fill="#5d8a6e" stroke="#2f4a3c" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M40 30 L14 26 M40 30 L66 26" stroke="#2f4a3c" stroke-width="1"/>
+    <circle cx="36" cy="32" r="5" fill="#9e2a3a"/><circle cx="44" cy="33" r="5" fill="#b03447"/><circle cx="40" cy="26" r="5" fill="#8a2232"/>
+    <circle cx="34.5" cy="30.5" r="1.4" fill="#fff" opacity=".6"/><circle cx="42.5" cy="31.5" r="1.4" fill="#fff" opacity=".6"/><circle cx="38.5" cy="24.5" r="1.4" fill="#fff" opacity=".6"/></svg>`;
   const s = el(`<section class="screen finale-screen">
+    <div class="fin-lights">${lightsSVG()}</div>
     <canvas class="snow-canvas"></canvas>
-    <button class="icon-btn" data-act="back" aria-label="Mappa" style="position:absolute;left:12px;top:calc(10px + var(--safe-top));z-index:5">←</button>
-    <div class="stage" style="position:relative;z-index:3;display:grid;place-items:center;width:100%">
+    <button class="icon-btn fin-back" data-act="back" aria-label="Calendario">←</button>
+    <div class="stage">
       <div class="envelope-wrap" role="button" aria-label="Apri la busta">
         <div class="envelope">
-          <div class="letter"></div>
-          <div class="front"></div>
+          <div class="letter"><span></span></div>
+          <div class="pocket l"></div><div class="pocket r"></div><div class="pocket b"></div>
           <div class="flap"></div>
-          <div class="seal">❤</div>
+          <div class="seal"><span>${esc(ini || "❤")}</span></div>
+          ${holly}
         </div>
-        <div class="envelope-label">${esc(F.envelopeLabel)} · tocca per aprire</div>
       </div>
+      <div class="envelope-label"><em>${esc(F.envelopeLabel)}</em><small>tocca per aprire</small></div>
     </div>
   </section>`);
   app.appendChild(s);
@@ -39,6 +49,7 @@ export function renderFinale(app, { onGallery, onBack }) {
   function showLetter() {
     stage.innerHTML = "";
     const card = el(`<div class="letter-full">
+      <div class="corner">${holly}</div>
       <h2>${esc(F.letterTitle)}</h2>
       <div class="body typing"></div>
       <div class="sig" style="opacity:0">${esc(F.signature)}</div>
@@ -69,7 +80,8 @@ export function renderFinale(app, { onGallery, onBack }) {
     Save.setFinaleSeen();
     Sfx.win(); celebrate();
     const box = el(`<div class="prize-box">
-      <h3>🎁 ${esc(F.prizeTitle)}</h3>
+      <div class="ribbon"></div>
+      <h3>${esc(F.prizeTitle)}</h3>
       <div>${esc(F.prizeText)}</div>
       ${F.prizeCode ? `<div class="code">${esc(F.prizeCode)}</div>` : ""}
       <div style="margin-top:16px"><button class="btn green small">${esc(F.galleryButton)}</button></div>
