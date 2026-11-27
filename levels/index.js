@@ -14,6 +14,7 @@ export const LEVEL_FILES = {
   11: "11-foglie.js",
   12: "12-liguria.js",
   13: "13-teatro.js",
+  14: "14-corona.js",
   15: "15-cubo.js",
 };
 

@@ -347,6 +347,21 @@ export const CONTENT = {
     win: "Io imparo a risolverlo, tu ci fai le opere d'arte ❤",
   },
 
+  // Livello 14 — La corona d'alloro. "need" = foglie di alloro da mettere sulla corona.
+  corona: {
+    need: 10,
+    start: "Alla tua laurea non avevamo la corona. Facciamola adesso! Solo alloro.",
+    good: ["Alloro!", "Perfetta!", "Sì, questa!", "Che profumo!"],
+    wrong: {
+      basilico: "Basilico?! Mica è una pizza! 🍕",
+      prezzemolo: "Prezzemolo… sempre in mezzo!",
+      menta: "Menta? Profuma, ma no.",
+      insalata: "Insalata?! Dottore in orto?",
+    },
+    win: "Dottore! 🎓",
+    winLine: "Ecco la corona che ti mancava ❤",
+  },
+
   // Livello 1
   boop: {
     target: 10,
