@@ -10,11 +10,11 @@ export const PAL = {
   giadaHairHi: "#7a5136",
   dress: "#e3a29a",
   dressDot: "#c4544f",
-  luiHair: "#3b2a22",
-  glasses: "#7b3226",
-  shirt: "#bcd9cf",
-  shirtShade: "#a3c6ba",
-  pants: "#a9533c",
+  luiHair: "#221c1b",
+  glasses: "#6b2a22",
+  shirt: "#a9c4d5",
+  shirtShade: "#8aa8bc",
+  pants: "#2f3b50",
   shoe: "#2f2a28",
 };
 

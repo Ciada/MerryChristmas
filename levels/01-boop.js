@@ -28,57 +28,69 @@ const CSS = `
   color:var(--ink-soft); font-size:1rem; white-space:nowrap; }
 `;
 
-const NOSE_HOME = { x: 150, y: 218 };
-const NOSE_AREA = { x0: 108, x1: 192, y0: 206, y1: 242 };
+const NOSE_HOME = { x: 150, y: 222 };
+const NOSE_AREA = { x0: 112, x1: 188, y0: 210, y1: 234 };
 
+// Ritratto ispirato all'illustrazione di riferimento: viso ovale, capelli neri spettinati con ciuffo di lato,
+// sopracciglia folte, occhiali bordeaux, nasino a punta, camicia azzurra con colletto.
 function faceSVG() {
   const P = PAL;
+  const hair = P.luiHair, hairHi = "#3d3432";
   return `<svg class="boop-face" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg" aria-label="il suo faccino">
-  <!-- spalle e camicia -->
-  <path d="M40 360 C44 318 92 300 150 300 C208 300 256 318 260 360 Z" fill="${P.shirt}"/>
-  <path d="M118 300 L150 330 L182 300" fill="none" stroke="${P.shirtShade}" stroke-width="7" stroke-linejoin="round"/>
-  <rect x="132" y="270" width="36" height="36" fill="${P.skinShade}"/>
+  <!-- camicia con colletto -->
+  <path d="M26 360 C32 318 86 300 150 300 C214 300 268 318 274 360 Z" fill="${P.shirt}"/>
+  <path d="M150 322 L150 360" stroke="${P.shirtShade}" stroke-width="3"/>
+  <circle cx="157" cy="342" r="2.6" fill="${P.shirtShade}"/>
+  <!-- collo -->
+  <path d="M132 262 L168 262 L170 306 Q150 318 130 306 Z" fill="${P.skinShade}"/>
+  <path d="M126 294 L150 322 L138 338 L112 304 Z" fill="#c4d8e4" stroke="${P.shirtShade}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M174 294 L150 322 L162 338 L188 304 Z" fill="#c4d8e4" stroke="${P.shirtShade}" stroke-width="2.5" stroke-linejoin="round"/>
   <!-- orecchie -->
-  <ellipse cx="60" cy="196" rx="15" ry="22" fill="${P.skin}"/>
-  <ellipse cx="240" cy="196" rx="15" ry="22" fill="${P.skin}"/>
-  <!-- testa -->
-  <ellipse cx="150" cy="186" rx="92" ry="104" fill="${P.skin}"/>
-  <!-- capelli spettinati -->
-  <path d="M58 168 C46 86 98 50 154 52 C214 54 258 90 244 168 C238 132 226 112 208 100 C200 112 184 112 172 100 C160 112 140 114 128 100 C114 112 98 112 92 102 C74 116 62 140 58 168 Z" fill="${P.luiHair}"/>
-  <path d="M112 60 q-8 -20 10 -28 M150 54 q2 -22 22 -24 M188 62 q12 -18 30 -12 M86 84 q-18 -4 -18 -18" stroke="${P.luiHair}" stroke-width="12" fill="none" stroke-linecap="round"/>
-  <!-- sopracciglia -->
-  <path class="brow" d="M90 122 q20 -10 40 -3 M170 119 q20 -7 40 3" stroke="${P.luiHair}" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse cx="64" cy="196" rx="14" ry="22" fill="${P.skin}"/>
+  <ellipse cx="236" cy="196" rx="14" ry="22" fill="${P.skin}"/>
+  <path d="M60 186 q6 10 0 20 M240 186 q-6 10 0 20" stroke="${P.skinShade}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- viso ovale, mento più stretto -->
+  <path d="M150 64 C206 64 238 100 238 168 C238 230 214 276 150 288 C86 276 62 230 62 168 C62 100 94 64 150 64 Z" fill="${P.skin}"/>
+  <!-- capelli: volume in alto con ciocche a punta, ciuffo spazzolato verso sinistra -->
+  <path d="M60 174 C52 140 54 106 70 84 L68 70 L86 70 C90 58 100 50 112 45 L106 30 L126 40
+           C136 34 150 32 162 34 L168 18 L180 37 C196 40 211 47 222 59 L234 58 L234 74
+           C244 94 247 132 240 170 C236 150 230 138 222 128 L217 142 C210 124 198 113 184 109
+           L178 126 C168 112 152 106 136 108 C120 110 106 118 96 130 L88 122 C78 136 66 152 60 174 Z" fill="${hair}"/>
+  <path d="M96 80 q36 -22 82 -16 M110 96 q34 -14 72 -6 M190 66 q20 10 32 32 M80 104 q8 -12 20 -18" stroke="${hairHi}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+  <!-- sopracciglia folte -->
+  <path class="brow" d="M90 130 q20 -8 42 -3 M168 127 q22 -5 42 3" stroke="${hair}" stroke-width="8" fill="none" stroke-linecap="round"/>
   <!-- guance -->
-  <circle class="cheek" cx="92" cy="232" r="20" fill="${P.cheek}" opacity=".45"/>
-  <circle class="cheek" cx="208" cy="232" r="20" fill="${P.cheek}" opacity=".45"/>
+  <circle class="cheek" cx="94" cy="234" r="19" fill="${P.cheek}" opacity=".45"/>
+  <circle class="cheek" cx="206" cy="234" r="19" fill="${P.cheek}" opacity=".45"/>
   <!-- occhi aperti -->
   <g class="eyes-open">
-    <circle cx="112" cy="168" r="20" fill="#fff"/>
-    <circle cx="188" cy="168" r="20" fill="#fff"/>
-    <g class="pupil" data-cx="112" data-cy="168"><circle r="14.5" fill="${P.ink}"/><circle cx="5" cy="-5" r="5" fill="#fff"/></g>
-    <g class="pupil" data-cx="188" data-cy="168"><circle r="14.5" fill="${P.ink}"/><circle cx="5" cy="-5" r="5" fill="#fff"/></g>
+    <circle cx="108" cy="170" r="19" fill="#fff"/>
+    <circle cx="192" cy="170" r="19" fill="#fff"/>
+    <g class="pupil" data-cx="108" data-cy="170"><circle r="14" fill="#1d1918"/><circle cx="5" cy="-5" r="4.5" fill="#fff"/><circle cx="-4" cy="5" r="1.8" fill="#fff" opacity=".7"/></g>
+    <g class="pupil" data-cx="192" data-cy="170"><circle r="14" fill="#1d1918"/><circle cx="5" cy="-5" r="4.5" fill="#fff"/><circle cx="-4" cy="5" r="1.8" fill="#fff" opacity=".7"/></g>
   </g>
   <!-- occhi felici ^^ -->
-  <g class="eyes-happy" style="display:none" stroke="${P.ink}" stroke-width="6" fill="none" stroke-linecap="round">
-    <path d="M96 172 q16 -20 32 0"/><path d="M172 172 q16 -20 32 0"/>
+  <g class="eyes-happy" style="display:none" stroke="#1d1918" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M92 174 q16 -20 32 0"/><path d="M176 174 q16 -20 32 0"/>
   </g>
-  <!-- occhiali -->
-  <g fill="none" stroke="${P.glasses}" stroke-width="7">
-    <rect x="70" y="134" width="76" height="66" rx="22"/>
-    <rect x="154" y="134" width="76" height="66" rx="22"/>
-    <path d="M146 156 q4 -7 8 0" />
-    <path d="M72 158 L48 154 M228 158 L252 154"/>
+  <!-- occhiali squadrati e tondeggianti -->
+  <g fill="none" stroke="${P.glasses}" stroke-width="6" stroke-linejoin="round">
+    <rect x="68" y="140" width="78" height="62" rx="20"/>
+    <rect x="154" y="140" width="78" height="62" rx="20"/>
+    <path d="M146 162 q4 -6 8 0"/>
+    <path d="M69 160 L52 156 M231 160 L248 156" stroke-linecap="round"/>
   </g>
+  <path d="M76 150 q10 -6 22 -6 M162 150 q10 -6 22 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
   <!-- bocca -->
-  <path class="mouth-smile" d="M134 266 q16 14 32 0" stroke="${P.ink}" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <ellipse class="mouth-o" cx="150" cy="268" rx="9" ry="11" fill="#8a3b36" stroke="${P.ink}" stroke-width="3" style="display:none"/>
-  <!-- NASO (si sposta) -->
+  <path class="mouth-smile" d="M136 256 q14 11 28 0" stroke="${P.ink}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <ellipse class="mouth-o" cx="150" cy="259" rx="8" ry="10" fill="#8a3b36" stroke="${P.ink}" stroke-width="3" style="display:none"/>
+  <!-- NASO (si sposta): piccolo e a punta, come nel disegno -->
   <g class="nose" transform="translate(${NOSE_HOME.x} ${NOSE_HOME.y})">
     <g class="squash">
       <circle r="34" fill="transparent"/>
-      <ellipse cx="0" cy="2" rx="17" ry="14" fill="${P.skinShade}"/>
-      <ellipse cx="-2" cy="0" rx="15" ry="12" fill="#f3c2a8"/>
-      <ellipse cx="-6" cy="-4" rx="5" ry="3.5" fill="#fff" opacity=".6"/>
+      <path d="M1 -18 C5 -8 11 2 11 8 C11 13 6 15 0 15 C-6 15 -11 13 -10 9 C-9 6 -5 5 -2 6" fill="${P.skinShade}"/>
+      <path d="M1 -18 C5 -8 11 2 11 8 C11 13 6 15 0 15" fill="none" stroke="#d99a7c" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="-3" cy="9" rx="4" ry="2.6" fill="#fff" opacity=".45"/>
     </g>
   </g>
 </svg>`;
