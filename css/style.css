@@ -114,15 +114,29 @@ img { -webkit-user-drag: none; }
 .snow-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 
 .cal-area { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; place-items: center; padding: 26px 14px 4px; }
-.cal-board {
-  position: relative; padding: 26px 12px 12px; border-radius: 24px;
-  background: #fff8ec;
-  box-shadow: 0 0 0 5px #fbf6ee, 0 0 0 8px var(--gold), 0 16px 30px rgba(60,8,18,.4);
-}
+.cal-board { position: relative; }
+.chalet-svg { filter: drop-shadow(0 10px 12px rgba(40,6,14,.35)); }
+/* paesaggio intorno: 1440 × 900 con la baita (600 × 460) in x 420, y 240 */
+.chalet-scene { position: absolute; left: -70%; top: -52.17%; width: 240%; height: 195.65%; pointer-events: none; overflow: visible; }
+.chalet-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chalet-svg .bulb { animation: bulb 1.4s ease-in-out infinite; }
+.ch-smoke circle { fill: rgba(255,255,255,.55); animation: ch-smoke 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.ch-smoke circle:nth-child(2) { animation-delay: 1s; } .ch-smoke circle:nth-child(3) { animation-delay: 2s; }
+@keyframes ch-smoke { 0% { opacity: 0; transform: translateY(20px) scale(.5); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(14px,-18px) scale(1.4); } }
 .cal-lights { position: absolute; left: -14px; right: -14px; top: -24px; width: calc(100% + 28px); height: auto; overflow: visible; pointer-events: none; z-index: 5; }
 .cal-lights .bulb { animation: bulb 1.4s ease-in-out infinite; }
 @keyframes bulb { 0%,100% { opacity: 1; filter: drop-shadow(0 0 4px rgba(255,240,180,.95)); } 50% { opacity: .55; filter: none; } }
-.cal-grid { height: 100%; display: grid; gap: 9px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); }
+.cal-grid { position: absolute; inset: 0; }
+.cal-grid .door { position: absolute; }
+/* nella baita le caselle sono finestrelle piccole: numero e icona in proporzione, senza titolo */
+.chalet .door .n { font-size: 1em; width: 2em; height: 2em; }
+.chalet .door .front, .chalet .door .inside { border-radius: 8px; }
+.chalet .door .inside { padding: 2px; box-shadow: inset 0 2px 5px rgba(74,52,38,.3), 0 0 0 2px #5a341e; }
+.chalet .door .front { box-shadow: inset 0 -3px 0 rgba(0,0,0,.14), inset 0 2px 0 rgba(255,255,255,.35), 0 0 0 2px #5a341e; }
+.chalet .door .inside .ico { width: 78%; max-width: none; }
+.chalet .door .inside .ttl { display: none; }
+.chalet .door.today .front { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #e6cc8a, 0 0 14px rgba(255,211,78,.9); }
+.chalet .door .tag { font-size: .55em; bottom: -.7em; padding: 1px 6px; }
 .cal-foot { position: relative; z-index: 3; margin: 0; padding: 12px 16px calc(12px + var(--safe-bottom)); min-height: 3.2em;
   display: flex; align-items: center; justify-content: center; gap: 16px; }
 .cal-gift { animation: door-hop 2.4s ease-in-out infinite; }
