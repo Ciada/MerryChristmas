@@ -6,7 +6,15 @@ import { Level } from "./base.js";
 import { el, esc } from "../js/ui.js";
 import { giadaSVG } from "../js/characters.js";
 
-const COLORS = { U: "#f7f4ec", D: "#e6cc8a", F: "#2f9a5a", B: "#2f78d0", R: "#9e2a3a", L: "#f58a2e" };
+// i colori del cubo di Giada: le facce opposte sono della stessa famiglia, così quelle vicine contrastano
+const COLORS = {
+  U: "#d6247a", // fucsia
+  D: "#f5b8cc", // rosa pastello
+  F: "#1f5e3f", // verde scuro
+  B: "#3fbfae", // verde acqua
+  R: "#2347a8", // blu
+  L: "#a9d4f0", // azzurro pastello
+};
 const FACES = { U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1], R: [1, 0, 0], L: [-1, 0, 0] };
 const AXIS = { R: 0, L: 0, U: 1, D: 1, F: 2, B: 2 };
 
