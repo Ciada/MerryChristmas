@@ -374,6 +374,10 @@ export const CONTENT = {
     },
     win: "Dottore! 🎓",
     winLine: "Ecco la corona che ti mancava ❤",
+    berries: ["Le bacche rosse! Che eleganza.", "Bacche! Ora è una corona da re.", "Rosso e verde: perfetta."],
+    endTitle: "Dottore! 🎓",
+    endText: "Adesso sì che è completa ❤",
+    continue: "Continua",
   },
 
   // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).

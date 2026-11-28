@@ -1,9 +1,11 @@
 // Livello 14 — La corona d'alloro. Il giorno della sua laurea non avevamo la corona: ora la costruisce.
 // Nel cesto ci sono foglie miste: si trascinano (o si toccano) solo quelle di alloro sull'anello della corona;
 // basilico, prezzemolo, menta e insalata vengono rifiutati con una battuta di Giada.
-// Con 10 foglie la corona è pronta: vola sulla sua testa, coriandoli e "Dottore!".
+// Ogni foglia messa diventa un ciuffo folto di alloro; nel cesto ci sono anche le bacche rosse, che si possono
+// aggiungere come decorazione (non contano). Con 10 foglie la corona è pronta: vola sulla sua testa, "Dottore!",
+// e poi compare la foto della sua laurea.
 import { Level } from "./base.js";
-import { el, esc, pick, shuffle } from "../js/ui.js";
+import { el, esc, pick, shuffle, photoEl } from "../js/ui.js";
 import { luiSVG } from "../js/characters.js";
 
 const LEAF = {
@@ -24,6 +26,17 @@ const LEAF = {
   insalata: `<path d="M20 58 C10 54 2 46 3 34 C2 28 6 24 5 18 C6 10 12 8 14 4 C18 6 22 2 26 4 C28 8 34 10 35 18 C34 24 38 28 37 34 C38 46 30 54 20 58 Z" fill="#c4e48a"/>
     <path d="M20 56 L20 12 M20 24 L30 16 M20 34 L33 28 M20 24 L10 16 M20 34 L7 28" stroke="#e8f5c8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
 };
+LEAF.bacche = `<path d="M20 10 L14 30 M20 10 L26 30 M20 10 L20 38" stroke="#5a3a24" stroke-width="1.4" fill="none"/>
+    <path d="M20 10 C14 4 8 8 10 12 C14 12 17 11 20 10 Z M20 10 C26 4 32 8 30 12 C26 12 23 11 20 10 Z" fill="#2f6b3f"/>
+    <g fill="#b3122a"><circle cx="13" cy="34" r="6.5"/><circle cx="27" cy="34" r="6.5"/><circle cx="20" cy="44" r="7"/></g>
+    <g fill="#fff" opacity=".75"><circle cx="11" cy="32" r="1.8"/><circle cx="25" cy="32" r="1.8"/><circle cx="18" cy="42" r="2"/></g>`;
+/** un ciuffo folto: cinque foglie di alloro a ventaglio */
+const CLUSTER = `<svg viewBox="-30 -10 100 80" xmlns="http://www.w3.org/2000/svg">
+  ${[[-46, 0.7, -6], [46, 0.7, 6], [-22, 0.85, -2], [22, 0.85, 2], [0, 1, 0]].map(([r, k, dx]) =>
+    `<g transform="translate(${20 + dx} 58) rotate(${r}) scale(${k}) translate(-20 -58)">${LEAF.alloro}</g>`).join("")}
+</svg>`;
+const BERRIES = `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><g fill="#b3122a"><circle cx="13" cy="16" r="7"/><circle cx="27" cy="16" r="7"/><circle cx="20" cy="27" r="7.5"/></g>
+  <g fill="#fff" opacity=".75"><circle cx="11" cy="14" r="2"/><circle cx="25" cy="14" r="2"/><circle cx="18" cy="25" r="2.2"/></g></svg>`;
 const leafSVG = (k) => `<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg">${LEAF[k]}</svg>`;
 
 const CSS = `
@@ -34,11 +47,21 @@ const CSS = `
 .cr-say b { color:var(--red); }
 @keyframes cr-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
 .cr-top { position:relative; flex:1; min-height:0; width:100%; max-width:420px; display:grid; place-items:center; }
-.cr-crown { position:relative; height:min(100%, 230px); aspect-ratio:1; transition: transform 1.1s cubic-bezier(.4,-0.3,.4,1.3), opacity .4s; z-index:3; }
+.cr-crown { position:relative; height:min(100%, 290px); aspect-ratio:1; transition: transform 1.1s cubic-bezier(.4,-0.3,.4,1.3), opacity .4s; z-index:3; }
 .cr-crown svg.ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-.cr-crown .slot { position:absolute; width:17%; aspect-ratio:40/60; margin-left:-8.5%; margin-top:-12.75%; transform-origin:50% 50%; }
+.cr-crown .slot { position:absolute; width:27%; aspect-ratio:100/80; margin-left:-13.5%; margin-top:-10.8%; transform-origin:50% 50%; }
+.cr-crown .berry { position:absolute; width:10%; aspect-ratio:1; margin-left:-5.5%; margin-top:-5.5%; z-index:2; transform:scale(0); transition: transform .35s cubic-bezier(.2,1.8,.4,1); }
+.cr-crown .berry.on { transform:scale(1); }
+.cr-crown .berry svg { width:100%; height:100%; display:block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+.cr-end { position:absolute; inset:0; z-index:40; background:rgba(40,8,16,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px;
+  opacity:0; transition: opacity 1s; }
+.cr-end.on { opacity:1; }
+.cr-end .photo { width:min(76%, 340px); max-height:62%; aspect-ratio:3/4; border-radius:16px; overflow:hidden; box-shadow:0 0 0 6px #fff, 0 20px 50px rgba(0,0,0,.6); }
+.cr-end .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.cr-end h2 { margin:6px 0 0; color:#fff; font-family:var(--font-title); font-size:1.6rem; text-align:center; }
+.cr-end p { margin:0; color:rgba(255,255,255,.88); font-size:1.05rem; text-align:center; }
 .cr-crown .slot svg { width:100%; height:100%; display:block; filter: drop-shadow(0 2px 1px rgba(0,0,0,.25)); }
-.cr-crown .slot.empty svg { opacity:.18; filter:none; }
+.cr-crown .slot.empty svg { opacity:.1; filter:none; }
 .cr-crown .slot.next svg { opacity:.45; animation: cr-blink 1s ease-in-out infinite; }
 @keyframes cr-blink { 50% { opacity:.15; } }
 .cr-crown .slot.on { animation: cr-in .4s cubic-bezier(.2,1.8,.4,1); }
@@ -74,9 +97,11 @@ export default class Corona extends Level {
     this.count = 0;
     this.busy = true;
 
-    // foglie nel cesto: tutte quelle di alloro necessarie + intrusi (18 in tutto, 6×3)
+    // nel cesto: tutto l'alloro necessario, 4 rametti di bacche rosse e qualche intruso (18 in tutto, 6×3)
     const others = ["basilico", "prezzemolo", "menta", "insalata"];
-    const leaves = [...Array(this.need).fill("alloro"), ...Array(18 - this.need).fill(0).map((_, i) => others[i % others.length])];
+    this.berriesLeft = 4;
+    const leaves = [...Array(this.need).fill("alloro"), ...Array(this.berriesLeft).fill("bacche"),
+      ...Array(Math.max(0, 18 - this.need - this.berriesLeft)).fill(0).map((_, i) => others[i % others.length])];
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const wrap = el(`<div class="cr-wrap">
@@ -96,22 +121,31 @@ export default class Corona extends Level {
     this.dottore = wrap.querySelector(".cr-dottore");
     this.grid = wrap.querySelector(".cr-grid");
 
-    // posti per le foglie sull'anello (in alto e ai lati, il nastro resta in basso)
-    this.slots = [];
-    for (let i = 0; i < this.need; i++) {
-      // metà a sinistra e metà a destra dell'anello, con le punte che salgono verso la fronte
-      const half = Math.ceil(this.need / 2), left = i < half, k = left ? i : i - half;
-      const deg = left ? -150 + (k * 135) / (half - 1) : 150 - (k * 135) / (this.need - half - 1);
-      const a = (deg * Math.PI) / 180;
-      const r = 36 + (i % 2 ? 4 : -3);
+    // ciuffi lungo tutto l'anello (il nastro resta in basso): ogni foglia messa ne fa spuntare due,
+    // uno più dentro e uno più fuori, così alla fine la corona è fitta fitta
+    const N = this.need * 2, clusters = [];
+    for (let j = 0; j < N; j++) {
+      const deg = -158 + (j * 316) / (N - 1);
+      const a = (deg * Math.PI) / 180, r = j % 2 ? 40 : 32;
       const x = 50 + Math.sin(a) * r, y = 52 - Math.cos(a) * r;
-      const tilt = deg + (left ? 70 : -70) + (i % 2 ? 12 : -12);
+      const tilt = deg + (deg < 0 ? 82 : -82) + (j % 2 ? 10 : -10);
       const rot = `rotate(${tilt.toFixed(1)}deg)`;
-      const s = el(`<div class="slot empty" style="left:${x}%;top:${y}%;transform:${rot};--rot:${rot}">${leafSVG("alloro")}</div>`);
-      this.crown.appendChild(s);
-      this.slots.push(s);
+      const c = el(`<div class="slot empty" style="left:${x}%;top:${y}%;transform:${rot};--rot:${rot}">${CLUSTER}</div>`);
+      this.crown.appendChild(c);
+      clusters.push(c);
     }
+    // ordine di riempimento: dai lati verso la fronte, alternando sinistra e destra
+    const order = [];
+    for (let k = 0; k < N / 2; k += 2) order.push([k, k + 1], [N - 1 - k, N - 2 - k]);
+    this.slots = order.slice(0, this.need).map((pair) => pair.map((j) => clusters[j]).filter(Boolean));
     this.markNext();
+    // posti per le bacche, sopra i ciuffi: ogni rametto ne mette due, simmetriche
+    this.berrySpots = [[-125, 125], [-70, 70], [-28, 28], [-160, 160]].map((pair) => pair.map((deg) => {
+      const a = (deg * Math.PI) / 180, x = 50 + Math.sin(a) * 36, y = 52 - Math.cos(a) * 36;
+      const b = el(`<div class="berry" style="left:${x}%;top:${y}%">${BERRIES}</div>`);
+      this.crown.appendChild(b);
+      return b;
+    }));
 
     for (const k of shuffle(leaves)) {
       const b = el(`<button class="cr-leaf" aria-label="foglia">${leafSVG(k)}</button>`);
@@ -134,7 +168,7 @@ export default class Corona extends Level {
     </svg>`;
   }
 
-  markNext() { this.slots.forEach((s, i) => s.classList.toggle("next", i === this.count)); }
+  markNext() { this.slots.forEach((pair, i) => pair.forEach((s) => s.classList.toggle("next", i === this.count))); }
 
   bindLeaf(b, kind) {
     let st = null, ghost = null;
@@ -171,6 +205,14 @@ export default class Corona extends Level {
 
   choose(b, kind, fly) {
     if (this.busy || b.classList.contains("used")) return;
+    if (kind === "bacche") {
+      b.classList.add("used");
+      const pair = this.berrySpots.find((p) => !p[0].classList.contains("on"));
+      pair?.forEach((x) => x.classList.add("on"));
+      this.ctx.sfx.pop();
+      this.say(pick(this.cfg.berries || ["Le bacche rosse! Che eleganza."]));
+      return;
+    }
     if (kind !== "alloro") {
       this.ctx.sfx.wrong();
       b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
@@ -178,12 +220,11 @@ export default class Corona extends Level {
       return;
     }
     b.classList.add("used");
-    const slot = this.slots[this.count];
+    const pair = this.slots[this.count], slot = pair[0];
     this.count++;
     this.markNext();
     const place = () => {
-      slot.classList.remove("empty", "next");
-      slot.classList.add("on");
+      pair.forEach((c) => { c.classList.remove("empty", "next"); c.classList.add("on"); });
       this.ctx.sfx.pop();
       this.hud(`🌿 Alloro: ${this.count}/${this.need}`);
       if (this.count >= this.need) this.finish();
@@ -217,6 +258,17 @@ export default class Corona extends Level {
       this.crown.style.transform = `translateY(${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${(sx * 0.55).toFixed(3)})`;
     }, 900);
     this.timeout(() => { this.dottore.classList.add("on"); this.ctx.sfx.good(); }, 2100);
-    this.timeout(() => this.onWin(), 3400);
+    // poi la sua foto della laurea
+    this.timeout(() => {
+      const lv = this.ctx.level;
+      const end = el(`<div class="cr-end"><div class="slot"></div><h2>${esc(this.cfg.endTitle || "Dottore! 🎓")}</h2><p>${esc(this.cfg.endText || "")}</p>
+        <button class="btn gold">${esc(this.cfg.continue || "Continua")} →</button></div>`);
+      end.querySelector(".slot").replaceWith(photoEl(lv.memory?.photo, "La laurea"));
+      end.querySelector("button").addEventListener("click", () => { this.ctx.sfx.tap(); end.remove(); this.onWin({ ownEnding: true }); });
+      this.stage.appendChild(end);
+      void end.offsetWidth;
+      end.classList.add("on");
+      this.ctx.sfx.win();
+    }, 3600);
   }
 }
