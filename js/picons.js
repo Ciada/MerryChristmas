@@ -47,6 +47,10 @@ export const PICONS = {
   "✏": v(`<path d="M6 26 L8 20 L22 6 L26 10 L12 24 Z" fill="${C.butter}" ${S}/><path d="M22 6 L26 10 L28 8 C29 7 29 6 28 5 L27 4 C26 3 25 3 24 4 Z" fill="${C.rose}" ${S}/><path d="M6 26 L8 20 L12 24 Z" fill="${C.tan}" ${S}/>`),
   // scolapasta: ciotola bucherellata con i manici
   "🍝": v(`<path d="M4 13 H28 L26 15 C25 23 21 27 16 27 C11 27 7 23 6 15 Z" fill="${C.grey}" ${S}/><path d="M3 13 H8 M24 13 H29" ${s(2.4)}/><g fill="${K}"><circle cx="11" cy="18" r="1"/><circle cx="16" cy="18" r="1"/><circle cx="21" cy="18" r="1"/><circle cx="13.5" cy="22" r="1"/><circle cx="18.5" cy="22" r="1"/></g><path d="M10 13 C11 9 14 10 13 6 M16 13 C17 9 20 10 19 6" fill="none" stroke="${C.butter}" stroke-width="2" stroke-linecap="round"/>`),
+  // un capello: testa con i capelli castani e un capello che svolazza
+  "💇": v(`<path d="M7 19 C5 9 11 4 16 4 C21 4 27 9 25 19 C24 23 23 26 21 27 L11 27 C9 26 8 23 7 19 Z" fill="${C.cocoa}" ${S}/><path d="M10 17 C10 12 13 10 16 10 C19 10 22 12 22 17 C22 22 19 25 16 25 C13 25 10 22 10 17 Z" fill="${C.peach}" ${S}/><path d="M22 6 C26 2 29 6 27 9 C25 12 29 14 30 12" fill="none" stroke="${K}" stroke-width="1.4" stroke-linecap="round"/>`),
+  // una mano aperta: cinque dita
+  "✋": v(`<path d="M9 17 V9.5 a1.8 1.8 0 0 1 3.6 0 V15 V6.5 a1.8 1.8 0 0 1 3.6 0 V15 V7.5 a1.8 1.8 0 0 1 3.6 0 V16 V11 a1.8 1.8 0 0 1 3.6 0 V19 C23.4 25 20 28 15.5 28 C11 28 9 25 7 22 L4.5 18 a1.9 1.9 0 0 1 3 -2.2 Z" fill="${C.peach}" ${S}/>`),
   "✒": v(`<path d="M8 24 L20 6 L26 10 L14 28 Z" fill="${C.lav}" ${S}/><path d="M8 24 L5 29 L10 27" fill="${C.gold}" ${S}/><path d="M20 6 L22 3 L28 7 L26 10" fill="${C.peri}" ${S}/>`),
   "🛏": v(`<rect x="4" y="15" width="24" height="8" rx="2" fill="${C.peri}" ${S}/><rect x="5" y="11" width="8" height="5" rx="2" fill="${C.cream}" ${S}/><path d="M4 23 V27 M28 23 V27 M4 11 V23" ${S}/>`),
   "☂": v(`<path d="M4 16 C4 9 9.5 5 16 5 C22.5 5 28 9 28 16 C26 14 24 14 22 16 C20 14 18 14 16 16 C14 14 12 14 10 16 C8 14 6 14 4 16 Z" fill="${C.lav}" ${S}/>
