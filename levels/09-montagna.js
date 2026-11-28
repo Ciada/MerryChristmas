@@ -298,9 +298,10 @@ export default class Montagna extends Level {
     g.querySelector(".act-layer").innerHTML = a.draw();
     void g.offsetWidth;
     g.classList.add("act", `act-${k}`);
-    if (k === "fame") this.timeout(() => { if (this.state === "act") { g.classList.add("bitten"); this.crumbs(); this.ctx.sfx.crunch?.(); } }, 750);
-    if (k === "sete") this.timeout(() => this.ctx.sfx.pour?.(), 350);
-    if (k === "caldo") this.timeout(() => this.ctx.sfx.whir?.(), 300);
+    if (k === "fame") this.timeout(() => { if (this.state === "act") { g.classList.add("bitten"); this.crumbs(); this.ctx.sfx.bite?.(); } }, 750);
+    if (k === "sete") this.timeout(() => this.ctx.sfx.drink?.(), 150);
+    if (k === "caldo") this.timeout(() => this.ctx.sfx.fan?.(a.dur - 0.3), 250);
+    if (k === "choco") this.timeout(() => this.ctx.sfx.choco?.(), 100);
   }
   clearAct() {
     const g = this.giada;
@@ -319,6 +320,7 @@ export default class Montagna extends Level {
     this.clearAct();
     this.state = "sit";
     this.sitT = 1.3;
+    this.ctx.sfx.sitDown?.();
     this.giada.classList.remove("walk");
     this.giada.classList.add("sit");
     this.bench.style.display = "";
