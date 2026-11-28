@@ -1,43 +1,46 @@
-// Livello 14 — La corona d'alloro. Il giorno della sua laurea non avevamo la corona: ora la costruisce.
-// Nel cesto ci sono foglie miste: si trascinano (o si toccano) solo quelle di alloro sull'anello della corona;
-// basilico, prezzemolo, menta e insalata vengono rifiutati con una battuta di Giada.
-// Ogni foglia messa diventa un ciuffo folto di alloro; nel cesto ci sono anche le bacche rosse, che si possono
-// aggiungere come decorazione (non contano). Con 10 foglie la corona è pronta: vola sulla sua testa, "Dottore!",
-// e poi compare la foto della sua laurea.
+// Livello 14 — La corona d'alloro. Il giorno della sua laurea non avevamo la corona: ora la crea lui, come gli piace.
+// Sotto c'è una cassetta con foglie e decorazioni (alloro, ulivo, agrifoglio, bacche, fiocco, stelline, pigna,
+// stella alpina): si trascinano sull'anello, dove si mettono da sole lungo la curva; toccandone una nella cassetta
+// va nel primo posto libero; toccandone una sulla corona la si toglie. Con abbastanza decorazioni si preme
+// "È pronta!": la corona vola sulla sua testa, "Dottore!", e poi compare la foto della laurea.
 import { Level } from "./base.js";
-import { el, esc, pick, shuffle, photoEl } from "../js/ui.js";
+import { el, esc, pick } from "../js/ui.js";
 import { luiSVG } from "../js/characters.js";
 
-const LEAF = {
-  alloro: `<path d="M20 2 C31 14 32 36 20 58 C8 36 9 14 20 2 Z" fill="#2f6b3f"/>
-    <path d="M20 6 L20 56" stroke="#9cc49a" stroke-width="1.6"/>
-    <path d="M20 20 L27 15 M20 30 L28 25 M20 40 L27 35 M20 20 L13 15 M20 30 L12 25 M20 40 L13 35" stroke="#5e9466" stroke-width="1" fill="none"/>
-    <path d="M15 12 Q13 22 14 32" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-  basilico: `<path d="M20 8 C38 10 38 44 20 56 C2 44 2 10 20 8 Z" fill="#5cc25a"/>
-    <path d="M20 12 L20 54" stroke="#3f9a3f" stroke-width="1.6"/>
-    <path d="M20 24 L31 18 M20 34 L33 30 M20 24 L9 18 M20 34 L7 30" stroke="#3f9a3f" stroke-width="1" fill="none"/>
-    <path d="M10 20 Q8 32 14 44" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-  prezzemolo: `<path d="M20 58 L20 30 M20 34 L10 22 M20 34 L30 22" stroke="#3f8a3a" stroke-width="2"/>
-    <path d="M20 4 l4 5 l5 -1 l-1 6 l5 3 l-5 4 l1 6 l-6 -2 l-3 5 l-3 -5 l-6 2 l1 -6 l-5 -4 l5 -3 l-1 -6 l5 1 Z" fill="#3f9a3f"/>
-    <path d="M9 12 l3 4 l4 0 l-1 4 l3 3 l-4 2 l0 4 l-4 -2 l-3 3 l-1 -4 l-4 -1 l2 -4 l-2 -3 l4 -1 Z" fill="#46a646" transform="translate(-3 8)"/>
-    <path d="M31 12 l3 4 l4 0 l-1 4 l3 3 l-4 2 l0 4 l-4 -2 l-3 3 l-1 -4 l-4 -1 l2 -4 l-2 -3 l4 -1 Z" fill="#46a646" transform="translate(-6 8)"/>`,
-  menta: `<path d="M20 6 L24 9 L27 8 L29 12 L32 13 L32 18 L35 21 L33 25 L35 30 L32 34 L32 39 L28 42 L26 47 L22 49 L20 54 L18 49 L14 47 L12 42 L8 39 L8 34 L5 30 L7 25 L5 21 L8 18 L8 13 L11 12 L13 8 L16 9 Z" fill="#8fd48a"/>
-    <path d="M20 10 L20 52 M20 22 L29 17 M20 30 L31 26 M20 38 L29 35 M20 22 L11 17 M20 30 L9 26 M20 38 L11 35" stroke="#5aa857" stroke-width="1.3" fill="none"/>`,
-  insalata: `<path d="M20 58 C10 54 2 46 3 34 C2 28 6 24 5 18 C6 10 12 8 14 4 C18 6 22 2 26 4 C28 8 34 10 35 18 C34 24 38 28 37 34 C38 46 30 54 20 58 Z" fill="#c4e48a"/>
-    <path d="M20 56 L20 12 M20 24 L30 16 M20 34 L33 28 M20 24 L10 16 M20 34 L7 28" stroke="#e8f5c8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+const LAUREL = `<path d="M20 2 C31 14 32 36 20 58 C8 36 9 14 20 2 Z" fill="#2f6b3f"/>
+  <path d="M20 6 L20 56" stroke="#9cc49a" stroke-width="1.6"/>
+  <path d="M20 20 L27 15 M20 30 L28 25 M20 40 L27 35 M20 20 L13 15 M20 30 L12 25 M20 40 L13 35" stroke="#5e9466" stroke-width="1" fill="none"/>
+  <path d="M15 12 Q13 22 14 32" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const fan = (leaf, list) => list.map(([r, k, dx]) => `<g transform="translate(${20 + dx} 58) rotate(${r}) scale(${k}) translate(-20 -58)">${leaf}</g>`).join("");
+const OLIVE_LEAF = `<path d="M20 4 C25 18 25 40 20 58 C15 40 15 18 20 4 Z" fill="#8fa889"/><path d="M20 8 L20 56" stroke="#c9d6c4" stroke-width="1.4"/>`;
+const HOLLY_LEAF = `<path d="M20 4 L24 12 L30 12 L27 20 L32 26 L26 30 L29 38 L23 38 L22 46 L20 58 L18 46 L17 38 L11 38 L14 30 L8 26 L13 20 L10 12 L16 12 Z" fill="#2c5e3a"/>
+  <path d="M20 8 L20 56" stroke="#6f9c6f" stroke-width="1.4"/>`;
+const berry = (x, y, r = 6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#b3122a"/><circle cx="${x - r * 0.3}" cy="${y - r * 0.3}" r="${r * 0.3}" fill="#fff" opacity=".75"/>`;
+
+// le decorazioni: disegno (rivolto verso l'alto), larghezza sulla corona (% dell'anello), livello (foglie sotto)
+const ITEMS = {
+  alloro: { w: 27, z: 1, vb: "-30 -10 100 80", svg: fan(LAUREL, [[-46, 0.7, -6], [46, 0.7, 6], [-22, 0.85, -2], [22, 0.85, 2], [0, 1, 0]]) },
+  ulivo: { w: 25, z: 1, vb: "-30 -10 100 80", svg: `<path d="M20 60 C18 40 22 20 20 2" stroke="#7a6a4a" stroke-width="2" fill="none"/>
+      ${fan(OLIVE_LEAF, [[-52, 0.55, -2], [52, 0.55, 2], [-30, 0.7, 0], [30, 0.7, 0], [0, 0.85, 0]])}
+      <ellipse cx="9" cy="40" rx="4" ry="5.5" fill="#3b3a2a"/><ellipse cx="32" cy="34" rx="4" ry="5.5" fill="#4a4a33"/>` },
+  agrifoglio: { w: 24, z: 1, vb: "-25 -5 90 70", svg: `${fan(HOLLY_LEAF, [[-38, 0.75, -2], [38, 0.75, 2], [0, 0.9, 0]])}${berry(16, 50)}${berry(25, 50)}${berry(20.5, 58)}` },
+  bacche: { w: 12, z: 2, vb: "0 0 40 40", svg: `${berry(13, 16, 7)}${berry(27, 16, 7)}${berry(20, 27, 7.5)}` },
+  fiocco: { w: 16, z: 3, vb: "0 0 60 50", svg: `<path d="M30 22 C18 6 4 8 6 20 C8 30 20 28 30 22 Z M30 22 C42 6 56 8 54 20 C52 30 40 28 30 22 Z" fill="#b3122a" stroke="#7d1f2e" stroke-width="1.5"/>
+      <path d="M28 24 L18 46 L24 44 L27 49 L31 26 Z M32 24 L42 46 L36 44 L33 49 L29 26 Z" fill="#9e1a2a"/>
+      <rect x="25" y="17" width="10" height="10" rx="3" fill="#d02a3e" stroke="#7d1f2e" stroke-width="1.5"/>
+      <path d="M12 14 Q16 12 20 15" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none" stroke-linecap="round"/>` },
+  stelline: { w: 12, z: 3, vb: "0 0 40 40", svg: `<path d="M20 3 L24.5 15 L37 15.5 L27 23 L30.5 35.5 L20 28 L9.5 35.5 L13 23 L3 15.5 L15.5 15 Z" fill="#d9a93c" stroke="#a67c2a" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M20 9 L22.5 16 L20 22 Z" fill="#f6e3b4"/><circle cx="34" cy="6" r="2.2" fill="#f6e3b4"/>` },
+  pigna: { w: 12, z: 2, vb: "0 0 40 50", svg: `<path d="M20 4 C30 6 34 20 32 32 C30 42 24 48 20 48 C16 48 10 42 8 32 C6 20 10 6 20 4 Z" fill="#8a5a36"/>
+      <path d="M10 18 Q20 24 30 18 M9 27 Q20 34 31 27 M10 36 Q20 43 30 36 M15 10 Q20 14 25 10" stroke="#5a3a24" stroke-width="1.6" fill="none"/>
+      <path d="M14 14 L14 42 M20 8 L20 48 M26 14 L26 42" stroke="#5a3a24" stroke-width="1" opacity=".6"/>
+      <path d="M12 12 Q16 5 20 4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>` },
+  stellalpina: { w: 14, z: 3, vb: "0 0 50 50", svg: `${[0, 45, 90, 135, 180, 225, 270, 315].map((r) => `<path d="M25 25 C22 17 22 8 25 4 C28 8 28 17 25 25 Z" fill="#f4f1e8" stroke="#c9c4b4" stroke-width="1" transform="rotate(${r} 25 25)"/>`).join("")}
+      <circle cx="25" cy="25" r="6" fill="#dcd38a"/><g fill="#b8ad5a"><circle cx="23" cy="23" r="1.4"/><circle cx="27" cy="24" r="1.4"/><circle cx="24.5" cy="27.5" r="1.4"/></g>` },
 };
-LEAF.bacche = `<path d="M20 10 L14 30 M20 10 L26 30 M20 10 L20 38" stroke="#5a3a24" stroke-width="1.4" fill="none"/>
-    <path d="M20 10 C14 4 8 8 10 12 C14 12 17 11 20 10 Z M20 10 C26 4 32 8 30 12 C26 12 23 11 20 10 Z" fill="#2f6b3f"/>
-    <g fill="#b3122a"><circle cx="13" cy="34" r="6.5"/><circle cx="27" cy="34" r="6.5"/><circle cx="20" cy="44" r="7"/></g>
-    <g fill="#fff" opacity=".75"><circle cx="11" cy="32" r="1.8"/><circle cx="25" cy="32" r="1.8"/><circle cx="18" cy="42" r="2"/></g>`;
-/** un ciuffo folto: cinque foglie di alloro a ventaglio */
-const CLUSTER = `<svg viewBox="-30 -10 100 80" xmlns="http://www.w3.org/2000/svg">
-  ${[[-46, 0.7, -6], [46, 0.7, 6], [-22, 0.85, -2], [22, 0.85, 2], [0, 1, 0]].map(([r, k, dx]) =>
-    `<g transform="translate(${20 + dx} 58) rotate(${r}) scale(${k}) translate(-20 -58)">${LEAF.alloro}</g>`).join("")}
-</svg>`;
-const BERRIES = `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><g fill="#b3122a"><circle cx="13" cy="16" r="7"/><circle cx="27" cy="16" r="7"/><circle cx="20" cy="27" r="7.5"/></g>
-  <g fill="#fff" opacity=".75"><circle cx="11" cy="14" r="2"/><circle cx="25" cy="14" r="2"/><circle cx="18" cy="25" r="2.2"/></g></svg>`;
-const leafSVG = (k) => `<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg">${LEAF[k]}</svg>`;
+const KINDS = Object.keys(ITEMS);
+const itemSVG = (k) => `<svg viewBox="${ITEMS[k].vb}" xmlns="http://www.w3.org/2000/svg">${ITEMS[k].svg}</svg>`;
+const MAX_ITEMS = 40;
 
 const CSS = `
 .cr-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
@@ -47,26 +50,15 @@ const CSS = `
 .cr-say b { color:var(--red); }
 @keyframes cr-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
 .cr-top { position:relative; flex:1; min-height:0; width:100%; max-width:420px; display:grid; place-items:center; }
-.cr-crown { position:relative; height:min(100%, 290px); aspect-ratio:1; transition: transform 1.1s cubic-bezier(.4,-0.3,.4,1.3), opacity .4s; z-index:3; }
-.cr-crown svg.ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-.cr-crown .slot { position:absolute; width:27%; aspect-ratio:100/80; margin-left:-13.5%; margin-top:-10.8%; transform-origin:50% 50%; }
-.cr-crown .berry { position:absolute; width:10%; aspect-ratio:1; margin-left:-5.5%; margin-top:-5.5%; z-index:2; transform:scale(0); transition: transform .35s cubic-bezier(.2,1.8,.4,1); }
-.cr-crown .berry.on { transform:scale(1); }
-.cr-crown .berry svg { width:100%; height:100%; display:block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
-.cr-end { position:absolute; inset:0; z-index:40; background:rgba(40,8,16,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px;
-  opacity:0; transition: opacity 1s; }
-.cr-end.on { opacity:1; }
-.cr-end .photo { width:min(76%, 340px); max-height:62%; aspect-ratio:3/4; border-radius:16px; overflow:hidden; box-shadow:0 0 0 6px #fff, 0 20px 50px rgba(0,0,0,.6); }
-.cr-end .photo img { width:100%; height:100%; object-fit:cover; display:block; }
-.cr-end h2 { margin:6px 0 0; color:#fff; font-family:var(--font-title); font-size:1.6rem; text-align:center; }
-.cr-end p { margin:0; color:rgba(255,255,255,.88); font-size:1.05rem; text-align:center; }
-.cr-crown .slot svg { width:100%; height:100%; display:block; filter: drop-shadow(0 2px 1px rgba(0,0,0,.25)); }
-.cr-crown .slot.empty svg { opacity:.1; filter:none; }
-.cr-crown .slot.next svg { opacity:.45; animation: cr-blink 1s ease-in-out infinite; }
-@keyframes cr-blink { 50% { opacity:.15; } }
-.cr-crown .slot.on { animation: cr-in .4s cubic-bezier(.2,1.8,.4,1); }
-@keyframes cr-in { from { transform: var(--rot) scale(1.6); } to { transform: var(--rot); } }
+.cr-crown { position:relative; height:min(100%, 300px); aspect-ratio:1; transition: transform 1.1s cubic-bezier(.4,-0.3,.4,1.3), opacity .4s; z-index:3; touch-action:none; }
+.cr-crown svg.ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.cr-crown .it { position:absolute; transform-origin:50% 50%; cursor:pointer; animation: cr-in .35s cubic-bezier(.2,1.8,.4,1); }
+.cr-crown .it svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 1px rgba(0,0,0,.25)); pointer-events:none; }
+.cr-crown .it.out { animation: cr-out .25s ease-in forwards; }
+@keyframes cr-in { from { transform: translate(-50%,-50%) var(--rot) scale(1.7); opacity:0; } to { transform: translate(-50%,-50%) var(--rot); opacity:1; } }
+@keyframes cr-out { to { transform: translate(-50%,-50%) var(--rot) scale(.2); opacity:0; } }
 .cr-crown.done { animation: cr-glow 1s ease-in-out infinite; }
+.cr-crown.done .it { pointer-events:none; }
 @keyframes cr-glow { 50% { filter: drop-shadow(0 0 12px #e6cc8a); } }
 .cr-lui { position:absolute; left:50%; bottom:0; height:76%; aspect-ratio:120/210; transform:translateX(-50%); opacity:0; transition: opacity .6s; z-index:2; }
 .cr-lui svg { width:100%; height:100%; display:block; }
@@ -75,33 +67,30 @@ const CSS = `
   font-family:var(--font-title); font-weight:700; font-size:2.6rem; color:var(--red); -webkit-text-stroke:3px #fff; paint-order:stroke fill;
   text-shadow: 0 4px 0 rgba(94,20,34,.3); transition: transform .6s cubic-bezier(.2,1.8,.4,1), opacity .3s; }
 .cr-dottore.on { transform:translateX(-50%) scale(1); opacity:1; }
-.cr-basket { width:100%; max-width:420px; border-radius:22px; padding:10px 8px;
+.cr-box { width:100%; max-width:420px; border-radius:22px; padding:10px 8px 8px;
   background: repeating-linear-gradient(45deg, #c9945a 0 8px, #b98450 8px 16px); box-shadow: inset 0 0 0 4px #9a6a3a, 0 4px 0 #7a5030, var(--shadow-sm); }
-.cr-grid { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
-.cr-leaf { border:0; padding:4px 2px; border-radius:12px; background:rgba(255,248,236,.92); cursor:grab; touch-action:none; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
-.cr-leaf svg { width:100%; height:48px; display:block; pointer-events:none; }
-.cr-leaf.used { visibility:hidden; }
-.cr-leaf.lift { opacity:.35; }
-.cr-ghost { position:absolute; z-index:20; width:54px; pointer-events:none; transform:translate(-50%,-50%) rotate(-10deg) scale(1.2); filter: drop-shadow(0 6px 6px rgba(0,0,0,.3)); }
+.cr-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.cr-pick { border:0; padding:5px 2px 3px; border-radius:12px; background:rgba(255,248,236,.94); cursor:grab; touch-action:none; box-shadow: 0 2px 0 rgba(0,0,0,.15);
+  display:flex; flex-direction:column; align-items:center; gap:1px; font-family:var(--font-title); font-weight:600; font-size:.66rem; color:var(--ink); line-height:1.1; }
+.cr-pick .ic { height:40px; width:100%; display:grid; place-items:center; pointer-events:none; }
+.cr-pick .ic svg { max-height:40px; max-width:52px; width:auto; height:100%; display:block; }
+.cr-pick:active { transform: scale(.95); }
+.cr-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; }
+.cr-count { font-family:var(--font-title); font-weight:700; font-size:.85rem; color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.3); padding-left:6px; }
+.cr-ready:disabled { opacity:.5; }
+.cr-ghost { position:absolute; z-index:20; width:64px; pointer-events:none; transform:translate(-50%,-50%) scale(1.15); filter: drop-shadow(0 6px 6px rgba(0,0,0,.3)); }
 .cr-ghost svg { width:100%; height:auto; display:block; }
-.cr-fly { position:absolute; z-index:20; width:44px; pointer-events:none; transform:translate(-50%,-50%);
-  transition: left .45s cubic-bezier(.4,0,.6,1), top .45s cubic-bezier(.3,-0.5,.7,1), transform .45s; }
-.cr-fly svg { width:100%; height:auto; display:block; }
 `;
 
 export default class Corona extends Level {
   build() {
     const cfg = this.ctx.content.corona || {};
     this.cfg = cfg;
-    this.need = cfg.need ?? 10;
-    this.count = 0;
+    this.need = cfg.need ?? 10;   // decorazioni minime prima di "È pronta!"
     this.busy = true;
-
-    // nel cesto: tutto l'alloro necessario, 4 rametti di bacche rosse e qualche intruso (18 in tutto, 6×3)
-    const others = ["basilico", "prezzemolo", "menta", "insalata"];
-    this.berriesLeft = 4;
-    const leaves = [...Array(this.need).fill("alloro"), ...Array(this.berriesLeft).fill("bacche"),
-      ...Array(Math.max(0, 18 - this.need - this.berriesLeft)).fill(0).map((_, i) => others[i % others.length])];
+    this.placed = [];
+    this.auto = 0;
+    const names = cfg.items || {};
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const wrap = el(`<div class="cr-wrap">
@@ -111,48 +100,31 @@ export default class Corona extends Level {
         <div class="cr-crown">${this.ringSVG()}</div>
         <div class="cr-dottore">${esc(cfg.win || "Dottore!")}</div>
       </div>
-      <div class="cr-basket"><div class="cr-grid"></div></div>
+      <div class="cr-box">
+        <div class="cr-grid">${KINDS.map((k) => `<button class="cr-pick" data-k="${k}"><span class="ic">${itemSVG(k)}</span>${esc(names[k] || k)}</button>`).join("")}</div>
+        <div class="cr-actions"><span class="cr-count"></span><button class="btn gold small cr-ready" disabled>${esc(cfg.readyButton || "È pronta! 🎓")}</button></div>
+      </div>
     </div>`);
     this.stage.appendChild(wrap);
     this.sayBox = wrap.querySelector(".cr-say");
     this.top = wrap.querySelector(".cr-top");
     this.crown = wrap.querySelector(".cr-crown");
-    this.lui = wrap.querySelector(".cr-lui");
     this.dottore = wrap.querySelector(".cr-dottore");
-    this.grid = wrap.querySelector(".cr-grid");
-
-    // ciuffi lungo tutto l'anello (il nastro resta in basso): ogni foglia messa ne fa spuntare due,
-    // uno più dentro e uno più fuori, così alla fine la corona è fitta fitta
-    const N = this.need * 2, clusters = [];
-    for (let j = 0; j < N; j++) {
-      const deg = -158 + (j * 316) / (N - 1);
-      const a = (deg * Math.PI) / 180, r = j % 2 ? 40 : 32;
-      const x = 50 + Math.sin(a) * r, y = 52 - Math.cos(a) * r;
-      const tilt = deg + (deg < 0 ? 82 : -82) + (j % 2 ? 10 : -10);
-      const rot = `rotate(${tilt.toFixed(1)}deg)`;
-      const c = el(`<div class="slot empty" style="left:${x}%;top:${y}%;transform:${rot};--rot:${rot}">${CLUSTER}</div>`);
-      this.crown.appendChild(c);
-      clusters.push(c);
-    }
-    // ordine di riempimento: dai lati verso la fronte, alternando sinistra e destra
-    const order = [];
-    for (let k = 0; k < N / 2; k += 2) order.push([k, k + 1], [N - 1 - k, N - 2 - k]);
-    this.slots = order.slice(0, this.need).map((pair) => pair.map((j) => clusters[j]).filter(Boolean));
-    this.markNext();
-    // posti per le bacche, sopra i ciuffi: ogni rametto ne mette due, simmetriche
-    this.berrySpots = [[-125, 125], [-70, 70], [-28, 28], [-160, 160]].map((pair) => pair.map((deg) => {
-      const a = (deg * Math.PI) / 180, x = 50 + Math.sin(a) * 36, y = 52 - Math.cos(a) * 36;
-      const b = el(`<div class="berry" style="left:${x}%;top:${y}%">${BERRIES}</div>`);
-      this.crown.appendChild(b);
-      return b;
-    }));
-
-    for (const k of shuffle(leaves)) {
-      const b = el(`<button class="cr-leaf" aria-label="foglia">${leafSVG(k)}</button>`);
-      this.bindLeaf(b, k);
-      this.grid.appendChild(b);
-    }
-    this.hud(`🌿 Alloro: 0/${this.need}`);
+    this.countEl = wrap.querySelector(".cr-count");
+    this.readyBtn = wrap.querySelector(".cr-ready");
+    wrap.querySelectorAll(".cr-pick").forEach((b) => this.bindPick(b, b.dataset.k));
+    this.listen(this.readyBtn, "click", () => { if (!this.busy && this.placed.length >= this.need) this.finish(); });
+    // tocca una decorazione sulla corona per toglierla
+    this.listen(this.crown, "click", (e) => {
+      const it = e.target.closest(".it");
+      if (!it || this.busy) return;
+      this.placed = this.placed.filter((p) => p !== it);
+      it.classList.add("out");
+      this.ctx.sfx.tap();
+      this.timeout(() => it.remove(), 260);
+      this.updateCount();
+    });
+    this.updateCount();
   }
 
   start() { this.busy = false; this.say(this.cfg.start); }
@@ -168,9 +140,14 @@ export default class Corona extends Level {
     </svg>`;
   }
 
-  markNext() { this.slots.forEach((pair, i) => pair.forEach((s) => s.classList.toggle("next", i === this.count))); }
+  updateCount() {
+    const n = this.placed.length;
+    this.countEl.textContent = (this.cfg.countLabel || "Decorazioni: {n}").replace("{n}", n);
+    this.readyBtn.disabled = n < this.need;
+    this.hud(n < this.need ? `🌿 ${n}/${this.need}` : "🎓 ✔");
+  }
 
-  bindLeaf(b, kind) {
+  bindPick(b, kind) {
     let st = null, ghost = null;
     b.addEventListener("pointerdown", (e) => {
       if (this.busy) return;
@@ -181,9 +158,8 @@ export default class Corona extends Level {
     b.addEventListener("pointermove", (e) => {
       if (!st) return;
       if (!ghost && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) {
-        ghost = el(`<div class="cr-ghost">${leafSVG(kind)}</div>`);
+        ghost = el(`<div class="cr-ghost">${itemSVG(kind)}</div>`);
         this.stage.appendChild(ghost);
-        b.classList.add("lift");
       }
       if (ghost) {
         const s = this.stage.getBoundingClientRect();
@@ -193,56 +169,47 @@ export default class Corona extends Level {
     const end = (e) => {
       if (!st) return;
       const drag = !!ghost;
-      st = null; b.classList.remove("lift"); ghost?.remove(); ghost = null;
+      st = null; ghost?.remove(); ghost = null;
       if (e.type === "pointercancel") return;
-      if (!drag) return this.choose(b, kind, true);
+      if (!drag) return this.place(kind, null);
+      // dove è stata lasciata: angolo e distanza dal centro dell'anello
       const r = this.crown.getBoundingClientRect();
-      if (e.clientX > r.left - 20 && e.clientX < r.right + 20 && e.clientY > r.top - 20 && e.clientY < r.bottom + 20) this.choose(b, kind, false);
+      const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
+      const dist = Math.hypot(x - 50, y - 52);
+      if (dist < 14 || dist > 62) return;
+      this.place(kind, { deg: (Math.atan2(x - 50, -(y - 52)) * 180) / Math.PI, r: Math.max(29, Math.min(43, dist)) });
     };
     b.addEventListener("pointerup", end);
     b.addEventListener("pointercancel", end);
   }
 
-  choose(b, kind, fly) {
-    if (this.busy || b.classList.contains("used")) return;
-    if (kind === "bacche") {
-      b.classList.add("used");
-      const pair = this.berrySpots.find((p) => !p[0].classList.contains("on"));
-      pair?.forEach((x) => x.classList.add("on"));
-      this.ctx.sfx.pop();
-      this.say(pick(this.cfg.berries || ["Le bacche rosse! Che eleganza."]));
-      return;
+  /** mette una decorazione sull'anello; senza posizione va nel prossimo posto (dai lati verso la fronte) */
+  place(kind, at) {
+    if (this.busy) return;
+    if (this.placed.length >= MAX_ITEMS) { this.say(this.cfg.full || "È già bellissima così!"); return; }
+    if (!at) {
+      const k = this.auto++, side = k % 2 ? 1 : -1, step = Math.floor(k / 2) % 9, lap = Math.floor(k / 18);
+      at = { deg: side * (150 - step * 17 - lap * 8), r: lap % 2 ? 41 : 33 };
     }
-    if (kind !== "alloro") {
-      this.ctx.sfx.wrong();
-      b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
-      this.say(this.cfg.wrong?.[kind] || "Quella non è alloro!");
-      return;
-    }
-    b.classList.add("used");
-    const pair = this.slots[this.count], slot = pair[0];
-    this.count++;
-    this.markNext();
-    const place = () => {
-      pair.forEach((c) => { c.classList.remove("empty", "next"); c.classList.add("on"); });
-      this.ctx.sfx.pop();
-      this.hud(`🌿 Alloro: ${this.count}/${this.need}`);
-      if (this.count >= this.need) this.finish();
-      else if (Math.random() < 0.5) this.say(pick(this.cfg.good || ["Alloro!"]));
-    };
-    if (!fly) return place();
-    const s = this.stage.getBoundingClientRect(), a = b.getBoundingClientRect(), t = slot.getBoundingClientRect();
-    const f = el(`<div class="cr-fly">${leafSVG("alloro")}</div>`);
-    f.style.left = `${a.left + a.width / 2 - s.left}px`; f.style.top = `${a.top + a.height / 2 - s.top}px`;
-    this.stage.appendChild(f);
-    void f.offsetWidth;
-    f.style.left = `${t.left + t.width / 2 - s.left}px`; f.style.top = `${t.top + t.height / 2 - s.top}px`;
-    f.style.transform = "translate(-50%,-50%) scale(.6)";
-    this.timeout(() => { f.remove(); place(); }, 450);
+    // il nastro in basso resta libero
+    let deg = at.deg;
+    if (Math.abs(deg) > 162) deg = Math.sign(deg || 1) * 162;
+    const a = (deg * Math.PI) / 180, x = 50 + Math.sin(a) * at.r, y = 52 - Math.cos(a) * at.r;
+    const tilt = deg + (deg < 0 ? 90 : -90) + (Math.random() * 14 - 7);
+    const rot = `rotate(${tilt.toFixed(1)}deg)`, it = ITEMS[kind];
+    const node = el(`<div class="it" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${it.w}%;z-index:${it.z};transform:translate(-50%,-50%) ${rot};--rot:${rot}">${itemSVG(kind)}</div>`);
+    this.crown.appendChild(node);
+    this.placed.push(node);
+    this.ctx.sfx.pop();
+    this.updateCount();
+    const lines = this.cfg.lines?.[kind];
+    if (lines && Math.random() < 0.45) this.say(pick(lines));
+    if (this.placed.length === this.need) this.say(this.cfg.enough || "Ci siamo quasi… quando ti piace, premi «È pronta!»");
   }
 
   finish() {
     this.busy = true;
+    this.readyBtn.disabled = true;
     this.crown.classList.add("done");
     this.ctx.sfx.chime();
     this.say(this.cfg.winLine);
@@ -258,17 +225,7 @@ export default class Corona extends Level {
       this.crown.style.transform = `translateY(${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${(sx * 0.55).toFixed(3)})`;
     }, 900);
     this.timeout(() => { this.dottore.classList.add("on"); this.ctx.sfx.good(); }, 2100);
-    // poi la sua foto della laurea
-    this.timeout(() => {
-      const lv = this.ctx.level;
-      const end = el(`<div class="cr-end"><div class="slot"></div><h2>${esc(this.cfg.endTitle || "Dottore! 🎓")}</h2><p>${esc(this.cfg.endText || "")}</p>
-        <button class="btn gold">${esc(this.cfg.continue || "Continua")} →</button></div>`);
-      end.querySelector(".slot").replaceWith(photoEl(lv.memory?.photo, "La laurea"));
-      end.querySelector("button").addEventListener("click", () => { this.ctx.sfx.tap(); end.remove(); this.onWin({ ownEnding: true }); });
-      this.stage.appendChild(end);
-      void end.offsetWidth;
-      end.classList.add("on");
-      this.ctx.sfx.win();
-    }, 3600);
+    // poi la foto della laurea (la schermata finale comune a tutti i livelli)
+    this.timeout(() => this.onWin(), 3600);
   }
 }

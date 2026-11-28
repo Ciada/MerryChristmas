@@ -118,7 +118,7 @@ export const CONTENT = {
       id: 14,
       icon: "🌿",
       title: "La corona d'alloro",
-      intro: "Costruisci la corona con le foglie di alloro.",
+      intro: "Crea la tua corona: foglie e decorazioni come piace a te.",
       memory: { photo: "assets/photos/laurea.jpg", caption: "Dottore! La corona che ti mancava." },
     },
     {
@@ -364,20 +364,24 @@ export const CONTENT = {
   // Livello 14 — La corona d'alloro. "need" = foglie di alloro da mettere sulla corona.
   corona: {
     need: 10,
-    start: "Alla tua laurea non avevamo la corona. Facciamola adesso! Solo alloro.",
-    good: ["Alloro!", "Perfetta!", "Sì, questa!", "Che profumo!"],
-    wrong: {
-      basilico: "Basilico?! Mica è una pizza! 🍕",
-      prezzemolo: "Prezzemolo… sempre in mezzo!",
-      menta: "Menta? Profuma, ma no.",
-      insalata: "Insalata?! Dottore in orto?",
+    start: "Alla tua laurea non avevamo la corona. Facciamola adesso, come piace a te! Trascina foglie e decorazioni sull'anello.",
+    items: { alloro: "Alloro", ulivo: "Ulivo", agrifoglio: "Agrifoglio", bacche: "Bacche", fiocco: "Fiocco", stelline: "Stelline", pigna: "Pigna", stellalpina: "Stella alpina" },
+    lines: {
+      alloro: ["Alloro: il classico!", "Che profumo!", "Più alloro, più dottore."],
+      ulivo: ["L'ulivo! Elegante.", "Pace e laurea ❤"],
+      agrifoglio: ["Agrifoglio: corona natalizia!", "Natale e laurea insieme!"],
+      bacche: ["Le bacche rosse! Che eleganza.", "Rosso e verde: perfetta."],
+      fiocco: ["Un fiocco! Sembra un regalo.", "Che fiocco elegante!"],
+      stelline: ["Stelline d'oro per il dottore ✨", "Brilla tutta!"],
+      pigna: ["Una pigna! Molto montagna.", "Pigna approvata."],
+      stellalpina: ["Una stella alpina, come in montagna!", "La stella alpina! Rarissima, come te."],
     },
+    countLabel: "Decorazioni: {n}",
+    readyButton: "È pronta! 🎓",
+    enough: "Bellissima! Quando ti piace, premi «È pronta!»",
+    full: "È già pienissima: togline qualcuna toccandola!",
     win: "Dottore! 🎓",
     winLine: "Ecco la corona che ti mancava ❤",
-    berries: ["Le bacche rosse! Che eleganza.", "Bacche! Ora è una corona da re.", "Rosso e verde: perfetta."],
-    endTitle: "Dottore! 🎓",
-    endText: "Adesso sì che è completa ❤",
-    continue: "Continua",
   },
 
   // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).
