@@ -212,6 +212,10 @@ export const Sfx = {
     tone({ freq: 340, to: 290, dur: 0.18, vol: 0.04, type: "square", delay: 0.06 });
     burst({ dur: 0.6, vol: 0.07, delay: 0.25, type: "bandpass", freq: 1300, to: 450, q: 2.5, attack: 0.06 });
   },
+  /** musica calma della foto finale: tre accordi lenti */
+  ending() {
+    [[392, 494, 587], [349, 440, 523], [392, 494, 659]].forEach((ch, i) => ch.forEach((f) => tone({ freq: f, dur: 1.6, vol: 0.04, type: "sine", delay: 0.3 + i * 1.3 })));
+  },
   chime() {
     [1046, 1318, 1568, 2093].forEach((f, i) => tone({ freq: f, dur: 0.5, vol: 0.07, type: "sine", delay: i * 0.09 }));
   },

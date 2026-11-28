@@ -43,6 +43,23 @@ export function polaroid(memory, { small = false, levelLabel = "" } = {}) {
   return p;
 }
 
+/** Foto finale del livello, a tutto schermo con dissolvenza lenta (come al Nivolet): titolo, frase, Continua. */
+export function showPhotoEnding(level, { onNext } = {}) {
+  const ui = CONTENT.ui;
+  const ov = el(`<div class="photo-end" role="dialog" aria-modal="true">
+    <div class="slot"></div>
+    <h2>${esc(level.title)}</h2>
+    <p>${esc(level.memory?.caption || "")}</p>
+    <button class="btn gold">${esc(ui.continue || "Continua")} →</button>
+  </div>`);
+  ov.querySelector(".slot").replaceWith(photoEl(level.memory?.photo, ui.photoSoon || "foto in arrivo"));
+  ov.querySelector("button").addEventListener("click", () => { ov.remove(); onNext?.(); });
+  document.body.appendChild(ov);
+  void ov.offsetWidth;
+  ov.classList.add("on");
+  return ov;
+}
+
 /** Card ricordo dopo la vittoria. */
 export function showMemoryCard(level, { onNext, onReplay } = {}) {
   const ui = CONTENT.ui;

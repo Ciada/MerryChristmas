@@ -2,7 +2,7 @@
 import { CONTENT } from "../content.js";
 import { Save } from "./storage.js";
 import { Sfx } from "./audio.js";
-import { el, esc, onLongPress } from "./ui.js";
+import { el, esc, onLongPress, showPhotoEnding } from "./ui.js";
 import { renderMap } from "./map.js";
 import { isPlayable } from "./calendar.js";
 import { startEmojiIcons } from "./emoji.js";
@@ -108,9 +108,8 @@ async function playLevel(id) {
       hudBox.hidden = false;
       hudPill.textContent = text;
     },
-    /** livello superato: il livello ha già la sua scena finale, quindi niente card ricordo.
-     *  Una fanfara (se il livello non ha già la sua musica) e si torna al calendario,
-     *  dove la casella si apre con la foto e i coriandoli. La foto resta nella galleria «I nostri ricordi». */
+    /** livello superato: dopo la scena finale del livello compare la sua foto a tutto schermo, con una musica
+     *  calma; "Continua" riporta al calendario. Con { ownEnding: true } il livello ha già mostrato la sua foto. */
     win(opts = {}) {
       if (!alive) return;
       const first = Save.complete(id);
@@ -120,8 +119,11 @@ async function playLevel(id) {
         go(id === TOTAL && first ? "#/finale" : "#/");
       };
       if (opts.ownEnding) return back();
-      Sfx.win();
-      setTimeout(back, 1400);
+      setTimeout(() => {
+        if (!alive) return;
+        Sfx.ending();
+        showPhotoEnding(level, { onNext: () => { Sfx.tap(); back(); } });
+      }, 600);
     },
   };
 

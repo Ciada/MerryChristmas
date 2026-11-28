@@ -405,6 +405,7 @@ export const CONTENT = {
     winTitle: "Bravo!",
     cardTitle: "Ricordo sbloccato",
     galleryTitle: "I nostri ricordi",
+    continue: "Continua",
     finaleNode: "Finale",
     resetProgress: "Ricomincia da capo",
   },

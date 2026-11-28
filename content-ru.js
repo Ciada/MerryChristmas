@@ -243,6 +243,7 @@ export const RU_CONTENT = {
     winTitle: "Молодец!",
     cardTitle: "Воспоминание открыто",
     galleryTitle: "Наши воспоминания",
+    continue: "Дальше",
     finaleNode: "Финал",
     resetProgress: "Начать сначала",
   },
