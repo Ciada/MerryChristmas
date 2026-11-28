@@ -123,9 +123,10 @@ img { -webkit-user-drag: none; }
 .cal-lights .bulb { animation: bulb 1.4s ease-in-out infinite; }
 @keyframes bulb { 0%,100% { opacity: 1; filter: drop-shadow(0 0 4px rgba(255,240,180,.95)); } 50% { opacity: .55; filter: none; } }
 .cal-grid { height: 100%; display: grid; gap: 9px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); }
-.cal-foot { position: relative; z-index: 3; margin: 0; padding: 14px 16px calc(14px + var(--safe-bottom)); text-align: center; min-height: 3.2em; }
+.cal-foot { position: relative; z-index: 3; margin: 0; padding: 12px 16px calc(12px + var(--safe-bottom)); min-height: 3.2em;
+  display: flex; align-items: center; justify-content: center; gap: 16px; }
 .cal-gift { animation: door-hop 2.4s ease-in-out infinite; }
-.cal-foot span {
+.cal-foot .msg {
   display: inline-block; background: #fff; color: var(--red-deep); border-radius: 999px; padding: 7px 16px;
   font-family: var(--font-title); font-weight: 700; font-size: 1rem; box-shadow: 0 3px 0 #5e1422;
 }
@@ -142,21 +143,13 @@ img { -webkit-user-drag: none; }
   background: #fff; box-shadow: inset 0 2px 7px rgba(74,52,38,.25);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px;
 }
-.door .inside img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.door .inside.has-photo .ico, .door .inside.has-photo .ttl { display: none; }
 .door .inside .ico { width: 62%; max-width: 64px; aspect-ratio: 1; }
 .door .inside .ico svg { width: 100%; height: 100%; display: block; }
 .door .inside .ttl { font-family: var(--font-title); font-weight: 600; font-size: .64rem; line-height: 1.05; text-align: center; color: var(--ink); }
-.door .panel {
-  position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d;
-  transition: transform .75s cubic-bezier(.3,1.25,.5,1);
-}
-.door .face { position: absolute; inset: 0; border-radius: 12px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .door .front {
-  display: grid; place-items: center;
+  position: absolute; inset: 0; border-radius: 12px; display: grid; place-items: center;
   box-shadow: inset 0 -4px 0 rgba(0,0,0,.14), inset 0 2px 0 rgba(255,255,255,.35), 0 3px 6px rgba(120,40,30,.25);
 }
-.door .back { transform: rotateY(180deg); background: #f3e6cf; box-shadow: inset 0 0 0 1px #e2d2b6; }
 .door .n {
   width: 2.3em; height: 2.3em; border-radius: 50%; display: grid; place-items: center;
   background: #fff; color: var(--c, var(--red)); box-shadow: 0 2px 0 rgba(0,0,0,.15);
@@ -182,9 +175,21 @@ img { -webkit-user-drag: none; }
   font-family: var(--font-title); font-weight: 700; font-size: .64rem; letter-spacing: .5px; text-transform: uppercase;
   box-shadow: 0 2px 0 #b38f4a;
 }
-.door.open { z-index: 2; }
-.door.open .panel, .door.opening .panel { transform: rotateY(-108deg); }
-.door.opening { z-index: 3; }
+.door.opening { animation: door-press .32s ease-out both; }
+@keyframes door-press { 40% { transform: scale(.9); } 100% { transform: scale(1.06); opacity: .85; } }
+
+/* mazzo di polaroid dei ricordi, sotto il calendario */
+.deck { position: relative; flex: none; width: 64px; height: 78px; border: 0; padding: 0; background: none; cursor: pointer; }
+.deck .card { position: absolute; inset: 0; background: #fff; padding: 4px 4px 12px; border-radius: 4px; transform: rotate(var(--r));
+  box-shadow: 0 3px 8px rgba(60,8,18,.35); transition: transform .2s; }
+.deck:hover .card:last-of-type { transform: rotate(var(--r)) translateY(-3px); }
+.deck .card .ph { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 2px; overflow: hidden; background: var(--cream-2, #f3e6cf); }
+.deck .card .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.deck .card.back { background: radial-gradient(circle, rgba(234,216,168,.8) 0 2px, transparent 2.6px) 0 0 / 10px 10px, var(--red); box-shadow: 0 0 0 3px #fff inset, 0 3px 8px rgba(60,8,18,.35); }
+.deck .card.new { animation: deck-in .9s cubic-bezier(.2,1.3,.4,1) .5s both; }
+@keyframes deck-in { from { transform: translate(40px,-160px) rotate(30deg) scale(1.6); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
+.deck .count { position: absolute; right: -9px; top: -9px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px;
+  background: var(--gold); color: #fff; font-family: var(--font-title); font-weight: 700; font-size: .78rem; display: grid; place-items: center; box-shadow: 0 2px 0 #b38f4a; }
 .door .star {
   position: absolute; right: -6px; top: -6px; z-index: 4; width: 22px; height: 22px; border-radius: 50%;
   background: #e6cc8a; color: #fff; font-size: .8rem; display: grid; place-items: center; box-shadow: 0 2px 0 #b38f4a;

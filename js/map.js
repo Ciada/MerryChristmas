@@ -1,7 +1,8 @@
 // Calendario dell'avvento: 16 caselle uguali di carta regalo colorata (numeri in ordine sparso, come nei
 // calendari veri). Quando sono tutte aperte, sotto compare il pulsante del regalo finale.
 // Sopra, un filo di lucine che brillano.
-// Una casella nuova al giorno (vedi calendar.js). Le caselle superate restano aperte e mostrano il ricordo.
+// Una casella nuova al giorno (vedi calendar.js). Le caselle superate mostrano l'icona del ricordo;
+// le foto vanno in un mazzo di polaroid sempre visibile sotto il calendario (toccalo per vederle tutte).
 import { CONTENT } from "../content.js";
 import { Save } from "./storage.js";
 import { Sfx } from "./audio.js";
@@ -34,7 +35,7 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
       <span class="bar-right"><span class="lang-slot"></span><button class="icon-btn" data-act="sound" aria-label="Suono">${Save.get().sound ? "🔊" : "🔇"}</button></span>
     </header>
     <div class="cal-area"><div class="cal-board">${lightsSVG()}<div class="cal-grid"></div></div></div>
-    <p class="cal-foot"><span></span></p>
+    <div class="cal-foot"><button class="deck" aria-label="${esc(CONTENT.ui?.galleryTitle || "I nostri ricordi")}"></button><span class="msg"></span></div>
     <canvas class="snow-canvas"></canvas>
   </section>`);
   screen.querySelector(".lang-slot").replaceWith(langButton());
@@ -43,7 +44,10 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
   const area = screen.querySelector(".cal-area");
   const board = screen.querySelector(".cal-board");
   const grid = screen.querySelector(".cal-grid");
-  const foot = screen.querySelector(".cal-foot span");
+  const foot = screen.querySelector(".cal-foot .msg");
+  const deck = screen.querySelector(".deck");
+  buildDeck(deck, celebrateId);
+  deck.addEventListener("click", () => { Sfx.unlock(); Sfx.tap(); onGallery(); });
   const current = Save.current(TOTAL);
   const doors = [];
 
@@ -57,19 +61,14 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
     const state = done ? "open" : playable ? "today" : "closed";
     const label = isFinale ? CONTENT.ui.finaleNode : lv.title;
     const badge = isFinale ? "🎁" : id;
+    // niente sportello: chiusa = carta regalo col numero, superata = icona e titolo del ricordo
     const d = el(`<button class="door ${paper} ${state} ${isFinale ? "gift" : ""}" aria-label="${isFinale ? esc(label) : `Casella ${id}: ${esc(label)}`}">
-      <span class="inside"><span class="ico">${isFinale ? "" : ICONS[id] || ""}</span><span class="ttl">${esc(label)}</span></span>
-      <span class="panel">
-        <span class="face front"><span class="n">${badge}</span>${state === "today" ? `<span class="tag">${isFinale ? "apri!" : "oggi"}</span>` : ""}</span>
-        <span class="face back"></span>
-      </span>
-      ${done ? `<span class="star">★</span>` : ""}
+      ${done
+        ? `<span class="inside"><span class="ico">${ICONS[id] || ""}</span><span class="ttl">${esc(label)}</span></span><span class="star">★</span>`
+        : `<span class="front"><span class="n">${badge}</span>${state === "today" ? `<span class="tag">${isFinale ? "apri!" : "oggi"}</span>` : ""}</span>`}
     </button>`);
     d.style.animationDelay = `${i * 35}ms`;
-    // lo sportello aperto si piega verso sinistra: la casella a sinistra deve stare sopra, così il suo
-    // contenuto resta leggibile e dello sportello si vede solo il bordo; la casella di oggi sta sopra a tutte
-    d.style.zIndex = (state === "today" ? 30 : 10) + (3 - c);
-    if (done) loadThumb(d.querySelector(".inside"), lv.memory?.photo);
+    if (state === "today") d.style.zIndex = 3;
 
     d.addEventListener("click", () => {
       Sfx.unlock();
@@ -166,17 +165,36 @@ function openDoor(d, then) {
   if (d.classList.contains("opening")) return;
   Sfx.pop();
   d.classList.add("opening");
-  d.style.zIndex = 50; // mentre si apre, lo sportello passa sopra a tutto
-  setTimeout(then, 750);
+  setTimeout(then, 320);
 }
 
-/** Dentro la casella aperta: la foto del ricordo se c'è, altrimenti l'icona. */
-function loadThumb(inside, src) {
-  if (!src) return;
-  const img = new Image();
-  img.alt = "";
-  img.onload = () => { inside.classList.add("has-photo"); inside.prepend(img); };
-  img.src = src;
+/** Il mazzo di polaroid: le foto dei ricordi sbloccati, la più recente in cima (al massimo 3 visibili).
+ *  Si mostrano solo le foto che esistono davvero; finché non ce n'è nessuna si vede il retro di una carta.
+ *  Il numero sul mazzo conta tutti i ricordi sbloccati. */
+function buildDeck(deck, newId) {
+  const done = Save.get().completed.filter((id) => CONTENT.levels.some((l) => l.id === id));
+  const back = () => `<span class="card back" style="--r:-4deg"></span>`;
+  deck.innerHTML = `${back()}<span class="count">${done.length}</span>`;
+  const load = (id) => new Promise((res) => {
+    const src = CONTENT.levels.find((l) => l.id === id)?.memory?.photo;
+    if (!src) return res(null);
+    const img = new Image(); img.alt = "";
+    img.onload = () => res({ id, img }); img.onerror = () => res(null);
+    img.src = src;
+  });
+  Promise.all(done.map(load)).then((all) => {
+    const show = all.filter(Boolean).slice(-3);
+    if (!show.length || !deck.isConnected) return;
+    const tilt = [-9, 6, -2];
+    deck.innerHTML = "";
+    show.forEach(({ id, img }, k) => {
+      const card = el(`<span class="card" style="--r:${tilt[k + 3 - show.length]}deg"><span class="ph"></span></span>`);
+      card.querySelector(".ph").appendChild(img);
+      if (id === newId) card.classList.add("new");
+      deck.appendChild(card);
+    });
+    deck.appendChild(el(`<span class="count">${done.length}</span>`));
+  });
 }
 
 /** Filo di lucine colorate sopra il calendario (brillano a turno). */
