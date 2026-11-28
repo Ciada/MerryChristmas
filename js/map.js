@@ -64,7 +64,7 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
     // niente sportello: chiusa = carta regalo col numero, superata = icona e titolo del ricordo
     const d = el(`<button class="door ${paper} ${state} ${isFinale ? "gift" : ""}" aria-label="${isFinale ? esc(label) : `Casella ${id}: ${esc(label)}`}">
       ${done
-        ? `<span class="inside"><span class="ico">${ICONS[id] || ""}</span><span class="ttl">${esc(label)}</span></span><span class="star">★</span>`
+        ? `<span class="inside"><span class="ico">${ICONS[id] || ""}</span><span class="ttl">${esc(label)}</span></span>`
         : `<span class="front"><span class="n">${badge}</span>${state === "today" ? `<span class="tag">${isFinale ? "apri!" : "oggi"}</span>` : ""}</span>`}
     </button>`);
     d.style.animationDelay = `${i * 35}ms`;

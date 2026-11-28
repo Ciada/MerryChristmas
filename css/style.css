@@ -190,10 +190,6 @@ img { -webkit-user-drag: none; }
 @keyframes deck-in { from { transform: translate(40px,-160px) rotate(30deg) scale(1.6); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
 .deck .count { position: absolute; right: -9px; top: -9px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px;
   background: var(--gold); color: #fff; font-family: var(--font-title); font-weight: 700; font-size: .78rem; display: grid; place-items: center; box-shadow: 0 2px 0 #b38f4a; }
-.door .star {
-  position: absolute; right: -6px; top: -6px; z-index: 4; width: 22px; height: 22px; border-radius: 50%;
-  background: #e6cc8a; color: #fff; font-size: .8rem; display: grid; place-items: center; box-shadow: 0 2px 0 #b38f4a;
-}
 
 /* ---------- LIVELLO ---------- */
 .level-screen.paper-bg, .gallery-screen, .festive-bg {
