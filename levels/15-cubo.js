@@ -1,7 +1,9 @@
 // Livello 15 — Il cubo magico. Giada ha appena risolto il cubo di Rubik; lui lo prende e ci fa delle composizioni
-// (righe, scacchiera, pois). Il cubo è simulato davvero (54 adesivi, mosse R L U D F B e inverse).
-// Si segue la "ricetta" premendo i pulsanti delle mosse: il pulsante giusto brilla; una mossa sbagliata
-// viene annullata da sola. Dopo ogni composizione Giada lo rimette a posto. 3 composizioni per vincere.
+// (righe, scacchiera, pois). Il cubo è simulato davvero (54 adesivi, mosse R L U D F B e inverse) e si usa
+// toccandolo: trascinando fuori dal cubo (o sul suo bordo) lo si ruota per guardarlo da ogni lato; facendo
+// scorrere il dito su un adesivo si gira lo strato in quella direzione. Sul cubo una freccia dorata e gli
+// adesivi che brillano indicano la prossima mossa della "ricetta"; una mossa sbagliata si annulla da sola.
+// Dopo ogni composizione Giada lo rimette a posto. 3 composizioni per vincere.
 import { Level } from "./base.js";
 import { el, esc } from "../js/ui.js";
 import { giadaSVG } from "../js/characters.js";
@@ -51,27 +53,78 @@ const key = (st) => st.map((s) => `${s.p}|${s.n}|${s.c}`).sort().join(";");
 const parse = (str) => str.trim().split(/\s+/);
 const inverse = (mv) => (mv.endsWith("2") ? mv : mv.endsWith("'") ? mv[0] : mv + "'");
 
-// ---------- disegno isometrico (facce U, F, R) ----------
-const C30 = Math.cos(Math.PI / 6), S30 = 0.5;
-const proj = ([x, y, z]) => [(x - z) * C30, (x + z) * S30 - y];
-function cubeSVG(st, cls = "") {
-  const polys = [];
-  for (const s of st) {
-    const ax = s.n.findIndex((v) => v !== 0);
-    if (!((ax === 1 && s.n[1] > 0) || (ax === 2 && s.n[2] > 0) || (ax === 0 && s.n[0] > 0))) continue;
-    const c = s.p.map((v, i) => (i === ax ? v * 1.5 : v));
-    const [t1, t2] = [0, 1, 2].filter((i) => i !== ax);
-    const h = 0.46;
-    const corner = (a, b) => { const q = c.slice(); q[t1] += a; q[t2] += b; return proj(q); };
-    const pts = [corner(-h, -h), corner(h, -h), corner(h, h), corner(-h, h)];
-    const shade = ax === 1 ? 1 : ax === 2 ? 0.92 : 0.82;
-    polys.push(`<polygon points="${pts.map((p) => p.map((v) => v.toFixed(3)).join(",")).join(" ")}" fill="${COLORS[s.c]}" style="filter:brightness(${shade})"/>`);
+// ---------- disegno 3D (proiezione ortogonale, vista che si può ruotare) ----------
+const VIEW0 = { yaw: -Math.PI / 4, pitch: 0.55 };
+const NORMALS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+const FACE_OF = (ax, layer) => ["LR", "DU", "BF"][ax][layer > 0 ? 1 : 0];
+/** rotazione (regola della mano destra) di un angolo qualsiasi attorno a un asse */
+function rotA(v, ax, ang) {
+  const c = Math.cos(ang), s = Math.sin(ang), [x, y, z] = v;
+  if (ax === 0) return [x, y * c - z * s, y * s + z * c];
+  if (ax === 1) return [x * c + z * s, y, -x * s + z * c];
+  return [x * c - y * s, x * s + y * c, z];
+}
+/** mondo → schermo: [x, y verso il basso, profondità verso chi guarda] */
+function toView([x, y, z], v) {
+  const cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+  const X = x * cy + z * sy, Z1 = -x * sy + z * cy;
+  return [X, -(y * cp - Z1 * sp), y * sp + Z1 * cp];
+}
+/** asse, strato e verso di rotazione di una mossa ("R", "R'"; "R2" = due volte "R") */
+function moveInfo(mv) {
+  const f = mv[0], n = FACES[f], ax = AXIS[f], layer = n[ax];
+  return { ax, layer, sign: (mv.endsWith("'") ? 1 : -1) * layer, turns: mv.endsWith("2") ? 2 : 1 };
+}
+const pts = (a) => a.map((q) => `${q[0].toFixed(3)},${q[1].toFixed(3)}`).join(" ");
+
+/** turn = { ax, layer, ang } durante l'animazione di uno strato; hint = { ax, layer, sign } per la freccia */
+function cubeSVG(st, view = VIEW0, { turn = null, hint = null, cls = "" } = {}) {
+  const cubies = new Map();
+  for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) cubies.set(`${x},${y},${z}`, { p: [x, y, z], st: [] });
+  st.forEach((s, i) => cubies.get(s.p.join(",")).st.push(i));
+  const items = [];
+  for (const cb of cubies.values()) {
+    const moving = turn && cb.p[turn.ax] === turn.layer;
+    const tf = (v) => (moving ? rotA(v, turn.ax, turn.ang) : v);
+    const depth = toView(tf(cb.p), view)[2];
+    let html = "";
+    for (const n of NORMALS) {
+      if (toView(tf(n), view)[2] <= 0.0001) continue; // faccia girata dall'altra parte
+      const ax = n.findIndex((v) => v !== 0);
+      const [t1, t2] = [0, 1, 2].filter((i) => i !== ax);
+      const quad = (half, out) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
+        const q = cb.p.slice(); q[ax] += n[ax] * out; q[t1] += a * half; q[t2] += b * half;
+        return toView(tf(q), view);
+      });
+      html += `<polygon points="${pts(quad(0.5, 0.5))}" fill="#1e1e24"/>`;
+      const si = cb.st.find((i) => st[i].n[ax] === n[ax] && st[i].n.findIndex((v) => v !== 0) === ax);
+      if (si !== undefined) {
+        const light = 0.8 + 0.2 * toView(tf(n), view)[2];
+        const hl = hint && st[si].p[hint.ax] === hint.layer ? " hl" : "";
+        html += `<polygon class="stk${hl}" data-s="${si}" points="${pts(quad(0.43, 0.505))}" fill="${COLORS[st[si].c]}" style="filter:brightness(${light.toFixed(2)})"/>`;
+      }
+    }
+    items.push({ depth, html });
   }
-  const body = [[1.5, 1.5, -1.5], [1.5, 1.5, 1.5], [-1.5, 1.5, 1.5], [-1.5, -1.5, 1.5], [1.5, -1.5, 1.5], [1.5, -1.5, -1.5]].map(proj);
-  return `<svg class="${cls}" viewBox="-2.8 -3.2 5.6 6.2" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="0" cy="2.75" rx="2.1" ry=".32" fill="rgba(74,52,38,.18)"/>
-    <polygon points="${body.map((p) => p.join(",")).join(" ")}" fill="#1e1e24" stroke="#1e1e24" stroke-width=".12" stroke-linejoin="round"/>
-    <g stroke="#1e1e24" stroke-width=".05" stroke-linejoin="round">${polys.join("")}</g></svg>`;
+  items.sort((a, b) => a.depth - b.depth);
+  let arrow = "";
+  if (hint) {
+    // arco dorato attorno all'asse dello strato, sul lato che si vede meglio, nel verso della mossa
+    const [t1, t2] = hint.ax === 0 ? [1, 2] : hint.ax === 1 ? [2, 0] : [0, 1];
+    const at = (phi) => { const q = [0, 0, 0]; q[hint.ax] = hint.layer * 1.25; q[t1] = 2.15 * Math.cos(phi); q[t2] = 2.15 * Math.sin(phi); return toView(q, view); };
+    let best = 0, bd = -9;
+    for (let k = 0; k < 36; k++) { const d = at((k / 36) * Math.PI * 2)[2]; if (d > bd) { bd = d; best = (k / 36) * Math.PI * 2; } }
+    const line = [];
+    for (let k = 0; k <= 12; k++) line.push(at(best + hint.sign * (-0.6 + (k / 12) * 1.2)));
+    const [a, b] = [line[11], line[12]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const head = [[b[0] + ux * 0.28, b[1] + uy * 0.28], [b[0] - uy * 0.2, b[1] + ux * 0.2], [b[0] + uy * 0.2, b[1] - ux * 0.2]];
+    arrow = `<g class="rb-arrow"><polyline points="${pts(line)}" fill="none" stroke="#fff" stroke-width=".2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${pts(line)}" fill="none" stroke="#d9a93c" stroke-width=".11" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="${pts(head)}" fill="#d9a93c" stroke="#fff" stroke-width=".05" stroke-linejoin="round"/></g>`;
+  }
+  return `<svg class="${cls}" viewBox="-2.75 -2.75 5.5 5.9" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="0" cy="2.85" rx="2" ry=".28" fill="rgba(74,52,38,.18)"/>
+    <g stroke="#1e1e24" stroke-width=".05" stroke-linejoin="round">${items.map((i) => i.html).join("")}</g>${arrow}</svg>`;
 }
 
 const CSS = `
@@ -81,11 +134,16 @@ const CSS = `
   font-family:var(--font-title); font-weight:600; font-size:1rem; line-height:1.25; animation: rb-pop .3s cubic-bezier(.2,1.6,.4,1); }
 .rb-say b { color:var(--red); }
 @keyframes rb-pop { from { transform:scale(.5); opacity:0 } to { transform:none; opacity:1 } }
-.rb-main { position:relative; flex:1; min-height:0; width:100%; max-width:420px; display:flex; align-items:center; justify-content:center; }
-.rb-cube { height:min(100%, 250px); aspect-ratio:5.6/6.2; }
+.rb-main { position:relative; flex:1; min-height:0; width:100%; max-width:420px; display:flex; align-items:center; justify-content:center;
+  touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+.rb-main.grabbing { cursor:grabbing; }
+.rb-cube { height:min(100%, 330px); width:min(100%, 330px); }
+.rb-cube .stk { cursor:pointer; }
+.rb-cube .stk.hl { animation: rb-hl 1.1s ease-in-out infinite; }
+@keyframes rb-hl { 50% { stroke:#fff; stroke-width:.1; } }
+.rb-arrow { pointer-events:none; animation: rb-arr 1.1s ease-in-out infinite; }
+@keyframes rb-arr { 50% { opacity:.55; } }
 .rb-cube svg { width:100%; height:100%; display:block; overflow:visible; }
-.rb-cube.twist svg { animation: rb-twist .28s ease; }
-@keyframes rb-twist { 40% { transform: scale(.94) rotate(-4deg); } }
 .rb-cube.party svg { animation: rb-party .6s ease-in-out 3; }
 @keyframes rb-party { 50% { transform: translateY(-12px) rotate(8deg) scale(1.05); } }
 .rb-target { position:absolute; right:0; top:4px; width:96px; background:#fff; border-radius:16px; padding:6px 6px 8px; text-align:center;
@@ -101,14 +159,8 @@ const CSS = `
   box-shadow:var(--shadow-sm); color:var(--ink); }
 .rb-chip.done { background:#4f7d63; color:#fff; }
 .rb-chip.now { box-shadow: 0 0 0 3px #e6cc8a, var(--shadow-sm); transform: translateY(-2px); }
-.rb-pad { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
-.rb-btn { height:48px; border:0; border-radius:14px; background:#fff; cursor:pointer; font-family:var(--font-title); font-weight:700; font-size:1.05rem; color:var(--ink);
-  box-shadow:0 4px 0 var(--fc, #ccc), var(--shadow-sm); display:flex; align-items:center; justify-content:center; gap:3px; }
-.rb-btn i { width:10px; height:10px; border-radius:3px; background:var(--fc); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
-.rb-btn:active { transform: translateY(3px); box-shadow:0 1px 0 var(--fc, #ccc), var(--shadow-sm); }
-.rb-btn.hint { animation: rb-hint 1s ease-in-out infinite; }
-@keyframes rb-hint { 50% { box-shadow:0 4px 0 var(--fc), 0 0 0 4px #e6cc8a, 0 0 16px #e6cc8a; } }
-.rb-btn:disabled { opacity:.5; animation:none; }
+.rb-help { font-size:.85rem; color:var(--ink-soft); text-align:center; min-height:1.3em; }
+.rb-help b { color:var(--red); }
 .rb-next { display:none; }
 .rb-next.on { display:inline-block; }
 `;
@@ -123,9 +175,8 @@ export default class Cubo extends Level {
     this.busy = true;
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
-    const moves = ["U", "R", "F", "D", "L", "B"];
-    const pad = [...moves.map((m) => m), ...moves.map((m) => m + "'")]
-      .map((m) => `<button class="rb-btn" data-m="${m}" style="--fc:${COLORS[m[0]]}" aria-label="Mossa ${m}"><i></i>${m}</button>`).join("");
+    this.view = { ...VIEW0 };
+    this.anim = null;
     const wrap = el(`<div class="rb-wrap">
       <div class="rb-say"></div>
       <div class="rb-main">
@@ -134,7 +185,7 @@ export default class Cubo extends Level {
         <div class="rb-giada">${giadaSVG({ mood: "happy" })}</div>
       </div>
       <div class="rb-recipe"></div>
-      <div class="rb-pad">${pad}</div>
+      <div class="rb-help"></div>
       <button class="btn green rb-next">${esc(cfg.nextButton || "Un'altra →")}</button>
     </div>`);
     this.stage.appendChild(wrap);
@@ -144,9 +195,10 @@ export default class Cubo extends Level {
     this.targetPv = wrap.querySelector(".rb-target .pv");
     this.giada = wrap.querySelector(".rb-giada");
     this.recipeEl = wrap.querySelector(".rb-recipe");
-    this.btns = [...wrap.querySelectorAll(".rb-btn")];
+    this.helpEl = wrap.querySelector(".rb-help");
+    this.mainEl = wrap.querySelector(".rb-main");
     this.nextBtn = wrap.querySelector(".rb-next");
-    this.btns.forEach((b) => this.listen(b, "click", () => this.press(b.dataset.m)));
+    this.setupTouch();
     this.listen(this.nextBtn, "click", () => { this.ctx.sfx.tap(); this.nextPattern(); });
     this.listen(window, "keydown", (e) => {
       const f = e.key.toUpperCase();
@@ -162,8 +214,92 @@ export default class Cubo extends Level {
     this.timeout(() => { this.say(this.cfg.take); this.busy = false; this.updateRecipe(); }, 1800);
   }
 
+  // ---------- tocco: ruota il cubo o gira uno strato ----------
+  setupTouch() {
+    const m = this.mainEl;
+    this.listen(m, "pointerdown", (e) => {
+      if (e.target.closest(".rb-target, .rb-giada")) return;
+      const stk = e.target.closest("[data-s]");
+      this.drag = { x: e.clientX, y: e.clientY, s: stk ? +stk.dataset.s : null, yaw: this.view.yaw, pitch: this.view.pitch, done: false };
+      try { m.setPointerCapture(e.pointerId); } catch {}
+      m.classList.add("grabbing");
+    });
+    this.listen(m, "pointermove", (e) => {
+      const d = this.drag; if (!d || d.done) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (d.s === null) {
+        // fuori dal cubo: lo si fa girare per guardarlo da ogni lato
+        this.view.yaw = d.yaw + dx * 0.011;
+        this.view.pitch = Math.max(-1.35, Math.min(1.35, d.pitch + dy * 0.011));
+        this.drawCube();
+        return;
+      }
+      if (Math.hypot(dx, dy) < 14) return;
+      d.done = true;
+      const mv = this.swipeMove(d.s, dx, dy);
+      if (mv) this.press(mv);
+    });
+    const up = () => { this.drag = null; m.classList.remove("grabbing"); };
+    this.listen(m, "pointerup", up);
+    this.listen(m, "pointercancel", up);
+  }
+
+  /** dallo scorrimento del dito su un adesivo: quale strato gira e in che verso (null = strato centrale) */
+  swipeMove(si, dx, dy) {
+    const s = this.state[si], nAx = s.n.findIndex((v) => v !== 0);
+    const surf = s.p.map((v, i) => v + s.n[i] * 0.5);
+    const len = Math.hypot(dx, dy);
+    let best = null;
+    for (const ax of [0, 1, 2]) {
+      if (ax === nAx) continue;
+      for (const sign of [1, -1]) {
+        const a = toView(surf, this.view), b = toView(rotA(surf, ax, sign * 0.2), this.view);
+        const vx = b[0] - a[0], vy = b[1] - a[1], vl = Math.hypot(vx, vy) || 1;
+        const score = (vx * dx + vy * dy) / (vl * len);
+        if (!best || score > best.score) best = { score, ax, sign };
+      }
+    }
+    const layer = s.p[best.ax];
+    if (!layer) return null;
+    return FACE_OF(best.ax, layer) + (best.sign * layer === 1 ? "'" : "");
+  }
+
+  /** anima la rotazione di uno strato e poi aggiorna lo stato */
+  animateMove(mv, then) {
+    const { ax, layer, sign, turns } = moveInfo(mv);
+    const total = (Math.PI / 2) * turns * sign, dur = 190 * turns, t0 = performance.now();
+    this.ctx.sfx.whir?.();
+    const step = (now) => {
+      if (!this.stage.isConnected) return;
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      if (k < 1) {
+        this.cubeEl.innerHTML = cubeSVG(this.state, this.view, { turn: { ax, layer, ang: total * e } });
+        requestAnimationFrame(step);
+      } else {
+        apply(this.state, mv);
+        this.anim = null;
+        then?.();
+        this.drawCube();
+      }
+    };
+    this.anim = requestAnimationFrame(step);
+  }
+
   say(t, giada = false) { this.sayBox.innerHTML = t ? `<span>${giada ? "<b>Giada:</b> " : ""}${esc(t)}</span>` : ""; }
-  drawCube() { this.cubeEl.innerHTML = cubeSVG(this.state); }
+  drawCube() {
+    if (this.anim) return;
+    const next = !this.busy && !this.won ? this.recipe?.[this.step] : null;
+    const hint = next ? moveInfo(next) : null;
+    this.cubeEl.innerHTML = cubeSVG(this.state, this.view, { hint });
+    // se la faccia da girare non si vede, suggerisce di ruotare il cubo
+    if (hint) {
+      const n = [0, 0, 0]; n[hint.ax] = hint.layer;
+      const visible = toView(n, this.view)[2] > 0.15;
+      const col = (this.cfg.colorNames || {})[next[0]] || "";
+      this.helpEl.innerHTML = visible ? esc(this.cfg.help || "Fai scorrere il dito sul cubo seguendo la freccia")
+        : esc((this.cfg.turnTo || "Ruota il cubo: tocca alla faccia {c}").replace("{c}", col));
+    } else this.helpEl.textContent = "";
+  }
   mood(m, wow = false) {
     this.giada.innerHTML = giadaSVG({ mood: m });
     this.giada.classList.remove("wow"); void this.giada.offsetWidth;
@@ -181,7 +317,7 @@ export default class Cubo extends Level {
     for (const m of parse(p.moves)) apply(tgt, m);
     this.targetKey = key(tgt);
     this.targetName.textContent = p.name;
-    this.targetPv.innerHTML = cubeSVG(tgt);
+    this.targetPv.innerHTML = cubeSVG(tgt, VIEW0);
     this.updateRecipe();
   }
 
@@ -199,38 +335,29 @@ export default class Cubo extends Level {
       const label = c === at.c && at.n === 2 && at.part === 1 ? `${m} ½` : m;
       return `<span class="rb-chip ${cls}">${esc(label)}</span>`;
     }).join("");
-    const next = this.recipe[this.step];
-    this.btns.forEach((b) => b.classList.toggle("hint", !this.busy && b.dataset.m === next));
+    this.drawCube();
   }
 
   press(m) {
-    if (this.busy || this.won) return;
+    if (this.busy || this.won || this.anim) return;
     const want = this.recipe[this.step];
-    apply(this.state, m);
-    this.ctx.sfx.whir?.();
-    this.twist();
     if (m === want) {
-      this.step++;
-      this.updateRecipe();
-      if (this.step >= this.recipe.length) this.patternDone();
+      this.busy = true;
+      this.animateMove(m, () => {
+        this.busy = false;
+        this.step++;
+        if (this.step >= this.recipe.length) this.patternDone();
+        else this.updateRecipe();
+      });
       return;
     }
-    // mossa sbagliata: si torna indietro da soli
+    // mossa sbagliata: si vede, poi torna indietro da sola
     this.busy = true;
-    this.updateRecipe();
-    this.ctx.sfx.wrong();
-    this.say(this.cfg.wrong || "Ops!");
-    this.timeout(() => {
-      apply(this.state, inverse(m));
-      this.twist();
-      this.busy = false;
-      this.updateRecipe();
-    }, 550);
-  }
-
-  twist() {
-    this.drawCube();
-    this.cubeEl.classList.remove("twist"); void this.cubeEl.offsetWidth; this.cubeEl.classList.add("twist");
+    this.animateMove(m, () => {
+      this.ctx.sfx.wrong();
+      this.say(this.cfg.wrong || "Ops!");
+      this.timeout(() => this.animateMove(inverse(m), () => { this.busy = false; this.updateRecipe(); }), 350);
+    });
   }
 
   patternDone() {
