@@ -13,6 +13,13 @@ const POCKETS = [[0, 0, 6.4, 9.5], [TW, 0, 6.4, 9.5], [0, TH / 2, 5.8, 7.5], [TW
 const CUE_START = { x: 50, y: 135 };
 const COLORS = ["#c9a45c", "#4f7d63", "#9e2a3a", "#2f4a3c", "#e3cba8", "#7d1f2e"];
 const MAX_SPEED = 240;
+// disposizioni "a partita aperta" (campo 100 × 175, bianca in basso a 50,135); lontane dalle buche ma non troppo
+const OPEN_LAYOUTS = [
+  [[22, 40], [72, 30], [44, 72], [80, 98], [28, 112], [64, 116]],
+  [[16, 26], [56, 46], [84, 62], [24, 84], [62, 100], [38, 58]],
+  [[78, 22], [30, 50], [66, 76], [18, 122], [84, 132], [48, 96]],
+  [[50, 30], [20, 64], [82, 44], [36, 100], [74, 112], [58, 70]],
+];
 
 const CSS = `
 .bl-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 10px; gap:8px; }
@@ -47,13 +54,19 @@ export default class Biliardo extends Level {
     this.balls = [];
     this.cue = { x: CUE_START.x, y: CUE_START.y, vx: 0, vy: 0, cue: true, color: "#fffdf6", in: false };
     this.balls.push(this.cue);
-    // triangolo di 6 palle
-    let k = 0;
-    for (let row = 0; row < 3; row++) for (let j = 0; j <= row; j++) {
-      this.balls.push({ x: 50 + (j - row / 2) * (2 * R + 0.3), y: 52 - row * (2 * R * 0.88), vx: 0, vy: 0, color: COLORS[k++], in: false });
-    }
-    // mira iniziale: verso la palla in cima al triangolo
-    this.aimAt(50, 52);
+    // partita già aperta: palle sparse sul tavolo (una disposizione a caso tra alcune, con un po' di variazione),
+    // qualcuna vicino alle buche così ci sono subito tiri facili e tiri da colpo da maestro
+    const layout = OPEN_LAYOUTS[Math.floor(Math.random() * OPEN_LAYOUTS.length)];
+    layout.forEach(([x, y], k) => {
+      let bx, by, tries = 0;
+      do {
+        bx = x + (Math.random() - 0.5) * 6; by = y + (Math.random() - 0.5) * 6; tries++;
+      } while (tries < 20 && this.balls.some((o) => Math.hypot(o.x - bx, o.y - by) < 4 * R));
+      this.balls.push({ x: bx, y: by, vx: 0, vy: 0, color: COLORS[k], in: false });
+    });
+    // mira iniziale: verso la palla più vicina
+    const near = this.balls.filter((b) => !b.cue).sort((p, q) => Math.hypot(p.x - this.cue.x, p.y - this.cue.y) - Math.hypot(q.x - this.cue.x, q.y - this.cue.y))[0];
+    this.aimAt(near.x, near.y);
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const wrap = el(`<div class="bl-wrap">
