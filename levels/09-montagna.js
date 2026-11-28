@@ -5,7 +5,7 @@
 import { Level } from "./base.js";
 import { el, esc, pick, rand } from "../js/ui.js";
 import { giadaHikerSVG, luiHikerSVG } from "../js/characters.js";
-import { PICONS } from "../js/picons.js";
+import { PICONS, FAN_ICON } from "../js/picons.js";
 import { tr } from "../js/i18n.js";
 
 const LEN = 3000;                 // lunghezza del sentiero (px)
@@ -15,7 +15,7 @@ const WALK = 50;                  // px al secondo (passo lento, circa un minuto
 const DECAY = { fame: 34, sete: 24, caldo: 28, stanco: 32 };
 const KEYS = ["fame", "sete", "caldo", "stanco"];
 const pi = (svg) => `<span class="pi">${svg}</span>`;
-const ICON = { fame: pi(PICONS["🥖"]), sete: "💧", caldo: pi(PICONS.fan), stanco: "🪑", choco: "🍫" };
+const ICON = { fame: pi(PICONS["🥖"]), sete: "💧", caldo: pi(FAN_ICON), stanco: "🪑", choco: "🍫" };
 const HELP = [...KEYS, "choco"]; // il cioccolatino si usa una volta sola
 const BAR_ICON = { fame: "🍞", sete: "🥤", caldo: "☀️", stanco: "😮‍💨" };
 const COOLDOWN = 1;

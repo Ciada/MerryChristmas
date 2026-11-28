@@ -125,6 +125,7 @@ PICONS["❤️"] = PICONS["❤"];
 // baguette e ventilatore portatile (livello della montagna)
 PICONS["🥖"] = v(`<path d="M5 25 C3 23 4 20 7 18 L22 6 C25 4 28 4 29 6 C30 8 29 11 26 13 L11 25 C9 27 7 27 5 25 Z" fill="${C.tan}" ${S}/>
   <path d="M10 19 l3 3 M15 15 l3 3 M20 11 l3 3" stroke="#b98b62" stroke-width="1.8" stroke-linecap="round"/>`);
-PICONS.fan = v(`<circle cx="16" cy="12" r="9.5" fill="${C.sage}" ${S}/><circle cx="16" cy="12" r="6.5" fill="${C.cream}" ${S}/>
+// ventilatore portatile: NON va tra le chiavi di PICONS (sono emoji cercate nel testo: "fan" sostituirebbe "fanno")
+export const FAN_ICON = v(`<circle cx="16" cy="12" r="9.5" fill="${C.sage}" ${S}/><circle cx="16" cy="12" r="6.5" fill="${C.cream}" ${S}/>
   <path d="M16 12 C14 8 16 6.5 17.5 7 C18.5 9 17.5 11 16 12 Z M16 12 C20 11 21 13 20.5 14.5 C18.5 15 17 14 16 12 Z M16 12 C14 15 12 15 11 13.5 C12 12 14 11.5 16 12 Z" fill="${C.wine}"/>
   <circle cx="16" cy="12" r="1.4" fill="${K}"/><path d="M16 21.5 V29" stroke="${K}" stroke-width="4.6" stroke-linecap="round"/><path d="M16 21.5 V29" stroke="${C.sage}" stroke-width="2.6" stroke-linecap="round"/>`);
