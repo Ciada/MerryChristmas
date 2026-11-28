@@ -176,7 +176,7 @@ export const CONTENT = {
       { pic: "💸", text: "Costa tanto, è ...", options: ["carro", "caro"], answer: "caro" },
       { pic: "🍝", text: "Serve per scolare la pasta.", options: ["collapasta", "colapasta"], answer: "colapasta" },
       { pic: "💕", text: "Io e te siamo una bella …", options: ["copia", "coppia"], answer: "coppia" },
-      { pic: "💇", text: "Ce l'hai in testa, ma non è il cappello.", options: ["cappello", "capello"], answer: "capello" },
+      { pic: "🧢", text: "Lo metti in testa per tenerti al caldo.", options: ["capello", "cappello"], answer: "cappello" },
       { pic: "✋", text: "Ne abbiamo cinque per mano.", options: ["ditta", "dita"], answer: "dita" },
     ],
     laughs: ["ahahah di nuovo?!", "ahah, le doppie!", "ahahah no!", "ahahah Khartoshka…", "ahah, ci risiamo!"],
