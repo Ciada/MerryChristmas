@@ -331,10 +331,12 @@ export const CONTENT = {
     next: "Avanti",
   },
 
-  // Livello 13 — A teatro. "need" = secondi di testa appoggiata perché lo spettacolo finisca.
+  // Livello 13 — A teatro. "need" = secondi di testa appoggiata perché lo spettacolo finisca (senza appoggio si ferma).
   teatro: {
-    need: 30,
-    start: "Shhh… inizia lo spettacolo. (Muovi la spalla sotto la sua testa!)",
+    need: 16,
+    start: "Shhh… inizia lo spettacolo. Tieni la spalla sotto la sua testa: solo così lo spettacolo va avanti!",
+    rest: "Ecco, così dorme beata 💕",
+    slip: "Oh no, scivola! Sposta la spalla!",
     wake: ["Non stavo dormendo!", "Sono sveglissima!", "Stavo solo riposando gli occhi!", "Eh? Chi? Cosa? Bellissimo!"],
     end: "Mi sono persa qualcosa? Bellissimo spettacolo! 🎭",
   },

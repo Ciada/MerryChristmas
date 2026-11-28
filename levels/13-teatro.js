@@ -2,7 +2,8 @@
 // Giada si addormenta e la testa cerca un appoggio che si sposta piano: lui trascina per muovere la spalla
 // sotto la sua testa (il puntino dorato indica dove vuole appoggiarsi). Se resta senza appoggio troppo a lungo,
 // la testa cade: Giada si sveglia di colpo ("Non stavo dormendo!") e poi si riaddormenta.
-// Servono ~30 secondi di testa appoggiata: poi lo spettacolo finisce e si chiude il sipario.
+// Lo spettacolo va avanti solo mentre la testa è appoggiata (~16 s): senza appoggio si ferma, la testa ciondola,
+// e se cade Giada si sveglia e si perde un pezzo di spettacolo. Poi si chiude il sipario.
 import { Level } from "./base.js";
 import { el, esc, pick, rand } from "../js/ui.js";
 import { PAL } from "../js/characters.js";
@@ -96,6 +97,21 @@ const CSS = `
 .tt-bar .track { flex:1; height:16px; border-radius:999px; background:#fff; box-shadow: inset 0 2px 3px rgba(0,0,0,.12), var(--shadow-sm); overflow:hidden; }
 .tt-bar .track i { display:block; height:100%; width:0; border-radius:999px; background: linear-gradient(90deg, #d9bc76, #9e2a3a); transition: width .2s linear; }
 .tt-bar .state { min-width:4.6em; text-align:right; }
+/* appoggiata: luce calda su di noi, barra che avanza */
+.tt-warm { position:absolute; inset:0; pointer-events:none; opacity:0; transition: opacity .5s;
+  background: radial-gradient(ellipse 60% 40% at 50% 78%, rgba(255,214,150,.38), rgba(255,214,150,0) 70%); }
+.tt-scene.rest .tt-warm { opacity:1; }
+/* scivola: la scena si fa fredda, bordo rosso che pulsa, barra ferma */
+.tt-cold { position:absolute; inset:0; pointer-events:none; opacity:0; transition: opacity .25s; border-radius:20px;
+  box-shadow: inset 0 0 0 4px rgba(220,70,80,.9), inset 0 0 40px rgba(220,70,80,.45); }
+.tt-scene.slip .tt-cold { opacity:1; animation: tt-alarm .5s ease-in-out infinite; }
+@keyframes tt-alarm { 50% { opacity:.35; } }
+.tt-bar.paused .track i { filter: grayscale(1) brightness(1.15); }
+.tt-bar.paused .state { color:#c0303f; animation: tt-alarm .5s ease-in-out infinite; }
+.tt-bar.lost .track { animation: tt-shake .4s; }
+@keyframes tt-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.tt-lost { position:absolute; z-index:4; right:14px; bottom:14px; pointer-events:none; font-family:var(--font-title); font-weight:700; color:#ffb3b8; font-size:1.05rem;
+  animation: tt-zz 1.6s ease-out forwards; }
 `;
 
 export default class Teatro extends Level {
@@ -115,7 +131,7 @@ export default class Teatro extends Level {
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const wrap = el(`<div class="tt-wrap">
       <div class="tt-say"></div>
-      <div class="tt-scene">${SVG}</div>
+      <div class="tt-scene">${SVG}<div class="tt-warm"></div><div class="tt-cold"></div></div>
       <div class="tt-bar">🎭<div class="track"><i></i></div><span class="state"></span></div>
     </div>`);
     this.stage.appendChild(wrap);
@@ -126,6 +142,8 @@ export default class Teatro extends Level {
     this.lui = wrap.querySelector(".tt-lui");
     this.target = wrap.querySelector(".tt-target");
     this.barI = wrap.querySelector(".tt-bar i");
+    this.bar = wrap.querySelector(".tt-bar");
+    this.t = 0;
     this.stateEl = wrap.querySelector(".tt-bar .state");
 
     // trascina (in orizzontale) per spostare la spalla
@@ -166,6 +184,7 @@ export default class Teatro extends Level {
   }
 
   tick(dt) {
+    this.t += dt;
     // tastiera
     if (this.keys.ArrowLeft) this.s = Math.max(0, this.s - dt * 0.8);
     if (this.keys.ArrowRight) this.s = Math.min(1, this.s + dt * 0.8);
@@ -182,6 +201,7 @@ export default class Teatro extends Level {
       this.n += Math.sign(d) * Math.min(Math.abs(d), dt * 0.26);
 
       const ok = Math.abs(this.s - this.n) < TOL;
+      if (ok !== this.supported) this.changed(ok);
       if (ok) {
         this.unsup = Math.max(0, this.unsup - dt * 2);
         this.rested += dt;
@@ -190,11 +210,16 @@ export default class Teatro extends Level {
         if (this.rested >= this.need) return this.endShow();
       } else {
         this.unsup += dt;
+        this.tickT = (this.tickT ?? 0) - dt;
+        if (this.tickT <= 0) { this.ctx.sfx.tap(); this.tickT = Math.max(0.15, 0.45 - this.unsup * 0.2); }
         if (this.unsup >= FALL_AFTER) return this.wake();
       }
       // angolo della testa: appoggiata sulla spalla, oppure scivola nel vuoto
       const restAngle = 26 + this.s * 26;
-      const want = ok ? restAngle : 26 + this.n * 26 + (this.unsup / FALL_AFTER) * 22 * (this.s > this.n ? 1 : -0.6);
+      // senza appoggio la testa ciondola sempre di più e scivola via dalla spalla
+      const k = this.unsup / FALL_AFTER;
+      const want = ok ? restAngle + Math.sin(this.t * 1.6) * 1.2
+        : 26 + this.n * 26 + k * 34 * (this.s > this.n ? 1 : -0.8) + Math.sin(this.t * 11) * (3 + k * 7);
       this.angle += (want - this.angle) * Math.min(1, dt * 6);
       this.supported = ok;
     } else if (this.state === "awake" || this.state === "wait" || this.state === "end") {
@@ -214,7 +239,7 @@ export default class Teatro extends Level {
   updateBar() {
     const p = Math.min(1, this.rested / this.need);
     this.barI.style.width = `${(p * 100).toFixed(1)}%`;
-    const st = this.state === "sleep" ? (this.supported ? "💤 dorme" : "⚠️ scivola!") : this.state === "awake" ? "😳 sveglia" : this.state === "end" ? "👏 fine" : "";
+    const st = this.state === "sleep" ? (this.supported ? "💤 dorme" : "⚠️ in pausa") : this.state === "awake" ? "😳 sveglia" : this.state === "end" ? "👏 fine" : "";
     if (st !== this._st) { this._st = st; this.stateEl.textContent = st; }
     const pct = Math.round(p * 100);
     if (pct !== this._pct) { this._pct = pct; this.hud(`🎭 Spettacolo: ${pct}%`); }
@@ -236,21 +261,48 @@ export default class Teatro extends Level {
     this.timeout(() => f.remove(), 2000);
   }
 
+  /** la testa trova (o perde) l'appoggio: si vede, si sente e lo dice */
+  changed(ok) {
+    this.scene.classList.toggle("rest", ok);
+    this.scene.classList.toggle("slip", !ok);
+    this.bar.classList.toggle("paused", !ok);
+    if (ok) {
+      this.ctx.sfx.note?.(523, 0.25, 0.05, "sine"); this.ctx.sfx.note?.(659, 0.35, 0.05, "sine", 0.12);
+      this.floater("❤️");
+      if (!this.saidRest && this.cfg.rest) { this.saidRest = true; this.say(this.cfg.rest); }
+    } else {
+      this.tickT = 0;
+      if (this.cfg.slip) this.say(this.cfg.slip);
+    }
+  }
+
   wake() {
     this.state = "awake";
-    this.scene.classList.remove("sleeping");
+    this.supported = undefined;
+    this.scene.classList.remove("sleeping", "rest", "slip");
+    this.bar.classList.remove("paused");
+    // si è persa un pezzo di spettacolo
+    const lost = Math.min(this.rested, this.need * 0.15);
+    if (lost > 0.3) {
+      this.rested -= lost;
+      this.bar.classList.remove("lost"); void this.bar.offsetWidth; this.bar.classList.add("lost");
+      const m = el(`<div class="tt-lost">−${Math.round((lost / this.need) * 100)}%</div>`);
+      this.scene.appendChild(m);
+      this.timeout(() => m.remove(), 1600);
+    }
     this.ctx.sfx.boop();
     this.angle = this.angle > 0 ? -8 : 8; // scatto!
     const p = this.headScreen();
     const b = el(`<div class="tt-bubble" style="left:${Math.min(Math.max(p.x, 90), this.scene.clientWidth - 90)}px;top:${p.y - 50}px">${esc(pick(this.cfg.wake || ["Non stavo dormendo!"]))}</div>`);
     this.scene.appendChild(b);
     this.timeout(() => b.remove(), 1800);
-    this.timeout(() => this.fallAsleep(), 2200);
+    this.timeout(() => this.fallAsleep(), 1600);
   }
 
   endShow() {
     this.state = "end";
-    this.scene.classList.remove("sleeping");
+    this.scene.classList.remove("sleeping", "rest", "slip");
+    this.bar.classList.remove("paused");
     this.scene.classList.add("closed");
     this.ctx.sfx.applause?.(3);
     this.timeout(() => this.ctx.sfx.applause?.(2), 800);
