@@ -160,42 +160,44 @@ export default class Nivolet extends Level {
       for (let i = 0; i < leave; i++, k++) add(ease(curve, 0, i / leave), ease(y0, y1, k / total));
     };
     // percorso: rettilineo, poi tornanti in salita, un tratto lungo il lago, gli ultimi tornanti e il colle
-    // percorso: un breve rettilineo, poi tornanti stretti che si arrampicano, gli ultimi metri tra i laghi e il colle
+    // percorso: un breve rettilineo, tornanti stretti che si arrampicano tra gli abeti, l'ultimo strappo fino alla vetta e, oltre, la discesa verso i due laghi
     road(10, 25, 10, 0, 0);
     const hairpins = [4.2, -4.6, 3.8, -4.4, 4.8, -3.6, 4.4, -4.8, 3.9, -4.2, 4.6, -4.4];
     hairpins.forEach((c, i) => {
       road(10, 16 + (i % 3) * 4, 10, c, 2600);   // nei tornanti si sale ripidi
       if (i % 3 === 2) road(6, 10, 6, 0, 150);  // un attimo di respiro
     });
-    road(10, 25, 10, 1.2, 300);
-    road(10, 55, 10, 0, 0);
+    road(10, 30, 10, 0, 1800);              // l'ultimo strappo fino alla vetta
+    const crest = this.segs.length;          // la vetta: da qui si vede giù
+    road(4, 60, 10, 0, -14000);              // oltre la cresta la strada sparisce giù verso i laghi
     this.trackLen = this.segs.length * SEG;
-    this.finishZ = this.trackLen - 60 * SEG;
+    this.finishZ = crest * SEG - PLAYER_Z + 3 * SEG; // la macchina si ferma appena scollinato
 
-    // decorazioni d'alta quota: massi, ciuffi d'erba, chiazze di neve; pochi pini solo all'inizio
+    // decorazioni: abeti alti a bordo strada nella parte bassa, poi massi, erba e neve
     const kmTotal = this.cfg?.km ?? 18;
     const n = this.segs.length;
-    for (let i = 8; i < n - 20; i += 2 + (i % 4)) {
-      const side = i % 2 ? 1 : -1, h = ((i * 37) % 10) / 10;
-      const type = i < 110 && i % 3 === 0 ? "pine" : i % 5 === 0 ? "snow" : i % 2 ? "rock" : "tuft";
-      const off = type === "snow" ? side * (4 + h * 4) : side * (1.35 + h * 1.8);
-      this.segs[i].sprites.push({ type, offset: off, s: 0.7 + h * 0.8 });
+    const forestEnd = Math.floor(crest * 0.62);
+    for (let i = 6; i < crest - 6; i++) {
+      const h = ((i * 37) % 10) / 10;
+      if (i < forestEnd) {
+        // abeti su entrambi i lati, fitti e vicini alla strada
+        if (i % 2 === 0) this.segs[i].sprites.push({ type: "pine", offset: -(1.3 + h * 0.9), s: 1.6 + h * 0.8 });
+        if (i % 2 === 1) this.segs[i].sprites.push({ type: "pine", offset: 1.3 + h * 0.9, s: 1.6 + h * 0.8 });
+        if (i % 7 === 0) this.segs[i].sprites.push({ type: "pine", offset: (i % 14 ? 1 : -1) * (2.6 + h), s: 1.3 + h * 0.6 });
+      } else if (i % (2 + (i % 3)) === 0) {
+        const side = i % 2 ? 1 : -1;
+        const type = i < forestEnd + 40 && i % 4 === 0 ? "pine" : i % 5 === 0 ? "snow" : i % 2 ? "rock" : "tuft";
+        const off = type === "snow" ? side * (4 + h * 4) : side * (1.35 + h * 1.8);
+        this.segs[i].sprites.push({ type, offset: off, s: type === "pine" ? 1.2 + h * 0.6 : 0.7 + h * 0.8 });
+      }
     }
-    // i laghi turchesi negli ultimi tornanti, prima del colle
-    const lake = (from, to, offset, col, sz) => {
-      for (let i = from; i < to; i++) this.segs[i].sprites.push({ type: "lake", offset, col, s: sz, edge: i === from || i === to - 1, glint: i % 5 === 0 });
-    };
-    lake(n - 200, n - 110, -3.1, "#3fb3c2", 1);     // il lago turchese
-    lake(n - 120, n - 50, 3.3, "#1f7aa3", 1.15);    // il lago blu
-
     for (let km = 1; km < kmTotal; km += 2) {
       const i = Math.floor((km / kmTotal) * (this.finishZ / SEG));
       this.segs[i].sprites.push({ type: "sign", offset: -1.35, text: `${kmTotal - km} km` });
     }
     const marmotSegs = [70, 150, 235, 330, 420, 510];
     marmotSegs.forEach((i, k) => { if (this.segs[i]) this.segs[i].sprites.push({ type: "marmot", offset: [-0.45, 0.4, 0, -0.3, 0.5, -0.5][k], hit: false }); });
-    const fin = this.segs[Math.floor(this.finishZ / SEG) + 4];
-    fin.sprites.push({ type: "finish", offset: 1.5 });
+    this.segs[crest - 1].sprites.push({ type: "finish", offset: 1.5 });
   }
 
   segAt(z) { return this.segs[Math.max(0, Math.min(this.segs.length - 1, Math.floor(z / SEG)))]; }
@@ -234,8 +236,10 @@ export default class Nivolet extends Level {
       if (label !== this._hud) { this._hud = label; this.hud(label); }
       if (this.position >= this.finishZ) this.arrive();
     } else if (this.state === "arrive") {
-      this.speed = Math.max(0, this.speed - ACCEL * 1.2 * dt);
-      this.position = Math.min(this.position + this.speed * dt, this.trackLen - PLAYER_Z - SEG);
+      // frena dolcemente e si ferma proprio sulla cresta, con la vista sui laghi
+      const stopAt = this.finishZ + 4 * SEG;
+      this.speed = Math.min(Math.max(0, this.speed - ACCEL * 1.2 * dt), Math.max(0, (stopAt - this.position) * 1.5));
+      this.position = Math.min(this.position + this.speed * dt, stopAt);
       this.playerX *= 1 - Math.min(1, dt * 1.5);
     }
     // marmotte che scappano
@@ -317,6 +321,9 @@ export default class Nivolet extends Level {
     peaks(cx, W, H * 0.42, 230, this.skyOffset * 300, "#a4a7a9", true);
     peaks(cx, W, H * 0.48, 140, this.skyOffset * 600 + 200, "#8a8f86", true);
     peaks(cx, W, H * 0.52, 60, this.skyOffset * 900 + 500, "#6f9449", false);
+    // vicino alla vetta compare la conca con i due laghi, vista dall'alto oltre la cresta
+    const near = (this.position - (this.finishZ - 40 * SEG)) / (40 * SEG);
+    if (near > 0) this.valley(cx, Math.min(1, near));
 
     const base = this.segAt(this.position);
     const basePct = (this.position % SEG) / SEG;
@@ -348,6 +355,32 @@ export default class Nivolet extends Level {
       }
     }
     this.car(cx);
+  }
+
+  /** La conca sotto il colle: prati, due laghi (turchese e blu) e qualche nevaio, vista dall'alto. */
+  valley(cx, a) {
+    const { W, H } = this, y0 = H * 0.5, y1 = H * 0.7, off = this.skyOffset * 900;
+    cx.save(); cx.globalAlpha = a;
+    const g = cx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, "#8fa77a"); g.addColorStop(1, "#5f8a4c");
+    cx.fillStyle = g;
+    cx.beginPath(); cx.moveTo(-10, y1);
+    for (let x = -10; x <= W + 10; x += 20) cx.lineTo(x, y0 + Math.sin((x + off) / 70) * 6);
+    cx.lineTo(W + 10, y1); cx.closePath(); cx.fill();
+    const lake = (lx, ly, rx, ry, col, rot) => {
+      cx.fillStyle = "#d9d2bd"; cx.beginPath(); cx.ellipse(lx, ly, rx + 6, ry + 4, rot, 0, Math.PI * 2); cx.fill();
+      const lg = cx.createLinearGradient(0, ly - ry, 0, ly + ry);
+      lg.addColorStop(0, "#bfe3ea"); lg.addColorStop(0.35, col); lg.addColorStop(1, col);
+      cx.fillStyle = lg; cx.beginPath(); cx.ellipse(lx, ly, rx, ry, rot, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = "rgba(255,255,255,.6)"; cx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { cx.beginPath(); cx.moveTo(lx - rx * 0.4 + i * rx * 0.25, ly - ry * 0.1 + i * ry * 0.25); cx.lineTo(lx - rx * 0.2 + i * rx * 0.25, ly - ry * 0.1 + i * ry * 0.25); cx.stroke(); }
+    };
+    const sh = ((off % W) + W) % W * 0.08;
+    lake(W * 0.27 - sh, H * 0.565, W * 0.24, H * 0.03, "#3fb3c2", -0.05);   // lago turchese
+    lake(W * 0.74 - sh, H * 0.6, W * 0.27, H * 0.036, "#1f7aa3", 0.06);     // lago blu
+    cx.fillStyle = "rgba(255,255,255,.85)";
+    [[0.08, 0.53], [0.52, 0.545], [0.95, 0.56]].forEach(([fx, fy]) => { cx.beginPath(); cx.ellipse(W * fx - sh, H * fy, 16, 4, 0, 0, Math.PI * 2); cx.fill(); });
+    cx.restore();
   }
 
   segment(cx, seg) {
@@ -383,11 +416,12 @@ export default class Nivolet extends Level {
       const w = 900 * u * (s.s || 1);
       cx.fillStyle = "rgba(255,255,255,.92)"; ell(cx, x, y - w * 0.05, w, w * 0.16);
     } else if (s.type === "pine") {
-      const h = 1500 * u, w = 700 * u;
+      const h = 1500 * u * (s.s || 1), w = 620 * u * (s.s || 1);
       cx.fillStyle = "#6d4a31"; cx.fillRect(x - w * 0.06, y - h * 0.18, w * 0.12, h * 0.18);
-      cx.fillStyle = "#2f8a58";
-      for (let i = 0; i < 3; i++) tri(cx, x, y - h + i * h * 0.22, w * (0.32 + i * 0.12), h * 0.45);
-      cx.fillStyle = "rgba(255,255,255,.85)"; tri(cx, x, y - h, w * 0.12, h * 0.12);
+      for (let i = 0; i < 4; i++) {
+        cx.fillStyle = i % 2 ? "#2f5d46" : "#3a6b50";
+        tri(cx, x, y - h + i * h * 0.19, w * (0.22 + i * 0.1), h * 0.36);
+      }
     } else if (s.type === "rock") {
       const r = s.s || 1;
       cx.fillStyle = "#8d9093"; ell(cx, x, y - 180 * u * r, 420 * u * r, 220 * u * r);
