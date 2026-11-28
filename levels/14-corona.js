@@ -58,6 +58,8 @@ const CSS = `
 @keyframes cr-in { from { transform: translate(-50%,-50%) var(--rot) scale(1.7); opacity:0; } to { transform: translate(-50%,-50%) var(--rot); opacity:1; } }
 @keyframes cr-out { to { transform: translate(-50%,-50%) var(--rot) scale(.2); opacity:0; } }
 .cr-crown.done { animation: cr-glow 1s ease-in-out infinite; }
+.cr-crown.back { position:absolute; z-index:1; pointer-events:none; filter: brightness(.82); }
+.cr-crown.front { clip-path: inset(0 0 52% 0); }
 .cr-crown.done .it { pointer-events:none; }
 @keyframes cr-glow { 50% { filter: drop-shadow(0 0 12px #e6cc8a); } }
 .cr-lui { position:absolute; left:50%; bottom:0; height:76%; aspect-ratio:120/210; transform:translateX(-50%); opacity:0; transition: opacity .6s; z-index:2; }
@@ -219,10 +221,20 @@ export default class Corona extends Level {
       this.crown.classList.remove("done");
       const top = this.top.getBoundingClientRect(), c = this.crown.getBoundingClientRect();
       const luiH = top.height * 0.76;                         // altezza del disegno di lui
-      const y = top.bottom - luiH + luiH * (24 / 210);        // sopra la fronte (y≈24 su 210)
+      const y = top.bottom - luiH + luiH * (27 / 210);        // sulla fronte, sopra gli occhiali (y≈27 su 210)
       const sx = (luiH * (74 / 210)) / (c.width * 0.72);       // l'anello largo quanto la testa
       const dy = y - (c.top + c.height * 0.52);
-      this.crown.style.transform = `translateY(${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${(sx * 0.55).toFixed(3)})`;
+      // vista da davanti: il nastro va dietro la testa (in alto) e le punte delle foglie si incontrano sulla fronte
+      // (in basso), quindi l'anello si capovolge mentre si appiattisce
+      const tf = `translateY(${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${(-sx * 0.55).toFixed(3)})`;
+      // la metà dietro passa dietro la testa: una copia della corona sotto il disegno di lui,
+      // e quella vera (davanti) mostra solo la metà sulla fronte
+      const back = this.crown.cloneNode(true);
+      back.classList.add("back");
+      this.crown.before(back);
+      this.crown.classList.add("front");
+      back.style.transform = tf;
+      this.crown.style.transform = tf;
     }, 900);
     this.timeout(() => { this.dottore.classList.add("on"); this.ctx.sfx.good(); }, 2100);
     // poi la foto della laurea (la schermata finale comune a tutti i livelli)
