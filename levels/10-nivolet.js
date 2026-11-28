@@ -293,7 +293,7 @@ export default class Nivolet extends Level {
       const end = el(`<div class="nv-end"><div class="slot"></div><h2>${esc(this.cfg.arrive || "Colle del Nivolet")}</h2><p>${esc(this.cfg.arriveText || "")}</p>
         <button class="btn gold">${esc(this.cfg.continue || "Continua")} →</button></div>`);
       end.querySelector(".slot").replaceWith(photoEl(lv.memory?.photo, "Il panorama del Nivolet"));
-      end.querySelector("button").addEventListener("click", () => { this.ctx.sfx.tap(); end.remove(); this.onWin(); });
+      end.querySelector("button").addEventListener("click", () => { this.ctx.sfx.tap(); end.remove(); this.onWin({ ownEnding: true }); });
       this.stage.appendChild(end);
       void end.offsetWidth;
       end.classList.add("on");

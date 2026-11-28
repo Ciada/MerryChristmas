@@ -109,9 +109,16 @@ async function playLevel(id) {
       hudBox.hidden = false;
       hudPill.textContent = text;
     },
-    win() {
+    /** livello superato. Con { ownEnding: true } il livello ha già mostrato la sua foto e la sua musica:
+     *  niente fanfara né card ricordo, si torna direttamente al calendario. */
+    win(opts = {}) {
       if (!alive) return;
       const first = Save.complete(id);
+      if (opts.ownEnding) {
+        celebrateOnMap = first ? id : null;
+        go(id === TOTAL && first ? "#/finale" : "#/");
+        return;
+      }
       Sfx.win();
       celebrate();
       setTimeout(() => {

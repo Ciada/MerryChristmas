@@ -90,7 +90,7 @@ export const CONTENT = {
       icon: "🚗",
       title: "Strada per il Nivolet",
       intro: "Guida sui tornanti. Attento alle marmotte!",
-      memory: { photo: "assets/photos/nivolet.jpg", caption: "Quest'estate, sempre in montagna con te." },
+      memory: { photo: "assets/photos/nivolet.jpg", caption: "Colle del Nivolet · 2612 m. Ce l'abbiamo fatta. Guarda che posto." },
     },
     {
       id: 11,

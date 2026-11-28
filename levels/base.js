@@ -40,10 +40,10 @@ export class Level {
   build() {}
   start() {}
 
-  onWin() {
+  onWin(opts) {
     if (this.won) return;
     this.won = true;
-    this.ctx.win();
+    this.ctx.win(opts);
   }
 
   reset() {
