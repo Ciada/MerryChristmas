@@ -9,7 +9,8 @@ import { tr } from "../js/i18n.js";
 const SEG = 200, ROAD_W = 2000, CAM_H = 1000, DRAW = 140, RUMBLE = 3;
 const CAM_DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);
 const PLAYER_Z = CAM_H * CAM_DEPTH;
-const MAX_SPEED = 6800, ACCEL = MAX_SPEED / 3.5, OFF_LIMIT = MAX_SPEED / 3, CENTRIFUGAL = 0.17; // 0.17 × curva max 4.8 < 1: si tiene sempre
+const HP_SPEED = 6800 * 0.42; // nei tornanti si va piano
+const MAX_SPEED = 6800, ACCEL = MAX_SPEED / 3.5, OFF_LIMIT = MAX_SPEED / 3, CENTRIFUGAL = 0.17; // nei tornanti: 0.17 × curva 9 × velocità 0.42 ≈ 0.64 < 1, si tiene sempre
 const COLORS = {
   // strada di montagna grigia, bordi chiari, prati d'alta quota
   light: { road: "#8d8882", grass: "#7ba654", rumble: "#dcd7ce", lane: "#ece7dd" },
@@ -160,18 +161,27 @@ export default class Nivolet extends Level {
       for (let i = 0; i < leave; i++, k++) add(ease(curve, 0, i / leave), ease(y0, y1, k / total));
     };
     // percorso: rettilineo, poi tornanti in salita, un tratto lungo il lago, gli ultimi tornanti e il colle
-    // percorso: un breve rettilineo, tornanti stretti che si arrampicano tra gli abeti, l'ultimo strappo fino alla vetta e, oltre, la discesa verso i due laghi
+    // percorso: un breve rettilineo, rampe ripide e dieci tornanti tra gli abeti, l'ultimo strappo fino alla vetta e, oltre, la discesa verso i due laghi
     road(10, 25, 10, 0, 0);
-    const hairpins = [4.2, -4.6, 3.8, -4.4, 4.8, -3.6, 4.4, -4.8, 3.9, -4.2, 4.6, -4.4];
-    hairpins.forEach((c, i) => {
-      road(10, 16 + (i % 3) * 4, 10, c, 2600);   // nei tornanti si sale ripidi
-      if (i % 3 === 2) road(6, 10, 6, 0, 150);  // un attimo di respiro
+    // tornanti veri: rampa ripida e quasi dritta, poi una curva strettissima che gira su se stessa (a velocità ridotta)
+    this.hairpins = [];
+    const dirs = [1, -1, 1, -1, 1, -1, 1, -1, 1, -1];
+    dirs.forEach((d, i) => {
+      road(8, 18 + (i % 3) * 5, 8, d * 0.8, 4200);                 // rampa ripidissima
+      const from = this.segs.length;
+      road(3, 11, 3, -d * 9, 250);                                 // il tornante
+      this.hairpins.push({ from, to: this.segs.length, dir: -d, n: i + 1 });
     });
-    road(10, 30, 10, 0, 1800);              // l'ultimo strappo fino alla vetta
+    road(10, 30, 10, 0, 3600);              // l'ultimo strappo fino alla vetta
     const crest = this.segs.length;          // la vetta: da qui si vede giù
     road(4, 60, 10, 0, -14000);              // oltre la cresta la strada sparisce giù verso i laghi
     this.trackLen = this.segs.length * SEG;
     this.finishZ = crest * SEG - PLAYER_Z + 3 * SEG; // la macchina si ferma appena scollinato
+    // segna i tratti dei tornanti (lì si rallenta) e i quelli subito prima (si frena)
+    for (const h of this.hairpins) {
+      for (let i = h.from; i < h.to; i++) this.segs[i].hp = true;
+      for (let i = Math.max(0, h.from - 22); i < h.from; i++) this.segs[i].brake = true;
+    }
 
     // decorazioni: abeti alti a bordo strada nella parte bassa, poi massi, erba e neve
     const kmTotal = this.cfg?.km ?? 18;
@@ -195,6 +205,11 @@ export default class Nivolet extends Level {
       const i = Math.floor((km / kmTotal) * (this.finishZ / SEG));
       this.segs[i].sprites.push({ type: "sign", offset: -1.35, text: `${kmTotal - km} km` });
     }
+    for (const h of this.hairpins) {
+      const sgn = this.segs[h.from - 14];
+      if (sgn) sgn.sprites.push({ type: "hpsign", offset: h.dir > 0 ? 1.4 : -1.4, dir: h.dir, n: h.n });
+      for (let i = h.from - 2; i < h.to + 2; i++) if (this.segs[i]) this.segs[i].sprites.push({ type: "rail", offset: -h.dir * 1.18 });
+    }
     const marmotSegs = [70, 150, 235, 330, 420, 510];
     marmotSegs.forEach((i, k) => { if (this.segs[i]) this.segs[i].sprites.push({ type: "marmot", offset: [-0.45, 0.4, 0, -0.3, 0.5, -0.5][k], hit: false }); });
     this.segs[crest - 1].sprites.push({ type: "finish", offset: 1.5 });
@@ -207,7 +222,10 @@ export default class Nivolet extends Level {
     if (!this.W) return;
     const pseg = this.segAt(this.position + PLAYER_Z);
     const sp = this.speed / MAX_SPEED;
-    this.skyOffset += pseg.curve * sp * dt * 0.06;
+    this.skyOffset += pseg.curve * sp * dt * (pseg.hp ? 0.2 : 0.06); // nel tornante il panorama gira di mezzo giro
+    // pendenza: in salita lo sguardo va in su e le montagne "scendono" dietro la strada
+    const slope = (pseg.p2.world.y - pseg.p1.world.y) / SEG;
+    this.pitch = (this.pitch || 0) + (slope - (this.pitch || 0)) * Math.min(1, dt * 2.5);
 
     if (this.state === "drive") {
       const dx = dt * 2 * sp;
@@ -217,7 +235,7 @@ export default class Nivolet extends Level {
       this.playerX += dx * steer;
       this.playerX -= dx * sp * pseg.curve * CENTRIFUGAL;
       const off = Math.abs(this.playerX) > 1;
-      const limit = off ? OFF_LIMIT : MAX_SPEED;
+      const limit = off ? OFF_LIMIT : pseg.hp ? HP_SPEED : pseg.brake ? HP_SPEED * 1.25 : MAX_SPEED;
       this.speed = this.speed < limit ? Math.min(limit, this.speed + ACCEL * dt) : Math.max(limit, this.speed - ACCEL * 2 * dt);
       this.position = Math.min(this.position + this.speed * dt, this.trackLen - PLAYER_Z - SEG);
       if (Math.abs(this.playerX) > 1.65) return this.crash();
@@ -318,9 +336,16 @@ export default class Nivolet extends Level {
     const sky = cx.createLinearGradient(0, 0, 0, H * 0.6);
     sky.addColorStop(0, "#4f97d4"); sky.addColorStop(1, "#d6ecf6");
     cx.fillStyle = sky; cx.fillRect(-10, 0, W + 20, H);
-    peaks(cx, W, H * 0.42, 230, this.skyOffset * 300, "#a4a7a9", true);
-    peaks(cx, W, H * 0.48, 140, this.skyOffset * 600 + 200, "#8a8f86", true);
-    peaks(cx, W, H * 0.52, 60, this.skyOffset * 900 + 500, "#6f9449", false);
+    const py = Math.max(-0.2, Math.min(0.8, this.pitch || 0)) * H * 0.32;
+    peaks(cx, W, H * 0.42 + py * 0.6, 230, this.skyOffset * 300, "#a4a7a9", true);
+    peaks(cx, W, H * 0.48 + py * 0.85, 140, this.skyOffset * 600 + 200, "#8a8f86", true);
+    // il versante davanti: la strada che sale a zig-zag con i tornanti più in alto
+    const climbA = Math.max(0, Math.min(1, ((this.pitch || 0) - 0.1) / 0.35)) * (this.position < this.finishZ - 40 * SEG ? 1 : 0);
+    if (climbA > 0.02) {
+      const hz = Math.min(H * 0.6, this.horizonY ?? H * 0.5) + 6; // dove la strada incontra l'orizzonte
+      switchbacks(cx, W, hz, Math.min(hz - H * 0.08, H * 0.34), this.skyOffset * 700, climbA);
+    }
+    peaks(cx, W, H * 0.52 + py, 60, this.skyOffset * 900 + 500, "#6f9449", false);
     // vicino alla vetta compare la conca con i due laghi, vista dall'alto oltre la cresta
     const near = (this.position - (this.finishZ - 40 * SEG)) / (40 * SEG);
     if (near > 0) this.valley(cx, Math.min(1, near));
@@ -330,19 +355,20 @@ export default class Nivolet extends Level {
     const pseg = this.segAt(this.position + PLAYER_Z);
     const pPct = ((this.position + PLAYER_Z) % SEG) / SEG;
     const playerY = pseg.p1.world.y + (pseg.p2.world.y - pseg.p1.world.y) * pPct;
-    let maxy = H, x = 0, dx = -(base.curve * basePct);
+    let maxy = H, x = 0, dx = -((base.hp ? base.curve * 2.4 : base.curve) * basePct);
 
     for (let n = 0; n < DRAW; n++) {
       const seg = this.segs[base.index + n];
       if (!seg) break;
       this.project(seg.p1, this.playerX * ROAD_W - x, playerY + CAM_H, this.position);
       this.project(seg.p2, this.playerX * ROAD_W - x - dx, playerY + CAM_H, this.position);
-      x += dx; dx += seg.curve;
+      x += dx; dx += seg.hp ? seg.curve * 2.4 : seg.curve; // il tornante si vede più stretto di come si guida
       seg.clip = maxy;
       if (seg.p1.camera.z <= CAM_DEPTH || seg.p2.screen.y >= seg.p1.screen.y || seg.p2.screen.y >= maxy) continue;
       this.segment(cx, seg);
       maxy = seg.p2.screen.y;
     }
+    this.horizonY = maxy;
     // oggetti, dal più lontano al più vicino
     for (let n = DRAW - 1; n > 0; n--) {
       const seg = this.segs[base.index + n];
@@ -427,6 +453,30 @@ export default class Nivolet extends Level {
       cx.fillStyle = "#8d9093"; ell(cx, x, y - 180 * u * r, 420 * u * r, 220 * u * r);
       cx.fillStyle = "#b4b7b9"; ell(cx, x - 100 * u * r, y - 250 * u * r, 170 * u * r, 100 * u * r);
       cx.fillStyle = "rgba(0,0,0,.12)"; ell(cx, x + 60 * u * r, y - 40 * u * r, 360 * u * r, 50 * u * r);
+    } else if (s.type === "hpsign") {
+      // cartello giallo "tornante" con la freccia che gira
+      const w = 760 * u, py = y - 1000 * u;
+      cx.fillStyle = "#5a5a5a"; cx.fillRect(x - 28 * u, py, 56 * u, 1000 * u);
+      cx.fillStyle = "#f2c230"; rr(cx, x - w / 2, py - w, w, w, 60 * u);
+      cx.strokeStyle = "#2b2b2b"; cx.lineWidth = Math.max(1, 50 * u); cx.strokeRect(x - w * 0.42, py - w * 0.92, w * 0.84, w * 0.84);
+      if (w > 14) {
+        cx.lineWidth = Math.max(1.5, 90 * u); cx.lineCap = "round";
+        const d = s.dir, ax = x - d * w * 0.16, top = py - w * 0.7, bot = py - w * 0.2;
+        cx.beginPath(); cx.moveTo(ax, bot); cx.lineTo(ax, top + w * 0.12);
+        cx.arc(x, top + w * 0.12, w * 0.16, d > 0 ? Math.PI : 0, d > 0 ? 0 : Math.PI, d < 0); cx.lineTo(x + d * w * 0.16, top + w * 0.3); cx.stroke();
+        cx.beginPath(); cx.moveTo(x + d * w * 0.16 - w * 0.09, top + w * 0.2); cx.lineTo(x + d * w * 0.16, top + w * 0.32); cx.lineTo(x + d * w * 0.16 + w * 0.09, top + w * 0.2); cx.stroke();
+        cx.lineCap = "butt";
+        if (w > 40) {
+          cx.fillStyle = "#2b2b2b"; cx.font = `700 ${Math.round(w * 0.16)}px Jost, sans-serif`; cx.textAlign = "center";
+          cx.fillText(String(s.n), x, py - w * 0.12);
+        }
+      }
+    } else if (s.type === "rail") {
+      // guardrail: paletti e lama metallica sul lato esterno del tornante
+      const h = 260 * u, w = 260 * u;
+      cx.fillStyle = "#6f6a64"; cx.fillRect(x - 14 * u, y - h, 28 * u, h);
+      cx.fillStyle = "#c9cbce"; cx.fillRect(x - w, y - h * 0.95, w * 2, h * 0.38);
+      cx.fillStyle = "rgba(0,0,0,.18)"; cx.fillRect(x - w, y - h * 0.62, w * 2, h * 0.06);
     } else if (s.type === "sign") {
       const w = 900 * u, h = 520 * u;
       cx.fillStyle = "#5a3a24"; cx.fillRect(x - 30 * u, y - 900 * u, 60 * u, 900 * u);
@@ -459,24 +509,61 @@ export default class Nivolet extends Level {
     cx.restore();
   }
 
+  /** la nostra 500 nera, vista da dietro */
   car(cx) {
     const { W, H } = this;
-    const w = Math.min(130, W * 0.32), h = w * 0.55;
-    const x = W / 2, y = H - 14;
+    const w = Math.min(140, W * 0.34), h = w * 0.82;
+    const x = W / 2, y = H - 12;
     const bounce = this.state === "drive" && this.speed > 100 ? Math.sin(performance.now() / 60) * 1.2 : 0;
     const steer = this.state === "drive" ? (this.steer || 0) : 0;
     cx.save();
     cx.translate(x, y + bounce);
     cx.rotate(steer * 0.05);
-    cx.fillStyle = "rgba(0,0,0,.3)"; ell(cx, 0, 0, w * 0.55, h * 0.12);
-    cx.fillStyle = "#2b2b2b"; rr(cx, -w * 0.5, -h * 0.34, w * 0.2, h * 0.34, 5); rr(cx, w * 0.3, -h * 0.34, w * 0.2, h * 0.34, 5);
-    cx.fillStyle = "#9e2a3a"; rr(cx, -w * 0.48, -h * 0.82, w * 0.96, h * 0.6, 12);
-    cx.fillStyle = "#7d1f2e"; rr(cx, -w * 0.48, -h * 0.4, w * 0.96, h * 0.18, 6);
-    cx.fillStyle = "#9e2a3a"; rr(cx, -w * 0.34, -h * 1.12, w * 0.68, h * 0.36, 12);
-    cx.fillStyle = "#bfe3f5"; rr(cx, -w * 0.28, -h * 1.06, w * 0.56, h * 0.25, 8);
-    cx.fillStyle = "#e6cc8a"; rr(cx, -w * 0.44, -h * 0.68, w * 0.16, h * 0.12, 4); rr(cx, w * 0.28, -h * 0.68, w * 0.16, h * 0.12, 4);
-    cx.fillStyle = "#fff"; rr(cx, -w * 0.12, -h * 0.62, w * 0.24, h * 0.13, 3);
-    cx.fillStyle = "#3d3733"; cx.font = `700 ${Math.round(h * 0.1)}px Fredoka, sans-serif`; cx.textAlign = "center"; cx.fillText("TO 2612", 0, -h * 0.52);
+    cx.fillStyle = "rgba(0,0,0,.32)"; ell(cx, 0, 0, w * 0.56, h * 0.08);
+    // ruote
+    cx.fillStyle = "#151515"; rr(cx, -w * 0.47, -h * 0.2, w * 0.17, h * 0.2, 5); rr(cx, w * 0.3, -h * 0.2, w * 0.17, h * 0.2, 5);
+    // carrozzeria tondeggiante
+    const body = cx.createLinearGradient(-w / 2, 0, w / 2, 0);
+    body.addColorStop(0, "#0d0d10"); body.addColorStop(0.35, "#2a2a30"); body.addColorStop(0.65, "#26262b"); body.addColorStop(1, "#0b0b0d");
+    cx.fillStyle = body;
+    cx.beginPath();
+    cx.moveTo(-w * 0.5, -h * 0.16);
+    cx.bezierCurveTo(-w * 0.52, -h * 0.5, -w * 0.48, -h * 0.62, -w * 0.4, -h * 0.66);
+    cx.bezierCurveTo(-w * 0.36, -h * 0.98, -w * 0.22, -h * 1.04, 0, -h * 1.04);
+    cx.bezierCurveTo(w * 0.22, -h * 1.04, w * 0.36, -h * 0.98, w * 0.4, -h * 0.66);
+    cx.bezierCurveTo(w * 0.48, -h * 0.62, w * 0.52, -h * 0.5, w * 0.5, -h * 0.16);
+    cx.closePath(); cx.fill();
+    // lunotto
+    const glass = cx.createLinearGradient(0, -h * 0.96, 0, -h * 0.66);
+    glass.addColorStop(0, "#5d7383"); glass.addColorStop(1, "#22303a");
+    cx.fillStyle = glass;
+    cx.beginPath();
+    cx.moveTo(-w * 0.3, -h * 0.68);
+    cx.bezierCurveTo(-w * 0.28, -h * 0.9, -w * 0.18, -h * 0.95, 0, -h * 0.95);
+    cx.bezierCurveTo(w * 0.18, -h * 0.95, w * 0.28, -h * 0.9, w * 0.3, -h * 0.68);
+    cx.closePath(); cx.fill();
+    cx.fillStyle = "rgba(255,255,255,.22)";
+    cx.beginPath(); cx.moveTo(-w * 0.2, -h * 0.7); cx.lineTo(-w * 0.08, -h * 0.92); cx.lineTo(-w * 0.02, -h * 0.92); cx.lineTo(-w * 0.14, -h * 0.7); cx.closePath(); cx.fill();
+    // riflesso sul tetto
+    cx.strokeStyle = "rgba(255,255,255,.28)"; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(-w * 0.26, -h * 0.99); cx.quadraticCurveTo(0, -h * 1.03, w * 0.26, -h * 0.99); cx.stroke();
+    // fanali verticali tondi, rossi col centro nero
+    for (const sx of [-1, 1]) {
+      cx.fillStyle = "#b3122a"; rr(cx, sx * w * 0.4 - w * 0.065, -h * 0.62, w * 0.13, h * 0.24, w * 0.06);
+      cx.fillStyle = "#1a1a1d"; ell(cx, sx * w * 0.4, -h * 0.5, w * 0.03, w * 0.03);
+      cx.fillStyle = "rgba(255,255,255,.35)"; rr(cx, sx * w * 0.4 - w * 0.04, -h * 0.6, w * 0.025, h * 0.08, 2);
+    }
+    // baffo cromato e scritta 500
+    cx.fillStyle = "#c9ccd1"; rr(cx, -w * 0.16, -h * 0.6, w * 0.32, h * 0.035, 2);
+    cx.fillStyle = "#d8dade"; cx.font = `600 ${Math.round(h * 0.09)}px Jost, sans-serif`; cx.textAlign = "center";
+    cx.fillText("500", 0, -h * 0.47);
+    // paraurti e targa
+    cx.fillStyle = "#18181b"; rr(cx, -w * 0.5, -h * 0.3, w, h * 0.16, 8);
+    cx.fillStyle = "#c9ccd1"; rr(cx, -w * 0.46, -h * 0.3, w * 0.92, h * 0.02, 1);
+    cx.fillStyle = "#fff"; rr(cx, -w * 0.15, -h * 0.42, w * 0.3, h * 0.1, 2);
+    cx.fillStyle = "#2a4a9a"; rr(cx, -w * 0.15, -h * 0.42, w * 0.035, h * 0.1, 1);
+    cx.fillStyle = "#2b2b2b"; cx.font = `700 ${Math.round(h * 0.075)}px Jost, sans-serif`;
+    cx.fillText("TO 2612", w * 0.015, -h * 0.345);
     cx.restore();
   }
 }
@@ -490,6 +577,33 @@ function rr(cx, x, y, w, h, r) {
   cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
   cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); cx.fill();
 }
+/** versante erboso con la strada che sale a tornanti (si vede quando si è in salita) */
+function switchbacks(cx, W, base, hgt, off, a) {
+  const span = W * 1.5;
+  const k0 = Math.floor((off - span) / span), k1 = Math.ceil((off + W + span) / span);
+  cx.save(); cx.globalAlpha = a;
+  for (let k = k0; k <= k1; k++) {
+    const cxm = k * span - off + span / 2, hw = span * 0.42, top = base - hgt;
+    cx.fillStyle = "#7f9a63";
+    cx.beginPath(); cx.moveTo(cxm - hw * 1.3, base + 4); cx.quadraticCurveTo(cxm - hw * 0.3, top - hgt * 0.1, cxm, top);
+    cx.quadraticCurveTo(cxm + hw * 0.3, top - hgt * 0.1, cxm + hw * 1.3, base + 4); cx.closePath(); cx.fill();
+    cx.fillStyle = "#8f8a7f";
+    for (let r = 0; r < 4; r++) { const rx = cxm + ((k * 7 + r * 13) % 9 - 4) * hw * 0.12, ry = base - hgt * (0.3 + r * 0.15); ell(cx, rx, ry, 5, 3); }
+    // la strada: lacci che salgono a zig-zag
+    const legs = 6, pts = [];
+    for (let i = 0; i <= legs; i++) {
+      const t = i / legs, y = base - hgt * 0.06 - t * hgt * 0.78, w = hw * (0.75 - t * 0.55);
+      pts.push([cxm + (i % 2 ? w : -w), y]);
+    }
+    cx.lineJoin = "round"; cx.lineCap = "round";
+    cx.strokeStyle = "#f3efe6"; cx.lineWidth = 6;
+    cx.beginPath(); pts.forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y))); cx.stroke();
+    cx.strokeStyle = "#8d8882"; cx.lineWidth = 3.5;
+    cx.beginPath(); pts.forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y))); cx.stroke();
+  }
+  cx.restore();
+}
+
 function peaks(cx, W, base, amp, off, col, snow) {
   const step = 110;
   const k0 = Math.floor((off - step) / step), k1 = Math.ceil((off + W + step) / step);
