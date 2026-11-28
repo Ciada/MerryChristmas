@@ -221,23 +221,33 @@ export default class Corona extends Level {
       this.crown.classList.remove("done");
       const top = this.top.getBoundingClientRect(), c = this.crown.getBoundingClientRect();
       const luiH = top.height * 0.76;                         // altezza del disegno di lui
-      const y = top.bottom - luiH + luiH * (27 / 210);        // sulla fronte, sopra gli occhiali (y≈27 su 210)
+      const y = top.bottom - luiH + luiH * (23 / 210);        // sulla fronte, sopra gli occhiali (y≈23 su 210)
       const sx = (luiH * (74 / 210)) / (c.width * 0.72);       // l'anello largo quanto la testa
       const dy = y - (c.top + c.height * 0.52);
-      // vista da davanti: il nastro va dietro la testa (in alto) e le punte delle foglie si incontrano sulla fronte
-      // (in basso), quindi l'anello si capovolge mentre si appiattisce
-      const tf = `translateY(${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${(-sx * 0.55).toFixed(3)})`;
-      // la metà dietro passa dietro la testa: una copia della corona sotto il disegno di lui,
-      // e quella vera (davanti) mostra solo la metà sulla fronte
-      const back = this.crown.cloneNode(true);
-      back.classList.add("back");
-      this.crown.before(back);
-      this.crown.classList.add("front");
-      back.style.transform = tf;
+      // mentre scende fa mezzo giro su se stessa (il nastro passa in alto) e si inclina all'indietro in 3D:
+      // il nastro finisce dietro la testa e le punte delle foglie si incontrano sulla fronte, senza mai vederla di taglio
+      const tf = `translateY(${dy.toFixed(1)}px) perspective(900px) rotateX(58deg) rotateZ(180deg) scale(${sx.toFixed(3)})`;
+      this.crown.style.transformOrigin = "50% 52%";
+      this.crown.style.transition = "transform 1.25s cubic-bezier(.45,0,.25,1)";
       this.crown.style.transform = tf;
+      // arrivata: la metà dietro passa dietro la testa (una copia sotto il disegno di lui),
+      // quella vera resta davanti e mostra solo la metà sulla fronte
+      // (solo a volo finito, quando la transizione termina davvero: mai a metà strada)
+      let landed = false;
+      const land = () => {
+        if (landed || !this.crown.isConnected) return;
+        landed = true;
+        const back = this.crown.cloneNode(true);
+        back.classList.add("back");
+        back.style.transition = "none";
+        this.crown.before(back);
+        this.crown.classList.add("front");
+      };
+      this.listen(this.crown, "transitionend", (e) => { if (e.target === this.crown && e.propertyName === "transform") land(); });
+      this.timeout(land, 3000); // riserva, se l'evento non arriva
     }, 900);
-    this.timeout(() => { this.dottore.classList.add("on"); this.ctx.sfx.good(); }, 2100);
+    this.timeout(() => { this.dottore.classList.add("on"); this.ctx.sfx.good(); }, 2350);
     // poi la foto della laurea (la schermata finale comune a tutti i livelli)
-    this.timeout(() => this.onWin(), 3600);
+    this.timeout(() => this.onWin(), 4000);
   }
 }
