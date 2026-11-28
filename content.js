@@ -386,11 +386,20 @@ export const CONTENT = {
 
   // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).
   stelle: {
-    start: "Unisci le stelle col dito. Segui il luccichio ✨",
+    start: "Guarda bene la forma: tra un attimo sparisce! Poi unisci le stelle col dito ✨",
     heartDone: "Un cuore nel cielo… ❤",
-    initials: "Ora le nostre iniziali.",
+    initials: "Ora le nostre iniziali. Memorizzale!",
     initialsDone: "Siamo noi due, scritti nel cielo.",
-    shooting: "Una stella cadente! Toccala ✨",
+    shooting: "Una stella cadente! Prendila ed esprimi un desiderio 🌠",
+    wrong: ["Quella non c'entra! Ricomincia il tratto.", "Stella sbagliata… da capo!", "Ops, era un'altra stella!"],
+    hint: "Guarda bene: la prossima è quella che luccica.",
+    wish: ["Desiderio espresso ✨", "Un altro desiderio! 🌠", "Presa! Cosa hai desiderato?"],
+    needWishes: "Mancano {n} desideri: prendi le stelle cadenti! 🌠",
+    allWishes: "Tutti i desideri espressi… chissà se si avvereranno ✨",
+    wishesLabel: "desideri {n}/{t}",
+    heartName: "Il cuore",
+    initialsName: "Le iniziali",
+    skyName: "Il cielo",
   },
 
   // Livello 1

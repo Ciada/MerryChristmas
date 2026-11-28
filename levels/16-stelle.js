@@ -1,8 +1,11 @@
 // Livello 16 — Le stelle di Ceresole (finale). Notte stellata sul lago, noi due sdraiati sul prato visti da dietro.
-// Lui unisce le stelle trascinando il dito dall'una all'altra, seguendo il luccichio: prima un cuore,
-// poi le nostre iniziali. Alla fine passa una stella cadente: toccandola si apre il finale.
+// Lui unisce le stelle trascinando il dito dall'una all'altra: prima un cuore, poi le nostre iniziali.
+// La forma si vede solo per un attimo all'inizio (poi va ricordata); brilla solo la stella da cui parte ogni tratto.
+// In cielo ci sono anche stelle "sbagliate": passarci sopra a metà tratto lo spezza e lo si ricomincia.
+// Se ci si blocca, dopo qualche secondo la forma ricompare e la stella giusta luccica.
+// Ogni tanto passa una stella cadente: toccandola si esprime un desiderio. Servono 3 desideri per il finale.
 import { Level } from "./base.js";
-import { el, esc } from "../js/ui.js";
+import { el, esc, pick } from "../js/ui.js";
 import { PAL } from "../js/characters.js";
 
 // lettere in "font a tratti": ogni lettera è una lista di tratti, ogni tratto una lista di punti (0..1, y verso il basso)
@@ -39,7 +42,10 @@ const HEART = [[[0.5, 0.28], [0.36, 0.07], [0.13, 0.04], [0, 0.3], [0.14, 0.62],
 
 const place = (strokes, x, y, w, h) => strokes.map((st) => st.map(([a, b]) => [x + a * w, y + b * h]));
 
-const NEAR = 30; // raggio (px sullo schermo) per "toccare" una stella
+const NEAR = 30;        // raggio (px sullo schermo) per "toccare" una stella
+const NEAR_DECOY = 15;  // raggio per inciampare in una stella sbagliata (più piccolo: deve essere giusto)
+const WISHES = 3;       // stelle cadenti da prendere
+const HINT_AFTER = 6000; // ms senza progressi prima dell'aiuto
 
 const CSS = `
 .st-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
@@ -63,6 +69,14 @@ const CSS = `
 .st-halo { fill:none; stroke:#e6cc8a; stroke-width:2; opacity:0; }
 .st-halo.next { opacity:1; animation: st-halo 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes st-halo { 0%,100% { transform: scale(.7); opacity:1; } 50% { transform: scale(1.4); opacity:.3; } }
+.st-ghost { opacity:0; transition: opacity .8s ease; pointer-events:none; }
+.st-ghost.show { opacity:1; }
+.st-ghost polyline { fill:none; stroke:rgba(230,204,138,.75); stroke-width:2; stroke-dasharray:3 6; stroke-linecap:round; stroke-linejoin:round; }
+.st-line.snap { animation: st-snap .5s ease-in forwards; }
+@keyframes st-snap { to { opacity:0; stroke:#ff8a8a; } }
+.st-decoy { fill:#fff; }
+.st-decoy.bad { fill:#ff9a9a; animation: st-bad .6s ease-out; }
+@keyframes st-bad { 50% { r: 6; } }
 .st-shoot { position:absolute; z-index:5; left:0; top:0; aspect-ratio:2/1; border:0; background:none; padding:0; cursor:pointer; }
 .st-shoot svg { width:100%; height:100%; overflow:visible; }
 .st-burst { position:absolute; z-index:6; pointer-events:none; font-size:1.6rem; transform:translate(-50%,-50%); animation: st-burst 1s ease-out forwards; }
@@ -82,6 +96,8 @@ export default class Stelle extends Level {
     ];
     this.ci = 0; this.si = 0; this.pi = 0;
     this.done = false;
+    this.wishes = 0;
+    this.lastProgress = performance.now();
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const wrap = el(`<div class="st-wrap"><div class="st-say"></div><div class="st-scene">${this.sceneSVG()}</div></div>`);
@@ -106,10 +122,42 @@ export default class Stelle extends Level {
     const up = () => { down = false; this.pointer = null; this.updateRubber(); };
     this.listen(this.scene, "pointerup", up);
     this.listen(this.scene, "pointercancel", up);
-    this.hud("✨ Il cuore");
+    this.phase = this.cfg.heartName || "Il cuore";
+    this.updateHud();
+    // aiuto se ci si blocca
+    this.interval(() => {
+      if (this.busy || this.done || performance.now() - this.lastProgress < HINT_AFTER) return;
+      this.lastProgress = performance.now();
+      this.hint();
+    }, 1000);
   }
 
-  start() { this.busy = false; this.say(this.cfg.start); }
+  start() {
+    this.say(this.cfg.start);
+    this.preview(() => { this.busy = false; this.lastProgress = performance.now(); });
+    this.scheduleShooting(5000);
+  }
+
+  updateHud() { this.hud(`✨ ${this.phase} · ${(this.cfg.wishesLabel || "desideri {n}/{t}").replace("{n}", this.wishes).replace("{t}", WISHES)}`); }
+
+  /** la forma della costellazione compare per un attimo, poi va ricordata */
+  preview(then, ms = 2600) {
+    const gh = this.current().ghost;
+    this.busy = true;
+    gh.classList.add("show");
+    this.timeout(() => { gh.classList.remove("show"); }, ms);
+    this.timeout(() => then?.(), ms + 300);
+  }
+
+  /** aiuto: la forma ricompare un attimo e la prossima stella luccica */
+  hint() {
+    const gh = this.current().ghost;
+    gh.classList.add("show");
+    this.hintOn = true;
+    this.markNext();
+    this.say(this.cfg.hint || "Guarda bene: la prossima è quella che luccica.");
+    this.timeout(() => gh.classList.remove("show"), 1400);
+  }
   say(t) { this.sayBox.innerHTML = t ? `<span>${esc(t)}</span>` : ""; }
 
   toSvg(e) {
@@ -178,7 +226,30 @@ export default class Stelle extends Level {
       }
       return { x, y, el: seen.get(k) };
     }));
-    c.g = g; c.lines = lines;
+    // la forma "fantasma" (per l'anteprima e per l'aiuto)
+    const ghost = document.createElementNS(NS, "g");
+    ghost.setAttribute("class", "st-ghost");
+    ghost.innerHTML = c.strokes.map((st) => `<polyline points="${st.map(([x, y]) => `${x},${y}`).join(" ")}"/>`).join("");
+    g.insertBefore(ghost, lines);
+    // stelle sbagliate sparse in cielo, uguali a quelle vere
+    this.layer.querySelector(".st-decoys")?.remove();
+    const dg = document.createElementNS(NS, "g");
+    dg.setAttribute("class", "st-decoys");
+    const real = c.strokes.flat();
+    this.decoys = [];
+    let seed = 7 + i * 31;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let k = 0; k < 400 && this.decoys.length < 22; k++) {
+      const x = 18 + rnd() * 324, y = 40 + rnd() * 245; // solo nel cielo, sopra le montagne
+      if (real.some(([a, b]) => Math.hypot(a - x, b - y) < 24)) continue;
+      if (this.decoys.some((d) => Math.hypot(d.x - x, d.y - y) < 26)) continue;
+      const el2 = document.createElementNS(NS, "circle");
+      el2.setAttribute("class", "st-decoy"); el2.setAttribute("cx", x); el2.setAttribute("cy", y); el2.setAttribute("r", 3.2);
+      dg.appendChild(el2);
+      this.decoys.push({ x, y, el: el2 });
+    }
+    this.layer.insertBefore(dg, this.layer.firstChild);
+    c.g = g; c.lines = lines; c.ghost = ghost;
     this.layer.appendChild(g);
     this.ci = i; this.si = 0; this.pi = 0;
     this.markNext();
@@ -188,10 +259,30 @@ export default class Stelle extends Level {
   nextStar() { const c = this.current(); return c.stars[this.si]?.[this.pi]; }
   prevStar() { const c = this.current(); return this.pi > 0 ? c.stars[this.si][this.pi - 1] : null; }
 
+  /** luccica solo la stella da cui parte un tratto (o quella giusta, se è stato chiesto aiuto) */
   markNext() {
     this.layer.querySelectorAll(".st-halo.next").forEach((h) => h.classList.remove("next"));
     const n = this.nextStar();
-    if (n) n.el.querySelector(".st-halo").classList.add("next");
+    if (n && (this.pi === 0 || this.hintOn)) n.el.querySelector(".st-halo").classList.add("next");
+  }
+
+  /** passando su una stella sbagliata a metà tratto, il tratto si spezza e si ricomincia */
+  breakStroke(d) {
+    const c = this.current(), st = c.stars[this.si];
+    d.el.classList.remove("bad"); void d.el.getBBox(); d.el.classList.add("bad");
+    const drawn = this.pi > 1 ? [...c.lines.querySelectorAll(".st-line:not(.snap)")].slice(-(this.pi - 1)) : [];
+    drawn.forEach((l) => { l.classList.add("snap"); this.timeout(() => l.remove(), 520); });
+    for (let k = 0; k < this.pi; k++) {
+      // spegne le stelle del tratto, tranne quelle già usate da tratti finiti
+      const s0 = st[k];
+      const usedBefore = c.stars.slice(0, this.si).some((t) => t.some((q) => q.el === s0.el));
+      if (!usedBefore) s0.el.querySelector(".st-star").classList.remove("lit");
+    }
+    this.pi = 0;
+    this.ctx.sfx.wrong();
+    this.say(pick(this.cfg.wrong || ["Quella non c'entra! Ricomincia il tratto."]));
+    this.markNext();
+    this.updateRubber();
   }
 
   tryReach(p) {
@@ -200,7 +291,16 @@ export default class Stelle extends Level {
       const n = this.nextStar();
       if (!n) return;
       const d = Math.hypot(p.x - n.x, p.y - n.y) * this.unit();
-      if (d > NEAR) return;
+      if (d > NEAR) {
+        // a metà tratto, passare su una stella sbagliata lo spezza
+        if (this.pi > 0) {
+          const bad = this.decoys.find((q) => Math.hypot(p.x - q.x, p.y - q.y) * this.unit() < NEAR_DECOY);
+          if (bad) this.breakStroke(bad);
+        }
+        return;
+      }
+      this.lastProgress = performance.now();
+      this.hintOn = false;
       const prev = this.prevStar();
       if (prev) this.addLine(prev, n);
       n.el.querySelector(".st-star").classList.add("lit");
@@ -232,50 +332,89 @@ export default class Stelle extends Level {
     const c = this.current();
     c.g.classList.add("done");
     this.busy = true;
+    this.hintOn = false;
     this.updateRubber();
     this.ctx.sfx.chime();
     if (this.ci === 0) {
       this.say(this.cfg.heartDone);
-      this.hud("✨ Le iniziali");
+      this.phase = this.cfg.initialsName || "Le iniziali";
+      this.updateHud();
       this.timeout(() => {
         // il cuore si fa piccolo e sale in cima al cielo; poi arrivano le iniziali
         c.g.style.transform = "translate(126px, 4px) scale(.3)";
         this.say(this.cfg.initials);
       }, 1700);
-      this.timeout(() => { this.showCons(1); this.busy = false; }, 2900);
+      this.timeout(() => { this.showCons(1); this.preview(() => { this.busy = false; this.lastProgress = performance.now(); }); }, 2900);
     } else {
       this.done = true;
+      this.layer.querySelector(".st-decoys")?.classList.add("st-ghost");
       this.say(this.cfg.initialsDone);
-      this.hud("✨ Le stelle di Ceresole");
-      this.timeout(() => this.shootingStar(), 2000);
+      this.phase = this.cfg.skyName || "Il cielo di Ceresole";
+      this.updateHud();
+      this.timeout(() => this.checkEnd(), 2000);
     }
   }
 
+  /** finale: costellazioni fatte e 3 desideri espressi; se mancano desideri, le stelle cadenti passano più spesso */
+  checkEnd() {
+    if (!this.done || this.ended) return;
+    if (this.wishes >= WISHES) {
+      this.ended = true;
+      this.ctx.sfx.chime();
+      this.say(this.cfg.allWishes || "Tutti i desideri espressi ✨");
+      this.timeout(() => this.onWin(), 1600);
+      return;
+    }
+    const left = WISHES - this.wishes;
+    this.say((this.cfg.needWishes || "Mancano {n} desideri: prendi le stelle cadenti! 🌠").replace("{n}", left));
+    this.scheduleShooting(1200);
+  }
+
+  /** stelle cadenti: passano ogni tanto durante il gioco, più spesso alla fine */
+  scheduleShooting(ms) {
+    clearTimeout(this._shootT);
+    this._shootT = this.timeout(() => {
+      if (this.ended) return;
+      if (this.wishes < WISHES) this.shootingStar();
+      this.scheduleShooting(this.done ? 2600 + Math.random() * 1200 : 7000 + Math.random() * 5000);
+    }, ms);
+  }
+
   shootingStar() {
-    this.say(this.cfg.shooting);
+    if (this.scene.querySelector(".st-shoot")) return;
+    const fromRight = Math.random() < 0.5;
     const b = el(`<button class="st-shoot" aria-label="Stella cadente">
       <svg viewBox="0 0 120 60"><defs><linearGradient id="st-tail" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff6d6"/></linearGradient></defs>
       <path d="M110 4 L18 48" stroke="url(#st-tail)" stroke-width="4" stroke-linecap="round"/>
       <circle cx="16" cy="49" r="6" fill="#fff"/><circle cx="16" cy="49" r="13" fill="#fff6d6" opacity=".35"/></svg></button>`);
-    b.style.width = `${Math.min(150, this.scene.clientWidth * 0.4)}px`;
+    b.style.width = `${Math.min(130, this.scene.clientWidth * 0.34)}px`;
+    if (!fromRight) b.querySelector("svg").style.transform = "scaleX(-1)";
     b.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
       const s = this.scene.getBoundingClientRect(), r = b.getBoundingClientRect();
-      const x = r.left + r.width * 0.15 - s.left, y = r.top + r.height * 0.8 - s.top;
+      const x = r.left + r.width * (fromRight ? 0.15 : 0.85) - s.left, y = r.top + r.height * 0.8 - s.top;
       b.remove();
+      this.wishes++;
+      this.updateHud();
       this.ctx.sfx.chime();
+      this.say(pick(this.cfg.wish || ["Desiderio espresso ✨"]));
       const burst = el(`<div class="st-burst" style="left:${x}px;top:${y}px">✨</div>`);
       this.scene.appendChild(burst);
-      this.timeout(() => this.onWin(), 700);
+      this.timeout(() => burst.remove(), 1000);
+      if (this.done) this.timeout(() => this.checkEnd(), 900);
     });
     this.scene.appendChild(b);
-    // attraversa il cielo in diagonale, lentamente, finché non la si tocca
+    if (!this.done && this.wishes === 0) this.say(this.cfg.shooting);
+    // attraversa il cielo in diagonale, veloce: va presa al volo
     const W = this.scene.clientWidth, H = this.scene.clientHeight, w = b.offsetWidth;
-    b.animate([
-      { transform: `translate(${W}px, ${H * 0.04}px)`, opacity: 0 },
+    const y0 = H * (0.02 + Math.random() * 0.2), y1 = y0 + H * (0.22 + Math.random() * 0.12);
+    const [x0, x1] = fromRight ? [W, -w] : [-w, W];
+    const anim = b.animate([
+      { transform: `translate(${x0}px, ${y0}px)`, opacity: 0 },
       { opacity: 1, offset: 0.12 },
-      { opacity: 1, offset: 0.8 },
-      { transform: `translate(${-w}px, ${H * 0.38}px)`, opacity: 0 },
-    ], { duration: 3800, iterations: Infinity, easing: "linear" });
+      { opacity: 1, offset: 0.85 },
+      { transform: `translate(${x1}px, ${y1}px)`, opacity: 0 },
+    ], { duration: this.done ? 2600 : 2100, easing: "linear" });
+    anim.onfinish = () => b.remove();
   }
 }
