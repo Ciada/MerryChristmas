@@ -130,6 +130,13 @@ export const CONTENT = {
     },
     {
       id: 16,
+      icon: "🎄",
+      title: "Arriva il Natale",
+      intro: "Aiuta Giada: via le decorazioni d'autunno, su quelle di Natale!",
+      memory: { photo: "assets/photos/addobbi.jpg", caption: "La casa che si veste di Natale, insieme." },
+    },
+    {
+      id: 17,
       icon: "✨",
       title: "Le stelle di Ceresole",
       intro: "Prendi le stelle cadenti: ognuna disegna un pezzo della figura nascosta nel cielo.",
@@ -141,7 +148,7 @@ export const CONTENT = {
   // ---------------------------------------------------------------------
   //  CALENDARIO DELL'AVVENTO — si apre una casella nuova ogni giorno.
   //  startDate: null = il giorno in cui apre il gioco per la prima volta,
-  //  oppure una data fissa, es. "2026-12-09" (casella 1 quel giorno, la 16 il 24).
+  //  oppure una data fissa, es. "2026-12-08" (casella 1 quel giorno, la 17 il 24).
   // ---------------------------------------------------------------------
   calendar: {
     startDate: null,
@@ -384,18 +391,37 @@ export const CONTENT = {
     winLine: "Ecco la corona che ti mancava ❤",
   },
 
-  // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).
+  // Livello 16 — Arriva il Natale (via le decorazioni d'autunno, su quelle di Natale)
+  addobbi: {
+    start: "Via l'autunno, arriva il Natale! Tocca le decorazioni d'autunno per toglierle.",
+    afterFirst: "Ora trascina quella di Natale al suo posto.",
+    removed: ["Ciao autunno! 🍂", "Via, in scatola!", "Una in meno!", "Ciao ciao, foglioline!"],
+    notEmpty: "Prima togli quella d'autunno!",
+    wrongSpot: ["Lì? Mah… non ci sta bene.", "Mmh, non lì!", "Prova da un'altra parte."],
+    placed: {
+      window: "Le lucine alla finestra! ✨",
+      door: "La corona sulla porta 🎄",
+      pot: "La stella di Natale! Che bella.",
+      shelf: "La palla di neve ❄",
+      floor: "L'albero! 🎄",
+      mat: "Anche lo zerbino di Natale!",
+    },
+    names: { window: "Lucine", door: "Corona di Natale", pot: "Stella di Natale", shelf: "Palla di neve", floor: "Albero di Natale", mat: "Zerbino di Natale" },
+    win: "È arrivato il Natale… e fuori nevica! ❤",
+    countLabel: "Addobbi {n}/{t}",
+  },
+
+  // Livello 17 — Le stelle di Ceresole.
   stelle: {
     start: "Nel cielo c'è una figura nascosta. Prendi le stelle cadenti 🌠",
     more: ["Un pezzo in più…", "Si vede qualcosa… 👀", "Ancora un po'…"],
     right: {
       heart: "Un cuore ❤",
-      car: "La nostra 500 nera 🚗",
-      mount: "Il Nivolet, coi suoi tornanti ⛰",
-      ini: "Siamo noi due, scritti nel cielo.",
+      tree: "Un albero di Natale 🎄",
+      snow: "Un fiocco di neve ❄",
     },
     next: ["Un'altra figura nel cielo…", "E adesso?"],
-    allDone: "Tutto il nostro anno, scritto nel cielo ✨",
+    allDone: "Il nostro Natale, scritto nel cielo ✨",
     roundLabel: "Costellazione {n}/{t}",
   },
 

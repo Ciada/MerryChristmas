@@ -1,5 +1,5 @@
-// Calendario dell'avvento a forma di baita di montagna (orizzontale): 16 finestrelle di carta regalo,
-// 1 + 3 nel timpano sotto il tetto innevato e 2 file da 6 nella parete di tronchi. Numeri in ordine sparso,
+// Calendario dell'avvento a forma di baita di montagna (orizzontale): 17 finestrelle di carta regalo,
+// 1 + 4 nel timpano sotto il tetto innevato e 2 file da 6 nella parete di tronchi. Numeri in ordine sparso,
 // come nei calendari veri. Lucine lungo il tetto, fumo dal camino. Quando sono tutte aperte compare il regalo.
 // Una casella nuova al giorno (vedi calendar.js). Le caselle superate mostrano l'icona del ricordo;
 // le foto vanno in un mazzo di polaroid sempre visibile sotto il calendario (toccalo per vederle tutte).
@@ -13,16 +13,16 @@ import { ICONS } from "./icons.js";
 import { langButton } from "./i18n.js";
 
 const TOTAL = CONTENT.levels.length;
-// la baita: disegno 600 × 460; le caselle (lato 76) stanno nel timpano (1 + 3) e nella parete (6 + 6)
+// la baita: disegno 600 × 460; le caselle (lato 76) stanno nel timpano (1 + 4) e nella parete (6 + 6)
 const VB_W = 600, VB_H = 460, CELL = 76;
 const SLOTS = [
   [262, 80],
-  [178, 162], [262, 162], [346, 162],
+  [138, 166], [222, 166], [306, 166], [390, 166],
   [52, 252], [136, 252], [220, 252], [304, 252], [388, 252], [472, 252],
   [52, 338], [136, 338], [220, 338], [304, 338], [388, 338], [472, 338],
 ];
 // numeri sparsi come nei calendari veri, nell'ordine delle caselle qui sopra
-const GRID = [16, 4, 12, 1, 9, 10, 6, 13, 3, 7, 15, 2, 14, 11, 5, 8];
+const GRID = [17, 4, 12, 1, 16, 9, 10, 6, 13, 3, 7, 15, 2, 14, 11, 5, 8];
 const PAPERS = 6; // fantasie di carta regalo (classi .p0 … .p5 in style.css)
 
 export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null }) {

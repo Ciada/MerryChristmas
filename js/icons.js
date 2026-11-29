@@ -108,8 +108,15 @@ export const ICONS = {
       }
       return out;
     })()}`),
-  // 16 — Le stelle di Ceresole: luna e stelle sul lago
-  16: wrap(`<rect x="4" y="4" width="56" height="56" rx="12" fill="#2f4a3c"/>
+  // 16 — Arriva il Natale: una pallina di Natale con il nastro
+  16: wrap(`<path d="M32 4 V14" stroke="#b49a7a" stroke-width="2"/><path d="M22 8 Q32 2 42 8 L32 14 Z" fill="#c9737b" ${S}/>
+    <rect x="26" y="14" width="12" height="8" rx="2" fill="#e0c88a" ${S}/>
+    <circle cx="32" cy="40" r="20" fill="#c9737b" ${S}/>
+    <path d="M13 36 Q32 46 51 36" fill="none" stroke="#f6e3b4" stroke-width="4"/>
+    <path d="M14 46 Q32 54 50 46" fill="none" stroke="#a9c2a6" stroke-width="3"/>
+    <circle cx="25" cy="31" r="3" fill="#fff" opacity=".75"/>`),
+  // 17 — Le stelle di Ceresole: luna e stelle sul lago
+  17: wrap(`<rect x="4" y="4" width="56" height="56" rx="12" fill="#2f4a3c"/>
     <path d="M24 12 a10 10 0 1 0 10 14 a8 8 0 1 1 -10 -14 z" fill="#ead7a4" ${S}/>
     <path d="M44 12 l2 5 l5 1 l-4 3 l1 5 l-4 -3 l-4 3 l1 -5 l-4 -3 l5 -1 z" fill="#fbf6ee" ${S}/>
     <circle cx="52" cy="30" r="1.8" fill="#fbf6ee"/><circle cx="38" cy="30" r="1.4" fill="#fbf6ee"/>

@@ -1,61 +1,34 @@
-// Livello 16 — Le stelle di Ceresole (finale). Notte stellata sul lago, noi due sdraiati sul prato visti da dietro.
+// Livello 17 — Le stelle di Ceresole (finale). Notte stellata sul lago, noi due sdraiati sul prato visti da dietro.
 // Nel cielo è nascosta una costellazione, ma le sue stelle sono uguali a tutte le altre.
 // Ogni stella cadente presa al volo disegna qualche pezzo della figura (in ordine casuale):
 // lui la indovina guardandola comparire. Quando è tutta disegnata compare il suo nome.
-// Quattro costellazioni: un cuore, la nostra 500, il Nivolet, le nostre iniziali.
+// Tre costellazioni: un cuore, un albero di Natale, un fiocco di neve.
 import { Level } from "./base.js";
 import { el, esc, pick } from "../js/ui.js";
 import { PAL } from "../js/characters.js";
 
-// lettere in "font a tratti": ogni lettera è una lista di tratti, ogni tratto una lista di punti (0..1, y verso il basso)
-const FONT = {
-  A: [[[0, 1], [0.5, 0], [1, 1]], [[0.25, 0.55], [0.75, 0.55]]],
-  B: [[[0, 1], [0, 0], [0.65, 0], [0.88, 0.14], [0.85, 0.36], [0.6, 0.5], [0, 0.5]], [[0.6, 0.5], [0.92, 0.66], [0.9, 0.88], [0.65, 1], [0, 1]]],
-  C: [[[0.92, 0.15], [0.6, 0], [0.22, 0.06], [0, 0.42], [0.08, 0.8], [0.4, 1], [0.75, 0.98], [0.95, 0.84]]],
-  D: [[[0, 0], [0, 1], [0.55, 1], [0.92, 0.7], [0.92, 0.3], [0.55, 0], [0, 0]]],
-  E: [[[0.9, 0], [0, 0], [0, 1], [0.9, 1]], [[0, 0.5], [0.7, 0.5]]],
-  F: [[[0.9, 0], [0, 0], [0, 1]], [[0, 0.5], [0.7, 0.5]]],
-  G: [[[0.92, 0.15], [0.6, 0], [0.22, 0.06], [0, 0.42], [0.08, 0.8], [0.4, 1], [0.75, 0.98], [0.95, 0.78], [0.95, 0.55], [0.55, 0.55]]],
-  H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 0.5], [1, 0.5]]],
-  I: [[[0.5, 0], [0.5, 1]]],
-  J: [[[0.8, 0], [0.8, 0.75], [0.55, 1], [0.25, 1], [0.05, 0.8]]],
-  K: [[[0, 0], [0, 1]], [[0.9, 0], [0, 0.55]], [[0.3, 0.4], [0.9, 1]]],
-  L: [[[0, 0], [0, 1], [0.85, 1]]],
-  M: [[[0, 1], [0, 0], [0.5, 0.55], [1, 0], [1, 1]]],
-  N: [[[0, 1], [0, 0], [1, 1], [1, 0]]],
-  O: [[[0.5, 0], [0.1, 0.2], [0, 0.5], [0.1, 0.8], [0.5, 1], [0.9, 0.8], [1, 0.5], [0.9, 0.2], [0.5, 0]]],
-  P: [[[0, 1], [0, 0], [0.65, 0], [0.9, 0.2], [0.65, 0.45], [0, 0.45]]],
-  Q: [[[0.5, 0], [0.1, 0.2], [0, 0.5], [0.1, 0.8], [0.5, 1], [0.9, 0.8], [1, 0.5], [0.9, 0.2], [0.5, 0]], [[0.6, 0.7], [1, 1]]],
-  R: [[[0, 1], [0, 0], [0.65, 0], [0.9, 0.2], [0.65, 0.45], [0, 0.45]], [[0.4, 0.45], [0.9, 1]]],
-  S: [[[0.9, 0.1], [0.55, 0], [0.15, 0.08], [0.1, 0.35], [0.85, 0.6], [0.9, 0.88], [0.45, 1], [0.05, 0.9]]],
-  T: [[[0, 0], [1, 0]], [[0.5, 0], [0.5, 1]]],
-  U: [[[0, 0], [0, 0.75], [0.3, 1], [0.7, 1], [1, 0.75], [1, 0]]],
-  V: [[[0, 0], [0.5, 1], [1, 0]]],
-  W: [[[0, 0], [0.25, 1], [0.5, 0.45], [0.75, 1], [1, 0]]],
-  X: [[[0, 0], [1, 1]], [[1, 0], [0, 1]]],
-  Y: [[[0, 0], [0.5, 0.5], [1, 0]], [[0.5, 0.5], [0.5, 1]]],
-  Z: [[[0, 0], [1, 0], [0, 1], [1, 1]]],
-  "+": [[[0.5, 0.2], [0.5, 0.8]], [[0.2, 0.5], [0.8, 0.5]]],
-};
 const HEART = [[[0.5, 0.28], [0.36, 0.07], [0.13, 0.04], [0, 0.3], [0.14, 0.62], [0.5, 1], [0.86, 0.62], [1, 0.3], [0.87, 0.04], [0.64, 0.07], [0.5, 0.28]]];
 
 const place = (strokes, x, y, w, h) => strokes.map((st) => st.map(([a, b]) => [x + a * w, y + b * h]));
-/** cerchio/ellisse come polilinea (coordinate già nel viewBox) */
-const ring = (cx, cy, rx, ry, n = 10) => [Array.from({ length: n + 1 }, (_, i) => [cx + rx * Math.cos((i / n) * 2 * Math.PI), cy + ry * Math.sin((i / n) * 2 * Math.PI)])];
 
-// la Fiat 500 di lato (muso a destra)
-const CAR = [
-  [[0.12, 0.78], [0.04, 0.76], [0.02, 0.55], [0.12, 0.45], [0.25, 0.42], [0.33, 0.12], [0.45, 0.02], [0.62, 0.02], [0.74, 0.12], [0.84, 0.4], [0.96, 0.48], [0.99, 0.7], [0.96, 0.78], [0.87, 0.78]],
-  [[0.32, 0.78], [0.67, 0.78]],
-  [[0.37, 0.4], [0.42, 0.15], [0.52, 0.12], [0.52, 0.4], [0.37, 0.4]],
-  [[0.56, 0.4], [0.56, 0.12], [0.64, 0.14], [0.72, 0.4], [0.56, 0.4]],
+// l'albero di Natale: tre piani di rami, il tronco e la stella in punta
+const TREE = [
+  [[0.5, 0.1], [0.3, 0.36], [0.4, 0.36], [0.18, 0.62], [0.32, 0.62], [0.04, 0.88], [0.96, 0.88], [0.68, 0.62], [0.82, 0.62], [0.6, 0.36], [0.7, 0.36], [0.5, 0.1]],
+  [[0.42, 0.88], [0.42, 1], [0.58, 1], [0.58, 0.88]],
+  [[0.5, -0.04], [0.5, 0.06]], [[0.45, 0.01], [0.55, 0.01]],
 ];
-// il Nivolet: le cime, la neve, i tornanti e i due laghi
-const MOUNT = [
-  [[0, 0.62], [0.18, 0.28], [0.3, 0.42], [0.5, 0], [0.66, 0.3], [0.78, 0.18], [1, 0.62]],
-  [[0.42, 0.16], [0.46, 0.2], [0.5, 0.13], [0.54, 0.21], [0.58, 0.16]],
-  [[0.6, 0.6], [0.44, 0.52], [0.58, 0.44], [0.46, 0.36], [0.53, 0.28]],
-];
+/** fiocco di neve: sei bracci (tre diametri) e una "V" su ogni braccio */
+function snowflake(cx, cy, r) {
+  const pt = (a, d) => [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+  const out = [];
+  for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 3; out.push([pt(a, r), pt(a + Math.PI, r)]); }
+  for (let k = 0; k < 6; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 3, [px, py] = pt(a, r * 0.58);
+    const arm = (da) => [px + Math.cos(a + da) * r * 0.3, py + Math.sin(a + da) * r * 0.3];
+    out.push([arm(-0.8), [px, py], arm(0.8)]);
+  }
+  return out;
+}
 
 
 const REVEAL = 0.25;     // quota di tratti svelati da ogni stella cadente
@@ -75,6 +48,8 @@ const CSS = `
 @keyframes st-draw { from { opacity:0; stroke-width:6; } }
 .st-cons.done .st-line { stroke:#ffe9a8; animation: st-done 1s ease-out; }
 .st-cons.heart.done .st-line { stroke:#ff9ac8; filter: drop-shadow(0 0 5px #ff5a9f); }
+.st-cons.tree.done .st-line { stroke:#b8f0c4; filter: drop-shadow(0 0 5px #5fd08a); }
+.st-cons.snow.done .st-line { stroke:#dff3ff; filter: drop-shadow(0 0 5px #8fd3ff); }
 @keyframes st-done { 0% { stroke-width:6; } 100% { stroke-width:2.2; } }
 .st-cons { transition: transform 1.4s cubic-bezier(.4,0,.2,1), opacity 1s; transform-box: view-box; transform-origin: 0 0; }
 .st-star, .st-decoy { fill:#fff; transition: fill .4s; }
@@ -91,17 +66,11 @@ export default class Stelle extends Level {
   build() {
     const cfg = this.ctx.content.stelle || {};
     this.cfg = cfg;
-    const ini = (this.ctx.level.initials || ["B", "G"]).map((c) => String(c || "?").toUpperCase()[0]);
-    const g = (c) => FONT[c] || FONT.O;
-    // quattro costellazioni (coordinate nel viewBox 360×640, cielo tra y 60 e 290)
+    // tre costellazioni (coordinate nel viewBox 360×640, cielo tra y 60 e 290)
     this.cons = [
       { name: "heart", strokes: place(HEART, 100, 90, 160, 150) },
-      { name: "car", strokes: [...place(CAR, 50, 120, 260, 140), ...ring(50 + 0.22 * 260, 120 + 0.8 * 140, 24, 24), ...ring(50 + 0.77 * 260, 120 + 0.8 * 140, 24, 24)] },
-      { name: "mount", strokes: [...place(MOUNT, 40, 80, 280, 170), ...ring(40 + 0.3 * 280, 80 + 0.82 * 170, 36, 9), ...ring(40 + 0.72 * 280, 80 + 0.86 * 170, 30, 8)] },
-      {
-        name: "ini",
-        strokes: [...place(g(ini[0]), 40, 110, 100, 150), ...place(FONT["+"], 152, 155, 56, 56), ...place(g(ini[1]), 220, 110, 100, 150)],
-      },
+      { name: "tree", strokes: place(TREE, 95, 76, 170, 205) },
+      { name: "snow", strokes: snowflake(180, 178, 100) },
     ];
     this.ci = 0;
     this.done = false;
@@ -255,7 +224,7 @@ export default class Stelle extends Level {
       // la costellazione si fa piccola e va in fila in cima al cielo (la luna resta a destra)
       if (!last) {
         const bb = c.g.getBBox(), s = 0.2;
-        const tx = 24 + this.ci * 62, ty = 22;
+        const tx = 28 + this.ci * 64, ty = 22;
         c.g.style.transform = `translate(${(tx - bb.x * s).toFixed(1)}px, ${(ty - bb.y * s).toFixed(1)}px) scale(${s})`;
       }
     }, 2200);
