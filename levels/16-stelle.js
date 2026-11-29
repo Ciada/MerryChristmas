@@ -1,9 +1,8 @@
 // Livello 16 — Le stelle di Ceresole (finale). Notte stellata sul lago, noi due sdraiati sul prato visti da dietro.
-// Lui unisce le stelle trascinando il dito dall'una all'altra: prima un cuore, poi le nostre iniziali.
-// La forma si vede solo per un attimo all'inizio (poi va ricordata); brilla solo la stella da cui parte ogni tratto.
-// In cielo ci sono anche stelle "sbagliate": passarci sopra a metà tratto lo spezza e lo si ricomincia.
-// Se ci si blocca, dopo qualche secondo la forma ricompare e la stella giusta luccica.
-// Ogni tanto passa una stella cadente: toccandola si esprime un desiderio. Servono 3 desideri per il finale.
+// Nel cielo è nascosta una costellazione, ma le sue stelle sono uguali a tutte le altre.
+// Ogni stella cadente presa al volo disegna qualche pezzo della figura (in ordine casuale).
+// Lui deve indovinare cos'è e scriverlo: nessun suggerimento, nessuna risposta tra cui scegliere.
+// Quattro costellazioni: un cuore, la nostra 500, il Nivolet, le nostre iniziali.
 import { Level } from "./base.js";
 import { el, esc, pick } from "../js/ui.js";
 import { PAL } from "../js/characters.js";
@@ -41,11 +40,48 @@ const FONT = {
 const HEART = [[[0.5, 0.28], [0.36, 0.07], [0.13, 0.04], [0, 0.3], [0.14, 0.62], [0.5, 1], [0.86, 0.62], [1, 0.3], [0.87, 0.04], [0.64, 0.07], [0.5, 0.28]]];
 
 const place = (strokes, x, y, w, h) => strokes.map((st) => st.map(([a, b]) => [x + a * w, y + b * h]));
+/** cerchio/ellisse come polilinea (coordinate già nel viewBox) */
+const ring = (cx, cy, rx, ry, n = 10) => [Array.from({ length: n + 1 }, (_, i) => [cx + rx * Math.cos((i / n) * 2 * Math.PI), cy + ry * Math.sin((i / n) * 2 * Math.PI)])];
 
-const NEAR = 30;        // raggio (px sullo schermo) per "toccare" una stella
-const NEAR_DECOY = 15;  // raggio per inciampare in una stella sbagliata (più piccolo: deve essere giusto)
-const WISHES = 3;       // stelle cadenti da prendere
-const HINT_AFTER = 6000; // ms senza progressi prima dell'aiuto
+// la Fiat 500 di lato (muso a destra)
+const CAR = [
+  [[0.12, 0.78], [0.04, 0.76], [0.02, 0.55], [0.12, 0.45], [0.25, 0.42], [0.33, 0.12], [0.45, 0.02], [0.62, 0.02], [0.74, 0.12], [0.84, 0.4], [0.96, 0.48], [0.99, 0.7], [0.96, 0.78], [0.87, 0.78]],
+  [[0.32, 0.78], [0.67, 0.78]],
+  [[0.37, 0.4], [0.42, 0.15], [0.52, 0.12], [0.52, 0.4], [0.37, 0.4]],
+  [[0.56, 0.4], [0.56, 0.12], [0.64, 0.14], [0.72, 0.4], [0.56, 0.4]],
+];
+// il Nivolet: le cime, la neve, i tornanti e i due laghi
+const MOUNT = [
+  [[0, 0.62], [0.18, 0.28], [0.3, 0.42], [0.5, 0], [0.66, 0.3], [0.78, 0.18], [1, 0.62]],
+  [[0.42, 0.16], [0.46, 0.2], [0.5, 0.13], [0.54, 0.21], [0.58, 0.16]],
+  [[0.6, 0.6], [0.44, 0.52], [0.58, 0.44], [0.46, 0.36], [0.53, 0.28]],
+];
+
+// risposta normalizzata: minuscole, senza accenti né punteggiatura (anche in cirillico)
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ё/g, "е")
+  .replace(/[^a-z0-9а-я+&]+/g, " ").trim();
+const lev = (a, b) => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+/** la risposta va bene se contiene una delle parole giuste (con un errore di battitura concesso sulle parole lunghe) */
+function matches(answer, accepted) {
+  const a = norm(answer);
+  if (!a) return false;
+  const words = a.split(" "), joined = a.replace(/ /g, "");
+  return accepted.some((acc) => {
+    const t = norm(acc);
+    if (!t) return false;
+    if (t.includes(" ") || t.length <= 3) return a === t || joined === t.replace(/ /g, "") || ` ${a} `.includes(` ${t} `);
+    return words.some((w) => w === t || (w.length >= 4 && lev(w, t) <= (t.length >= 7 ? 2 : 1)));
+  });
+}
+
+const REVEAL = 0.2;      // quota di tratti svelati da ogni stella cadente
+const GIVE_UP = 4;       // risposte sbagliate a figura completa prima che Giada la sveli
 
 const CSS = `
 .st-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
@@ -58,25 +94,22 @@ const CSS = `
 .st-svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .st-bg circle { animation: st-tw 3s ease-in-out infinite; }
 @keyframes st-tw { 50% { opacity:.25; } }
-.st-line { stroke:#fff6d6; stroke-width:2.2; stroke-linecap:round; filter: drop-shadow(0 0 4px #e6cc8a); }
+.st-line { stroke:#fff6d6; stroke-width:2.2; stroke-linecap:round; filter: drop-shadow(0 0 4px #e6cc8a); animation: st-draw .7s ease-out; }
+@keyframes st-draw { from { opacity:0; stroke-width:6; } }
+.st-cons.done .st-line { stroke:#ffe9a8; animation: st-done 1s ease-out; }
 .st-cons.heart.done .st-line { stroke:#ff9ac8; filter: drop-shadow(0 0 5px #ff5a9f); }
-.st-cons.done .st-line { animation: st-line .8s ease-out; }
-@keyframes st-line { 0% { stroke-width:5; } 100% { stroke-width:2.2; } }
-.st-cons { transition: transform 1.4s cubic-bezier(.4,0,.2,1), opacity 1s; transform-box: view-box; }
-.st-rubber { stroke:rgba(255,246,214,.55); stroke-width:1.6; stroke-dasharray:4 5; stroke-linecap:round; }
-.st-star { fill:#fff; }
+@keyframes st-done { 0% { stroke-width:6; } 100% { stroke-width:2.2; } }
+.st-cons { transition: transform 1.4s cubic-bezier(.4,0,.2,1), opacity 1s; transform-box: view-box; transform-origin: 0 0; }
+.st-star, .st-decoy { fill:#fff; transition: fill .4s; }
 .st-star.lit { fill:#fff3b8; }
-.st-halo { fill:none; stroke:#e6cc8a; stroke-width:2; opacity:0; }
-.st-halo.next { opacity:1; animation: st-halo 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes st-halo { 0%,100% { transform: scale(.7); opacity:1; } 50% { transform: scale(1.4); opacity:.3; } }
-.st-ghost { opacity:0; transition: opacity .8s ease; pointer-events:none; }
-.st-ghost.show { opacity:1; }
-.st-ghost polyline { fill:none; stroke:rgba(230,204,138,.75); stroke-width:2; stroke-dasharray:3 6; stroke-linecap:round; stroke-linejoin:round; }
-.st-line.snap { animation: st-snap .5s ease-in forwards; }
-@keyframes st-snap { to { opacity:0; stroke:#ff8a8a; } }
-.st-decoy { fill:#fff; }
-.st-decoy.bad { fill:#ff9a9a; animation: st-bad .6s ease-out; }
-@keyframes st-bad { 50% { r: 6; } }
+.st-decoys { transition: opacity 1s; }
+.st-decoys.hide { opacity:0; }
+.st-guess { display:flex; gap:8px; width:100%; max-width:440px; }
+.st-guess input { flex:1; min-width:0; font:inherit; font-size:1.05rem; padding:10px 14px; border-radius:14px; border:2px solid rgba(158,42,58,.25); background:#fff; color:inherit; }
+.st-guess input:focus { outline:none; border-color:var(--red); }
+.st-guess input.no { animation: st-shake .4s; border-color:#e06a6a; }
+@keyframes st-shake { 25% { transform:translateX(-6px) } 75% { transform:translateX(6px) } }
+.st-guess button { flex:none; }
 .st-shoot { position:absolute; z-index:5; left:0; top:0; aspect-ratio:2/1; border:0; background:none; padding:0; cursor:pointer; }
 .st-shoot svg { width:100%; height:100%; overflow:visible; }
 .st-burst { position:absolute; z-index:6; pointer-events:none; font-size:1.6rem; transform:translate(-50%,-50%); animation: st-burst 1s ease-out forwards; }
@@ -89,83 +122,48 @@ export default class Stelle extends Level {
     this.cfg = cfg;
     const ini = (this.ctx.level.initials || ["B", "G"]).map((c) => String(c || "?").toUpperCase()[0]);
     const g = (c) => FONT[c] || FONT.O;
-    // due costellazioni: il cuore, poi le iniziali con il "+" in mezzo (coordinate nel viewBox 360×640)
+    const A = cfg.answers || {};
+    // quattro costellazioni (coordinate nel viewBox 360×640, cielo tra y 60 e 290)
     this.cons = [
-      { name: "heart", strokes: place(HEART, 95, 70, 170, 160) },
-      { name: "ini", strokes: [...place(g(ini[0]), 34, 120, 100, 150), ...place(FONT["+"], 150, 160, 60, 60), ...place(g(ini[1]), 226, 120, 100, 150)] },
+      { name: "heart", strokes: place(HEART, 100, 90, 160, 150), ok: A.heart || ["cuore"] },
+      { name: "car", strokes: [...place(CAR, 50, 120, 260, 140), ...ring(50 + 0.22 * 260, 120 + 0.8 * 140, 24, 24), ...ring(50 + 0.77 * 260, 120 + 0.8 * 140, 24, 24)], ok: A.car || ["500"] },
+      { name: "mount", strokes: [...place(MOUNT, 40, 80, 280, 170), ...ring(40 + 0.3 * 280, 80 + 0.82 * 170, 36, 9), ...ring(40 + 0.72 * 280, 80 + 0.86 * 170, 30, 8)], ok: A.mount || ["montagna"] },
+      {
+        name: "ini",
+        strokes: [...place(g(ini[0]), 40, 110, 100, 150), ...place(FONT["+"], 152, 155, 56, 56), ...place(g(ini[1]), 220, 110, 100, 150)],
+        ok: [...(A.ini || []), ini.join(""), ini.join(" "), `${ini[0]}+${ini[1]}`, `${ini[0]} + ${ini[1]}`, ini.slice().reverse().join("")],
+      },
     ];
-    this.ci = 0; this.si = 0; this.pi = 0;
+    this.ci = 0;
     this.done = false;
-    this.wishes = 0;
-    this.lastProgress = performance.now();
+    this.caught = 0;
+    this.totalCaught = 0;
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
-    const wrap = el(`<div class="st-wrap"><div class="st-say"></div><div class="st-scene">${this.sceneSVG()}</div></div>`);
+    const wrap = el(`<div class="st-wrap"><div class="st-say"></div><div class="st-scene">${this.sceneSVG()}</div>
+      <form class="st-guess" autocomplete="off"><input type="text" enterkeyhint="send" placeholder="${esc(cfg.placeholder || "Cos'è?")}" aria-label="${esc(cfg.placeholder || "Cos'è?")}">
+      <button class="btn" type="submit">${esc(cfg.guessButton || "Indovina")}</button></form></div>`);
     this.stage.appendChild(wrap);
     this.sayBox = wrap.querySelector(".st-say");
     this.scene = wrap.querySelector(".st-scene");
     this.svg = wrap.querySelector(".st-svg");
     this.layer = this.svg.querySelector(".st-layer");
-    this.rubber = this.svg.querySelector(".st-rubber");
+    this.form = wrap.querySelector(".st-guess");
+    this.input = this.form.querySelector("input");
+    this.listen(this.form, "submit", (e) => { e.preventDefault(); this.guess(this.input.value); });
     this.showCons(0);
-
-    let down = false;
-    const handle = (e) => {
-      if (this.done || this.busy) return;
-      const p = this.toSvg(e);
-      this.pointer = p;
-      this.tryReach(p);
-      this.updateRubber();
-    };
-    this.listen(this.scene, "pointerdown", (e) => { down = true; try { this.scene.setPointerCapture(e.pointerId); } catch {} handle(e); });
-    this.listen(this.scene, "pointermove", (e) => { if (down) handle(e); });
-    const up = () => { down = false; this.pointer = null; this.updateRubber(); };
-    this.listen(this.scene, "pointerup", up);
-    this.listen(this.scene, "pointercancel", up);
-    this.phase = this.cfg.heartName || "Il cuore";
     this.updateHud();
-    // aiuto se ci si blocca
-    this.interval(() => {
-      if (this.busy || this.done || performance.now() - this.lastProgress < HINT_AFTER) return;
-      this.lastProgress = performance.now();
-      this.hint();
-    }, 1000);
   }
 
   start() {
     this.say(this.cfg.start);
-    this.preview(() => { this.busy = false; this.lastProgress = performance.now(); });
-    this.scheduleShooting(5000);
+    this.scheduleShooting(2200);
   }
 
-  updateHud() { this.hud(`✨ ${this.phase} · ${(this.cfg.wishesLabel || "desideri {n}/{t}").replace("{n}", this.wishes).replace("{t}", WISHES)}`); }
-
-  /** la forma della costellazione compare per un attimo, poi va ricordata */
-  preview(then, ms = 2600) {
-    const gh = this.current().ghost;
-    this.busy = true;
-    gh.classList.add("show");
-    this.timeout(() => { gh.classList.remove("show"); }, ms);
-    this.timeout(() => then?.(), ms + 300);
-  }
-
-  /** aiuto: la forma ricompare un attimo e la prossima stella luccica */
-  hint() {
-    const gh = this.current().ghost;
-    gh.classList.add("show");
-    this.hintOn = true;
-    this.markNext();
-    this.say(this.cfg.hint || "Guarda bene: la prossima è quella che luccica.");
-    this.timeout(() => gh.classList.remove("show"), 1400);
+  updateHud() {
+    this.hud(`✨ ${(this.cfg.roundLabel || "Costellazione {n}/{t}").replace("{n}", Math.min(this.ci + 1, this.cons.length)).replace("{t}", this.cons.length)} · 🌠 ${this.totalCaught}`);
   }
   say(t) { this.sayBox.innerHTML = t ? `<span>${esc(t)}</span>` : ""; }
-
-  toSvg(e) {
-    const pt = this.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    return pt.matrixTransform(this.svg.getScreenCTM().inverse());
-  }
-  /** px sullo schermo per unità del viewBox */
-  unit() { const m = this.svg.getScreenCTM(); return m ? m.a : 1; }
 
   // ---------- scena ----------
   sceneSVG() {
@@ -207,6 +205,7 @@ export default class Stelle extends Level {
     </svg>`;
   }
 
+  /** la costellazione: le sue stelle si confondono con quelle "finte"; i tratti sono nascosti */
   showCons(i) {
     const c = this.cons[i];
     const NS = "http://www.w3.org/2000/svg";
@@ -214,207 +213,158 @@ export default class Stelle extends Level {
     g.setAttribute("class", `st-cons ${c.name}`);
     const lines = document.createElementNS(NS, "g");
     g.appendChild(lines);
-    // stelle (senza doppioni nella stessa posizione)
     const seen = new Map();
-    c.stars = c.strokes.map((st) => st.map(([x, y]) => {
+    const star = (x, y) => {
       const k = `${x.toFixed(1)},${y.toFixed(1)}`;
       if (!seen.has(k)) {
-        const s = document.createElementNS(NS, "g");
-        s.innerHTML = `<circle class="st-halo" cx="${x}" cy="${y}" r="9"/><circle class="st-star" cx="${x}" cy="${y}" r="3.4"/>`;
+        const s = document.createElementNS(NS, "circle");
+        s.setAttribute("class", "st-star"); s.setAttribute("cx", x); s.setAttribute("cy", y); s.setAttribute("r", 3.2);
         g.appendChild(s);
         seen.set(k, s);
       }
       return { x, y, el: seen.get(k) };
-    }));
-    // la forma "fantasma" (per l'anteprima e per l'aiuto)
-    const ghost = document.createElementNS(NS, "g");
-    ghost.setAttribute("class", "st-ghost");
-    ghost.innerHTML = c.strokes.map((st) => `<polyline points="${st.map(([x, y]) => `${x},${y}`).join(" ")}"/>`).join("");
-    g.insertBefore(ghost, lines);
-    // stelle sbagliate sparse in cielo, uguali a quelle vere
+    };
+    // tutti i segmenti della figura, in ordine casuale: le stelle cadenti li svelano a gruppi
+    c.segs = [];
+    c.strokes.forEach((st) => st.forEach((p, k) => { if (k) c.segs.push([star(...st[k - 1]), star(...p)]); }));
+    if (c.strokes.some((st) => st.length === 1)) c.strokes.filter((st) => st.length === 1).forEach((st) => star(...st[0]));
+    for (let k = c.segs.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [c.segs[k], c.segs[j]] = [c.segs[j], c.segs[k]]; }
+    c.shown = 0;
+    c.wrong = 0;
+    // stelle "finte" sparse in cielo, uguali a quelle vere
     this.layer.querySelector(".st-decoys")?.remove();
     const dg = document.createElementNS(NS, "g");
     dg.setAttribute("class", "st-decoys");
-    const real = c.strokes.flat();
-    this.decoys = [];
-    let seed = 7 + i * 31;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let k = 0; k < 400 && this.decoys.length < 22; k++) {
-      const x = 18 + rnd() * 324, y = 40 + rnd() * 245; // solo nel cielo, sopra le montagne
-      if (real.some(([a, b]) => Math.hypot(a - x, b - y) < 24)) continue;
-      if (this.decoys.some((d) => Math.hypot(d.x - x, d.y - y) < 26)) continue;
-      const el2 = document.createElementNS(NS, "circle");
-      el2.setAttribute("class", "st-decoy"); el2.setAttribute("cx", x); el2.setAttribute("cy", y); el2.setAttribute("r", 3.2);
-      dg.appendChild(el2);
-      this.decoys.push({ x, y, el: el2 });
+    const real = [...seen.values()].map((s) => [+s.getAttribute("cx"), +s.getAttribute("cy")]);
+    let n = 0;
+    for (let k = 0; k < 600 && n < 26; k++) {
+      const x = 16 + Math.random() * 328, y = 66 + Math.random() * 222; // nel cielo, sopra le montagne
+      if (real.some(([a, b]) => Math.hypot(a - x, b - y) < 16)) continue;
+      if ([...dg.children].some((d) => Math.hypot(d.cx.baseVal.value - x, d.cy.baseVal.value - y) < 24)) continue;
+      const d = document.createElementNS(NS, "circle");
+      d.setAttribute("class", "st-decoy"); d.setAttribute("cx", x); d.setAttribute("cy", y); d.setAttribute("r", 3.2);
+      dg.appendChild(d); n++;
     }
     this.layer.insertBefore(dg, this.layer.firstChild);
-    c.g = g; c.lines = lines; c.ghost = ghost;
+    c.g = g; c.lines = lines;
     this.layer.appendChild(g);
-    this.ci = i; this.si = 0; this.pi = 0;
-    this.markNext();
+    this.ci = i;
+    this.busy = false;
+    this.input.value = "";
+    this.updateHud();
   }
 
   current() { return this.cons[this.ci]; }
-  nextStar() { const c = this.current(); return c.stars[this.si]?.[this.pi]; }
-  prevStar() { const c = this.current(); return this.pi > 0 ? c.stars[this.si][this.pi - 1] : null; }
 
-  /** luccica solo la stella da cui parte un tratto (o quella giusta, se è stato chiesto aiuto) */
-  markNext() {
-    this.layer.querySelectorAll(".st-halo.next").forEach((h) => h.classList.remove("next"));
-    const n = this.nextStar();
-    if (n && (this.pi === 0 || this.hintOn)) n.el.querySelector(".st-halo").classList.add("next");
-  }
-
-  /** passando su una stella sbagliata a metà tratto, il tratto si spezza e si ricomincia */
-  breakStroke(d) {
-    const c = this.current(), st = c.stars[this.si];
-    d.el.classList.remove("bad"); void d.el.getBBox(); d.el.classList.add("bad");
-    const drawn = this.pi > 1 ? [...c.lines.querySelectorAll(".st-line:not(.snap)")].slice(-(this.pi - 1)) : [];
-    drawn.forEach((l) => { l.classList.add("snap"); this.timeout(() => l.remove(), 520); });
-    for (let k = 0; k < this.pi; k++) {
-      // spegne le stelle del tratto, tranne quelle già usate da tratti finiti
-      const s0 = st[k];
-      const usedBefore = c.stars.slice(0, this.si).some((t) => t.some((q) => q.el === s0.el));
-      if (!usedBefore) s0.el.querySelector(".st-star").classList.remove("lit");
-    }
-    this.pi = 0;
-    this.ctx.sfx.wrong();
-    this.say(pick(this.cfg.wrong || ["Quella non c'entra! Ricomincia il tratto."]));
-    this.markNext();
-    this.updateRubber();
-  }
-
-  tryReach(p) {
-    // si possono raggiungere più stelle in un solo gesto, una dopo l'altra
-    for (let guard = 0; guard < 4; guard++) {
-      const n = this.nextStar();
-      if (!n) return;
-      const d = Math.hypot(p.x - n.x, p.y - n.y) * this.unit();
-      if (d > NEAR) {
-        // a metà tratto, passare su una stella sbagliata lo spezza
-        if (this.pi > 0) {
-          const bad = this.decoys.find((q) => Math.hypot(p.x - q.x, p.y - q.y) * this.unit() < NEAR_DECOY);
-          if (bad) this.breakStroke(bad);
-        }
-        return;
-      }
-      this.lastProgress = performance.now();
-      this.hintOn = false;
-      const prev = this.prevStar();
-      if (prev) this.addLine(prev, n);
-      n.el.querySelector(".st-star").classList.add("lit");
-      this.ctx.sfx.note(660 + (this.pi % 6) * 110, 0.25, 0.05, "sine");
-      this.pi++;
-      const st = this.current().stars[this.si];
-      if (this.pi >= st.length) { this.si++; this.pi = 0; }
-      if (this.si >= this.current().stars.length) { this.markNext(); return this.consDone(); }
-      this.markNext();
-    }
-  }
-
-  addLine(a, b) {
+  addLine([a, b]) {
     const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
     l.setAttribute("class", "st-line");
     l.setAttribute("x1", a.x); l.setAttribute("y1", a.y); l.setAttribute("x2", b.x); l.setAttribute("y2", b.y);
     this.current().lines.appendChild(l);
+    a.el.classList.add("lit"); b.el.classList.add("lit");
   }
 
-  updateRubber() {
-    const prev = this.prevStar();
-    if (!this.pointer || !prev || this.busy || this.done) { this.rubber.setAttribute("visibility", "hidden"); return; }
-    this.rubber.setAttribute("visibility", "visible");
-    this.rubber.setAttribute("x1", prev.x); this.rubber.setAttribute("y1", prev.y);
-    this.rubber.setAttribute("x2", this.pointer.x); this.rubber.setAttribute("y2", this.pointer.y);
-  }
-
-  consDone() {
+  /** una stella cadente presa: compare un altro pezzo della figura */
+  reveal() {
     const c = this.current();
-    c.g.classList.add("done");
-    this.busy = true;
-    this.hintOn = false;
-    this.updateRubber();
+    const k = Math.max(1, Math.ceil(c.segs.length * REVEAL));
+    const to = Math.min(c.segs.length, c.shown + k);
+    for (let j = c.shown; j < to; j++) this.timeout(() => this.addLine(c.segs[j]), (j - c.shown) * 90);
+    c.shown = to;
     this.ctx.sfx.chime();
-    if (this.ci === 0) {
-      this.say(this.cfg.heartDone);
-      this.phase = this.cfg.initialsName || "Le iniziali";
-      this.updateHud();
-      this.timeout(() => {
-        // il cuore si fa piccolo e sale in cima al cielo; poi arrivano le iniziali
-        c.g.style.transform = "translate(126px, 4px) scale(.3)";
-        this.say(this.cfg.initials);
-      }, 1700);
-      this.timeout(() => { this.showCons(1); this.preview(() => { this.busy = false; this.lastProgress = performance.now(); }); }, 2900);
-    } else {
+    if (c.shown >= c.segs.length) this.say(this.cfg.allShown || "Ecco tutta la figura… cos'è?");
+    else this.say(pick(this.cfg.more || ["Un pezzo in più… cos'è?"]));
+  }
+
+  guess(text) {
+    if (this.busy || this.done || !norm(text)) return;
+    const c = this.current();
+    if (matches(text, c.ok)) return this.solved(false);
+    this.ctx.sfx.wrong();
+    this.input.classList.remove("no"); void this.input.offsetWidth; this.input.classList.add("no");
+    this.input.select();
+    if (c.shown >= c.segs.length && ++c.wrong >= GIVE_UP) return this.solved(true);
+    this.say(pick(this.cfg.wrong || ["No… guarda meglio!"]));
+  }
+
+  /** indovinata (o svelata da Giada dopo troppi tentativi): si accende tutta, poi sale in cima al cielo */
+  solved(gaveUp) {
+    const c = this.current();
+    this.busy = true;
+    for (let j = c.shown; j < c.segs.length; j++) this.addLine(c.segs[j]);
+    const used = this.caught;
+    c.shown = c.segs.length;
+    c.g.classList.add("done");
+    this.layer.querySelector(".st-decoys")?.classList.add("hide");
+    this.input.blur();
+    this.ctx.sfx.good?.();
+    this.ctx.sfx.chime();
+    const right = (this.cfg.right || {})[c.name] || "Esatto!";
+    const how = gaveUp ? (this.cfg.gaveUp || "Era questa! ") : used <= 1 ? (this.cfg.fast || "Al primo colpo! ") : "";
+    this.say(`${how}${right}`);
+    this.caught = 0;
+    const last = this.ci >= this.cons.length - 1;
+    this.timeout(() => {
+      // la costellazione si fa piccola e va in fila in cima al cielo (la luna resta a destra)
+      if (!last) {
+        const bb = c.g.getBBox(), s = 0.2;
+        const tx = 24 + this.ci * 62, ty = 22;
+        c.g.style.transform = `translate(${(tx - bb.x * s).toFixed(1)}px, ${(ty - bb.y * s).toFixed(1)}px) scale(${s})`;
+      }
+    }, 2200);
+    this.timeout(() => {
+      if (!last) { this.showCons(this.ci + 1); this.say(pick(this.cfg.next || ["Un'altra costellazione…"])); return; }
       this.done = true;
-      this.layer.querySelector(".st-decoys")?.classList.add("st-ghost");
-      this.say(this.cfg.initialsDone);
-      this.phase = this.cfg.skyName || "Il cielo di Ceresole";
-      this.updateHud();
-      this.timeout(() => this.checkEnd(), 2000);
-    }
+      this.say(this.cfg.allDone || "Tutto il nostro anno, scritto nel cielo ✨");
+      this.timeout(() => this.onWin(), 2600);
+    }, 3600);
   }
 
-  /** finale: costellazioni fatte e 3 desideri espressi; se mancano desideri, le stelle cadenti passano più spesso */
-  checkEnd() {
-    if (!this.done || this.ended) return;
-    if (this.wishes >= WISHES) {
-      this.ended = true;
-      this.ctx.sfx.chime();
-      this.say(this.cfg.allWishes || "Tutti i desideri espressi ✨");
-      this.timeout(() => this.onWin(), 1600);
-      return;
-    }
-    const left = WISHES - this.wishes;
-    this.say((this.cfg.needWishes || "Mancano {n} desideri: prendi le stelle cadenti! 🌠").replace("{n}", left));
-    this.scheduleShooting(1200);
-  }
-
-  /** stelle cadenti: passano ogni tanto durante il gioco, più spesso alla fine */
+  /** stelle cadenti: passano spesso finché c'è qualcosa da svelare */
   scheduleShooting(ms) {
     clearTimeout(this._shootT);
     this._shootT = this.timeout(() => {
-      if (this.ended) return;
-      if (this.wishes < WISHES) this.shootingStar();
-      this.scheduleShooting(this.done ? 2600 + Math.random() * 1200 : 7000 + Math.random() * 5000);
+      if (this.done) return;
+      const c = this.current();
+      if (!this.busy && c.shown < c.segs.length) this.shootingStar();
+      this.scheduleShooting(2600 + Math.random() * 1600);
     }, ms);
   }
 
   shootingStar() {
     if (this.scene.querySelector(".st-shoot")) return;
     const fromRight = Math.random() < 0.5;
-    const b = el(`<button class="st-shoot" aria-label="Stella cadente">
+    const b = el(`<button class="st-shoot" type="button" aria-label="Stella cadente">
       <svg viewBox="0 0 120 60"><defs><linearGradient id="st-tail" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff6d6"/></linearGradient></defs>
       <path d="M110 4 L18 48" stroke="url(#st-tail)" stroke-width="4" stroke-linecap="round"/>
       <circle cx="16" cy="49" r="6" fill="#fff"/><circle cx="16" cy="49" r="13" fill="#fff6d6" opacity=".35"/></svg></button>`);
     b.style.width = `${Math.min(130, this.scene.clientWidth * 0.34)}px`;
     if (!fromRight) b.querySelector("svg").style.transform = "scaleX(-1)";
     b.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); // non chiude la tastiera
       e.stopPropagation();
+      if (this.busy || this.done) return;
       const s = this.scene.getBoundingClientRect(), r = b.getBoundingClientRect();
       const x = r.left + r.width * (fromRight ? 0.15 : 0.85) - s.left, y = r.top + r.height * 0.8 - s.top;
       b.remove();
-      this.wishes++;
+      this.caught++; this.totalCaught++;
       this.updateHud();
-      this.ctx.sfx.chime();
-      this.say(pick(this.cfg.wish || ["Desiderio espresso ✨"]));
       const burst = el(`<div class="st-burst" style="left:${x}px;top:${y}px">✨</div>`);
       this.scene.appendChild(burst);
       this.timeout(() => burst.remove(), 1000);
-      if (this.done) this.timeout(() => this.checkEnd(), 900);
+      this.reveal();
     });
     this.scene.appendChild(b);
-    if (!this.done && this.wishes === 0) this.say(this.cfg.shooting);
     // attraversa il cielo in diagonale, veloce: va presa al volo
     const W = this.scene.clientWidth, H = this.scene.clientHeight, w = b.offsetWidth;
-    const y0 = H * (0.02 + Math.random() * 0.2), y1 = y0 + H * (0.22 + Math.random() * 0.12);
+    const y0 = H * (0.04 + Math.random() * 0.22), y1 = y0 + H * (0.18 + Math.random() * 0.12);
     const [x0, x1] = fromRight ? [W, -w] : [-w, W];
     const anim = b.animate([
       { transform: `translate(${x0}px, ${y0}px)`, opacity: 0 },
       { opacity: 1, offset: 0.12 },
       { opacity: 1, offset: 0.85 },
       { transform: `translate(${x1}px, ${y1}px)`, opacity: 0 },
-    ], { duration: this.done ? 2600 : 2100, easing: "linear" });
+    ], { duration: 2300, easing: "linear" });
     anim.onfinish = () => b.remove();
   }
 }

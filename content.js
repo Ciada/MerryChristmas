@@ -132,7 +132,7 @@ export const CONTENT = {
       id: 16,
       icon: "✨",
       title: "Le stelle di Ceresole",
-      intro: "Unisci le stelle. Segui il luccichio.",
+      intro: "Prendi le stelle cadenti e indovina la figura nel cielo.",
       memory: { photo: "assets/photos/ceresole.jpg", caption: "Le stelle sul lago di Ceresole." },
       initials: ["B", "G"],
     },
@@ -386,20 +386,30 @@ export const CONTENT = {
 
   // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).
   stelle: {
-    start: "Guarda bene la forma: tra un attimo sparisce! Poi unisci le stelle col dito ✨",
-    heartDone: "Un cuore nel cielo… ❤",
-    initials: "Ora le nostre iniziali. Memorizzale!",
-    initialsDone: "Siamo noi due, scritti nel cielo.",
-    shooting: "Una stella cadente! Prendila ed esprimi un desiderio 🌠",
-    wrong: ["Quella non c'entra! Ricomincia il tratto.", "Stella sbagliata… da capo!", "Ops, era un'altra stella!"],
-    hint: "Guarda bene: la prossima è quella che luccica.",
-    wish: ["Desiderio espresso ✨", "Un altro desiderio! 🌠", "Presa! Cosa hai desiderato?"],
-    needWishes: "Mancano {n} desideri: prendi le stelle cadenti! 🌠",
-    allWishes: "Tutti i desideri espressi… chissà se si avvereranno ✨",
-    wishesLabel: "desideri {n}/{t}",
-    heartName: "Il cuore",
-    initialsName: "Le iniziali",
-    skyName: "Il cielo",
+    start: "Nel cielo c'è una figura nascosta. Prendi le stelle cadenti e indovina cos'è! 🌠",
+    placeholder: "Cos'è?",
+    guessButton: "Indovina",
+    more: ["Un pezzo in più… cos'è?", "Si vede qualcosa… 👀", "Ancora un po'…"],
+    allShown: "Ecco tutta la figura… cos'è?",
+    wrong: ["No… guarda meglio!", "Acqua! 💧", "Mmh, no.", "Non proprio…"],
+    fast: "Al primo colpo! ",
+    gaveUp: "Era questa! ",
+    right: {
+      heart: "Un cuore ❤",
+      car: "La nostra 500 nera 🚗",
+      mount: "Il Nivolet, coi suoi tornanti ⛰",
+      ini: "Siamo noi due, scritti nel cielo.",
+    },
+    next: ["Un'altra figura nel cielo…", "E adesso?"],
+    allDone: "Tutto il nostro anno, scritto nel cielo ✨",
+    roundLabel: "Costellazione {n}/{t}",
+    // risposte accettate (basta che la risposta contenga una di queste parole; un errore di battitura è concesso)
+    answers: {
+      heart: ["cuore", "cuoricino", "cuoricini", "amore", "love", "heart", "сердце", "сердечко", "любовь"],
+      car: ["500", "cinquecento", "macchina", "macchinina", "auto", "automobile", "fiat", "car", "машина", "машинка", "фиат", "автомобиль"],
+      mount: ["montagna", "montagne", "monte", "monti", "nivolet", "colle", "vetta", "cima", "cime", "alpi", "tornanti", "mountain", "гора", "горы", "ниволе"],
+      ini: ["noi", "noi due", "iniziali", "le nostre iniziali", "мы", "инициалы", "мы вдвоём"],
+    },
   },
 
   // Livello 1
