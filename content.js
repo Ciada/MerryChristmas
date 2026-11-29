@@ -386,11 +386,11 @@ export const CONTENT = {
 
   // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).
   stelle: {
-    start: "Nel cielo c'è una figura nascosta. Prendi le stelle cadenti e indovina cos'è! 🌠",
-    placeholder: "Cos'è?",
+    start: "Nel cielo c'è una figura nascosta. Prendi le stelle cadenti 🌠",
+    placeholder: "La tua risposta",
     guessButton: "Indovina",
-    more: ["Un pezzo in più… cos'è?", "Si vede qualcosa… 👀", "Ancora un po'…"],
-    allShown: "Ecco tutta la figura… cos'è?",
+    more: ["Un pezzo in più…", "Si vede qualcosa… 👀", "Ancora un po'…"],
+    allShown: "Ecco tutta la figura!",
     wrong: ["No… guarda meglio!", "Acqua! 💧", "Mmh, no.", "Non proprio…"],
     fast: "Al primo colpo! ",
     gaveUp: "Era questa! ",

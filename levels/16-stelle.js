@@ -141,7 +141,7 @@ export default class Stelle extends Level {
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
     const wrap = el(`<div class="st-wrap"><div class="st-say"></div><div class="st-scene">${this.sceneSVG()}</div>
-      <form class="st-guess" autocomplete="off"><input type="text" enterkeyhint="send" placeholder="${esc(cfg.placeholder || "Cos'è?")}" aria-label="${esc(cfg.placeholder || "Cos'è?")}">
+      <form class="st-guess" autocomplete="off"><input type="text" enterkeyhint="send" placeholder="${esc(cfg.placeholder || "La tua risposta")}" aria-label="${esc(cfg.placeholder || "La tua risposta")}">
       <button class="btn" type="submit">${esc(cfg.guessButton || "Indovina")}</button></form></div>`);
     this.stage.appendChild(wrap);
     this.sayBox = wrap.querySelector(".st-say");
@@ -272,8 +272,8 @@ export default class Stelle extends Level {
     for (let j = c.shown; j < to; j++) this.timeout(() => this.addLine(c.segs[j]), (j - c.shown) * 90);
     c.shown = to;
     this.ctx.sfx.chime();
-    if (c.shown >= c.segs.length) this.say(this.cfg.allShown || "Ecco tutta la figura… cos'è?");
-    else this.say(pick(this.cfg.more || ["Un pezzo in più… cos'è?"]));
+    if (c.shown >= c.segs.length) this.say(this.cfg.allShown || "Ecco tutta la figura!");
+    else this.say(pick(this.cfg.more || ["Un pezzo in più…"]));
   }
 
   guess(text) {
