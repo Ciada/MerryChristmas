@@ -8,8 +8,12 @@ export const PAL = {
   ink: "#3a2a22",
   giadaHair: "#5a3a28",
   giadaHairHi: "#7a5136",
-  dress: "#e3a29a",
-  dressDot: "#c4544f",
+  dress: "#c8505a",      // maglioncino di Natale (rosso)
+  dressDot: "#fbf3e6",   // lana bianca dei motivi
+  knit: "#fbf3e6",
+  knitGreen: "#4f7d63",
+  skirt: "#34405a",
+  socks: "#fbf8f2",
   luiHair: "#221c1b",
   glasses: "#26416b",
   shirt: "#a9c4d5",
@@ -53,25 +57,32 @@ export function giadaSVG({ mood = "smile", className = "", extra = "" } = {}) {
   return `<svg class="${className}" viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg" aria-label="Giada">
   <!-- capelli dietro -->
   <path d="M28 50 C24 22 46 12 60 12 C78 12 98 22 93 52 C96 78 100 96 92 112 C84 118 76 112 74 104 L46 104 C44 112 34 118 27 112 C20 96 24 78 28 50 Z" fill="${P.giadaHair}"/>
-  <!-- gambe -->
+  <!-- gambe con le calze bianche alte (sopra il ginocchio) -->
   <rect x="49" y="146" width="7" height="38" rx="3" fill="${P.skin}"/>
   <rect x="64" y="146" width="7" height="38" rx="3" fill="${P.skin}"/>
+  <rect x="48.5" y="155" width="8" height="30" rx="3" fill="${P.socks}" stroke="#d9d2c6" stroke-width=".8"/>
+  <rect x="63.5" y="155" width="8" height="30" rx="3" fill="${P.socks}" stroke="#d9d2c6" stroke-width=".8"/>
+  <path d="M49 158 H56 M64 158 H71" stroke="#e6ded2" stroke-width="1.4"/>
   <ellipse cx="51" cy="186" rx="7" ry="3.5" fill="${P.shoe}"/>
   <ellipse cx="69" cy="186" rx="7" ry="3.5" fill="${P.shoe}"/>
-  <!-- braccia -->
-  <path d="M41 92 C33 104 31 118 33 132" stroke="${P.dress}" stroke-width="9" stroke-linecap="round" fill="none"/>
-  <path d="M79 92 C87 104 89 118 87 132" stroke="${P.dress}" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <!-- gonnellina -->
+  <path d="M40 130 L80 130 L84 149 Q60 153 36 149 Z" fill="${P.skirt}"/>
+  <!-- braccia: maniche del maglione con i polsini bianchi -->
+  <path d="M41 92 C33 104 31 118 33 130" stroke="${P.dress}" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M79 92 C87 104 89 118 87 130" stroke="${P.dress}" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M30 127 L36.5 128.5 M84 128.5 L90 127" stroke="${P.knit}" stroke-width="5" stroke-linecap="round"/>
   <circle cx="33" cy="135" r="4.5" fill="${P.skin}"/>
   <circle cx="87" cy="135" r="4.5" fill="${P.skin}"/>
-  <!-- vestito -->
-  <path d="M44 86 L76 86 L80 116 L92 152 Q60 160 28 152 L40 116 Z" fill="${P.dress}"/>
-  <path d="M52 86 L60 98 L68 86" fill="${P.skin}"/>
-  <path d="M40 116 L80 116" stroke="#cf8a82" stroke-width="2"/>
-  <g fill="${P.dressDot}">
-    <circle cx="48" cy="128" r="1.8"/><circle cx="62" cy="136" r="1.8"/><circle cx="74" cy="126" r="1.8"/>
-    <circle cx="55" cy="146" r="1.8"/><circle cx="78" cy="144" r="1.8"/><circle cx="40" cy="146" r="1.8"/>
-    <circle cx="66" cy="104" r="1.6"/><circle cx="50" cy="106" r="1.6"/>
-  </g>
+  <!-- maglioncino natalizio -->
+  <path d="M43 86 L77 86 L81 110 L82 134 Q60 138 38 134 L39 110 Z" fill="${P.dress}"/>
+  <path d="M52 86 Q60 95 68 86" fill="${P.skin}"/>
+  <path d="M51 86 Q60 96 69 86" fill="none" stroke="${P.knit}" stroke-width="3"/>
+  <!-- fascia bianca con lo zig-zag e gli alberelli -->
+  <path d="M40 102 L80 102 L80.6 112 L39.4 112 Z" fill="${P.knit}"/>
+  <path d="M41 107 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l2 -2" stroke="${P.dress}" stroke-width="1.4" fill="none" stroke-linejoin="round"/>
+  <g fill="${P.knitGreen}"><path d="M48 116 l3 6 h-6 z M48 119 l4 6 h-8 z"/><path d="M60 116 l3 6 h-6 z M60 119 l4 6 h-8 z"/><path d="M72 116 l3 6 h-6 z M72 119 l4 6 h-8 z"/></g>
+  <g fill="${P.knit}"><circle cx="54" cy="120" r="1.2"/><circle cx="66" cy="120" r="1.2"/><circle cx="45" cy="95" r="1.1"/><circle cx="75" cy="95" r="1.1"/></g>
+  <path d="M39 131 Q60 135 81 131" stroke="${P.knit}" stroke-width="3" fill="none"/>
   <!-- collo + testa -->
   <rect x="55" y="74" width="10" height="14" fill="${P.skinShade}"/>
   <ellipse cx="60" cy="50" rx="29" ry="30" fill="${P.skin}"/>
