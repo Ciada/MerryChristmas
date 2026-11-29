@@ -130,7 +130,7 @@ const CSS = `
 .ad-giada svg { width:100%; height:auto; display:block; }
 .ad-tray { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; max-width:440px; min-height:64px;
   background:#fff8ee; border-radius:18px; padding:8px; box-shadow:var(--shadow-sm); }
-.ad-item { width:64px; height:64px; border-radius:14px; border:2px solid rgba(158,42,58,.15); background:#fff; padding:6px; touch-action:none; cursor:grab; display:flex; align-items:center; justify-content:center; }
+.ad-item { -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-touch-callout:none; width:64px; height:64px; border-radius:14px; border:2px solid rgba(158,42,58,.15); background:#fff; padding:6px; touch-action:none; cursor:grab; display:flex; align-items:center; justify-content:center; }
 .ad-item svg { max-width:100%; max-height:100%; overflow:visible; }
 .ad-item.sel { border-color: var(--red); box-shadow: 0 0 0 3px rgba(158,42,58,.15); }
 .ad-item.lifted { opacity:.3; }
@@ -141,6 +141,8 @@ const CSS = `
 export default class Addobbi extends Level {
   build() {
     this._ro?.disconnect();
+    this._ghostCleanup?.();
+    this._dragStops = [];
     const cfg = this.ctx.content.addobbi || {};
     this.cfg = cfg;
     this.state = Object.fromEntries(ORDER.map((k) => [k, "autumn"])); // autumn → empty → xmas
@@ -238,13 +240,9 @@ export default class Addobbi extends Level {
       over = k;
       if (k && this.state[k] === "empty") this.slots[k].classList.add("over");
     };
-    this.listen(b, "pointerdown", (e) => {
-      if (this.won) return;
-      e.preventDefault();
-      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
-      try { b.setPointerCapture(e.pointerId); } catch {}
-    });
-    this.listen(b, "pointermove", (e) => {
+    // durante il trascinamento si ascolta tutta la finestra (non solo il bottone):
+    // così il rilascio arriva sempre, ovunque si alzi il dito, e niente resta "appeso"
+    const move = (e) => {
       if (!start || e.pointerId !== start.id) return;
       if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
         ghost = el(`<div class="ad-ghost">${art(kind, "xmas")}</div>`);
@@ -253,31 +251,48 @@ export default class Addobbi extends Level {
         this.ctx.sfx.tap();
       }
       if (ghost) {
+        e.preventDefault();
         ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
         setOver(slotAt(e.clientX, e.clientY));
       }
-    });
-    const end = (e) => {
-      if (!start || e.pointerId !== start.id) return;
-      start = null;
-      if (ghost) {
-        ghost.remove(); ghost = null;
-        b.classList.remove("lifted");
-        const k = slotAt(e.clientX, e.clientY);
-        setOver(null);
-        if (k) this.drop(kind, k);
-      } else {
-        // tocco: seleziona (poi si tocca il posto)
-        this.tray.querySelectorAll(".ad-item.sel").forEach((q) => q.classList.remove("sel"));
-        if (this.sel === kind) { this.sel = null; return; }
-        this.sel = kind;
-        b.classList.add("sel");
-        this.ctx.sfx.tap();
-      }
     };
-    this.listen(b, "pointerup", end);
-    this.listen(b, "pointercancel", (e) => { if (ghost) { ghost.remove(); ghost = null; b.classList.remove("lifted"); } setOver(null); start = null; });
-    this._ghostCleanup = () => document.querySelectorAll(".ad-ghost").forEach((g) => g.remove());
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("blur", cancel);
+      if (ghost) { ghost.remove(); ghost = null; }
+      b.classList.remove("lifted");
+      setOver(null);
+      start = null;
+    };
+    const up = (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dragged = !!ghost;
+      const k = dragged ? slotAt(e.clientX, e.clientY) : null;
+      stop();
+      if (dragged) { if (k) this.drop(kind, k); return; }
+      // tocco: seleziona (poi si tocca il posto)
+      this.tray.querySelectorAll(".ad-item.sel").forEach((q) => q.classList.remove("sel"));
+      if (this.sel === kind) { this.sel = null; return; }
+      this.sel = kind;
+      b.classList.add("sel");
+      this.ctx.sfx.tap();
+    };
+    const cancel = () => { if (start) stop(); };
+    this.listen(b, "pointerdown", (e) => {
+      if (this.won || (e.button !== undefined && e.button > 0)) return;
+      e.preventDefault();
+      if (start) stop(); // un trascinamento rimasto a metà si chiude
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      window.addEventListener("pointermove", move, { passive: false });
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", cancel);
+      window.addEventListener("blur", cancel);
+    });
+    this.listen(b, "dragstart", (e) => e.preventDefault());
+    (this._dragStops ||= []).push(cancel);
+    this._ghostCleanup = () => { (this._dragStops || []).forEach((f) => f()); document.querySelectorAll(".ad-ghost").forEach((g) => g.remove()); };
   }
 
   drop(kind, k) {
