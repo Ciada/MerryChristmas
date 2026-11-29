@@ -1,7 +1,7 @@
 // Livello 16 — Le stelle di Ceresole (finale). Notte stellata sul lago, noi due sdraiati sul prato visti da dietro.
 // Nel cielo è nascosta una costellazione, ma le sue stelle sono uguali a tutte le altre.
-// Ogni stella cadente presa al volo disegna qualche pezzo della figura (in ordine casuale).
-// Lui deve indovinare cos'è e scriverlo: nessun suggerimento, nessuna risposta tra cui scegliere.
+// Ogni stella cadente presa al volo disegna qualche pezzo della figura (in ordine casuale):
+// lui la indovina guardandola comparire. Quando è tutta disegnata compare il suo nome.
 // Quattro costellazioni: un cuore, la nostra 500, il Nivolet, le nostre iniziali.
 import { Level } from "./base.js";
 import { el, esc, pick } from "../js/ui.js";
@@ -57,31 +57,8 @@ const MOUNT = [
   [[0.6, 0.6], [0.44, 0.52], [0.58, 0.44], [0.46, 0.36], [0.53, 0.28]],
 ];
 
-// risposta normalizzata: minuscole, senza accenti né punteggiatura (anche in cirillico)
-const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ё/g, "е")
-  .replace(/[^a-z0-9а-я+&]+/g, " ").trim();
-const lev = (a, b) => {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
-    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-};
-/** la risposta va bene se contiene una delle parole giuste (con un errore di battitura concesso sulle parole lunghe) */
-function matches(answer, accepted) {
-  const a = norm(answer);
-  if (!a) return false;
-  const words = a.split(" "), joined = a.replace(/ /g, "");
-  return accepted.some((acc) => {
-    const t = norm(acc);
-    if (!t) return false;
-    if (t.includes(" ") || t.length <= 3) return a === t || joined === t.replace(/ /g, "") || ` ${a} `.includes(` ${t} `);
-    return words.some((w) => w === t || (w.length >= 4 && lev(w, t) <= (t.length >= 7 ? 2 : 1)));
-  });
-}
 
-const REVEAL = 0.2;      // quota di tratti svelati da ogni stella cadente
-const GIVE_UP = 4;       // risposte sbagliate a figura completa prima che Giada la sveli
+const REVEAL = 0.25;     // quota di tratti svelati da ogni stella cadente
 
 const CSS = `
 .st-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:50px 12px 12px; gap:8px; }
@@ -104,12 +81,6 @@ const CSS = `
 .st-star.lit { fill:#fff3b8; }
 .st-decoys { transition: opacity 1s; }
 .st-decoys.hide { opacity:0; }
-.st-guess { display:flex; gap:8px; width:100%; max-width:440px; }
-.st-guess input { flex:1; min-width:0; font:inherit; font-size:1.05rem; padding:10px 14px; border-radius:14px; border:2px solid rgba(158,42,58,.25); background:#fff; color:inherit; }
-.st-guess input:focus { outline:none; border-color:var(--red); }
-.st-guess input.no { animation: st-shake .4s; border-color:#e06a6a; }
-@keyframes st-shake { 25% { transform:translateX(-6px) } 75% { transform:translateX(6px) } }
-.st-guess button { flex:none; }
 .st-shoot { position:absolute; z-index:5; left:0; top:0; aspect-ratio:2/1; border:0; background:none; padding:0; cursor:pointer; }
 .st-shoot svg { width:100%; height:100%; overflow:visible; }
 .st-burst { position:absolute; z-index:6; pointer-events:none; font-size:1.6rem; transform:translate(-50%,-50%); animation: st-burst 1s ease-out forwards; }
@@ -122,35 +93,27 @@ export default class Stelle extends Level {
     this.cfg = cfg;
     const ini = (this.ctx.level.initials || ["B", "G"]).map((c) => String(c || "?").toUpperCase()[0]);
     const g = (c) => FONT[c] || FONT.O;
-    const A = cfg.answers || {};
     // quattro costellazioni (coordinate nel viewBox 360×640, cielo tra y 60 e 290)
     this.cons = [
-      { name: "heart", strokes: place(HEART, 100, 90, 160, 150), ok: A.heart || ["cuore"] },
-      { name: "car", strokes: [...place(CAR, 50, 120, 260, 140), ...ring(50 + 0.22 * 260, 120 + 0.8 * 140, 24, 24), ...ring(50 + 0.77 * 260, 120 + 0.8 * 140, 24, 24)], ok: A.car || ["500"] },
-      { name: "mount", strokes: [...place(MOUNT, 40, 80, 280, 170), ...ring(40 + 0.3 * 280, 80 + 0.82 * 170, 36, 9), ...ring(40 + 0.72 * 280, 80 + 0.86 * 170, 30, 8)], ok: A.mount || ["montagna"] },
+      { name: "heart", strokes: place(HEART, 100, 90, 160, 150) },
+      { name: "car", strokes: [...place(CAR, 50, 120, 260, 140), ...ring(50 + 0.22 * 260, 120 + 0.8 * 140, 24, 24), ...ring(50 + 0.77 * 260, 120 + 0.8 * 140, 24, 24)] },
+      { name: "mount", strokes: [...place(MOUNT, 40, 80, 280, 170), ...ring(40 + 0.3 * 280, 80 + 0.82 * 170, 36, 9), ...ring(40 + 0.72 * 280, 80 + 0.86 * 170, 30, 8)] },
       {
         name: "ini",
         strokes: [...place(g(ini[0]), 40, 110, 100, 150), ...place(FONT["+"], 152, 155, 56, 56), ...place(g(ini[1]), 220, 110, 100, 150)],
-        ok: [...(A.ini || []), ini.join(""), ini.join(" "), `${ini[0]}+${ini[1]}`, `${ini[0]} + ${ini[1]}`, ini.slice().reverse().join("")],
       },
     ];
     this.ci = 0;
     this.done = false;
-    this.caught = 0;
     this.totalCaught = 0;
 
     this.stage.appendChild(el(`<style>${CSS}</style>`));
-    const wrap = el(`<div class="st-wrap"><div class="st-say"></div><div class="st-scene">${this.sceneSVG()}</div>
-      <form class="st-guess" autocomplete="off"><input type="text" enterkeyhint="send" placeholder="${esc(cfg.placeholder || "La tua risposta")}" aria-label="${esc(cfg.placeholder || "La tua risposta")}">
-      <button class="btn" type="submit">${esc(cfg.guessButton || "Indovina")}</button></form></div>`);
+    const wrap = el(`<div class="st-wrap"><div class="st-say"></div><div class="st-scene">${this.sceneSVG()}</div></div>`);
     this.stage.appendChild(wrap);
     this.sayBox = wrap.querySelector(".st-say");
     this.scene = wrap.querySelector(".st-scene");
     this.svg = wrap.querySelector(".st-svg");
     this.layer = this.svg.querySelector(".st-layer");
-    this.form = wrap.querySelector(".st-guess");
-    this.input = this.form.querySelector("input");
-    this.listen(this.form, "submit", (e) => { e.preventDefault(); this.guess(this.input.value); });
     this.showCons(0);
     this.updateHud();
   }
@@ -250,7 +213,6 @@ export default class Stelle extends Level {
     this.layer.appendChild(g);
     this.ci = i;
     this.busy = false;
-    this.input.value = "";
     this.updateHud();
   }
 
@@ -272,37 +234,22 @@ export default class Stelle extends Level {
     for (let j = c.shown; j < to; j++) this.timeout(() => this.addLine(c.segs[j]), (j - c.shown) * 90);
     c.shown = to;
     this.ctx.sfx.chime();
-    if (c.shown >= c.segs.length) this.say(this.cfg.allShown || "Ecco tutta la figura!");
-    else this.say(pick(this.cfg.more || ["Un pezzo in più…"]));
+    if (c.shown >= c.segs.length) return this.timeout(() => this.solved(), 700);
+    this.say(pick(this.cfg.more || ["Un pezzo in più…"]));
   }
 
-  guess(text) {
-    if (this.busy || this.done || !norm(text)) return;
-    const c = this.current();
-    if (matches(text, c.ok)) return this.solved(false);
-    this.ctx.sfx.wrong();
-    this.input.classList.remove("no"); void this.input.offsetWidth; this.input.classList.add("no");
-    this.input.select();
-    if (c.shown >= c.segs.length && ++c.wrong >= GIVE_UP) return this.solved(true);
-    this.say(pick(this.cfg.wrong || ["No… guarda meglio!"]));
-  }
-
-  /** indovinata (o svelata da Giada dopo troppi tentativi): si accende tutta, poi sale in cima al cielo */
-  solved(gaveUp) {
+  /** figura completa: si accende tutta, compare il nome, poi sale in cima al cielo */
+  solved() {
     const c = this.current();
     this.busy = true;
     for (let j = c.shown; j < c.segs.length; j++) this.addLine(c.segs[j]);
-    const used = this.caught;
     c.shown = c.segs.length;
     c.g.classList.add("done");
     this.layer.querySelector(".st-decoys")?.classList.add("hide");
-    this.input.blur();
     this.ctx.sfx.good?.();
     this.ctx.sfx.chime();
     const right = (this.cfg.right || {})[c.name] || "Esatto!";
-    const how = gaveUp ? (this.cfg.gaveUp || "Era questa! ") : used <= 1 ? (this.cfg.fast || "Al primo colpo! ") : "";
-    this.say(`${how}${right}`);
-    this.caught = 0;
+    this.say(right);
     const last = this.ci >= this.cons.length - 1;
     this.timeout(() => {
       // la costellazione si fa piccola e va in fila in cima al cielo (la luna resta a destra)
@@ -341,13 +288,13 @@ export default class Stelle extends Level {
     b.style.width = `${Math.min(130, this.scene.clientWidth * 0.34)}px`;
     if (!fromRight) b.querySelector("svg").style.transform = "scaleX(-1)";
     b.addEventListener("pointerdown", (e) => {
-      e.preventDefault(); // non chiude la tastiera
+      e.preventDefault();
       e.stopPropagation();
       if (this.busy || this.done) return;
       const s = this.scene.getBoundingClientRect(), r = b.getBoundingClientRect();
       const x = r.left + r.width * (fromRight ? 0.15 : 0.85) - s.left, y = r.top + r.height * 0.8 - s.top;
       b.remove();
-      this.caught++; this.totalCaught++;
+      this.totalCaught++;
       this.updateHud();
       const burst = el(`<div class="st-burst" style="left:${x}px;top:${y}px">✨</div>`);
       this.scene.appendChild(burst);

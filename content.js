@@ -132,7 +132,7 @@ export const CONTENT = {
       id: 16,
       icon: "✨",
       title: "Le stelle di Ceresole",
-      intro: "Prendi le stelle cadenti e indovina la figura nel cielo.",
+      intro: "Prendi le stelle cadenti: ognuna disegna un pezzo della figura nascosta nel cielo.",
       memory: { photo: "assets/photos/ceresole.jpg", caption: "Le stelle sul lago di Ceresole." },
       initials: ["B", "G"],
     },
@@ -387,13 +387,7 @@ export const CONTENT = {
   // Livello 16 — Le stelle di Ceresole. Le iniziali sono in levels[15].initials (es. ["B", "G"]).
   stelle: {
     start: "Nel cielo c'è una figura nascosta. Prendi le stelle cadenti 🌠",
-    placeholder: "La tua risposta",
-    guessButton: "Indovina",
     more: ["Un pezzo in più…", "Si vede qualcosa… 👀", "Ancora un po'…"],
-    allShown: "Ecco tutta la figura!",
-    wrong: ["No… guarda meglio!", "Acqua! 💧", "Mmh, no.", "Non proprio…"],
-    fast: "Al primo colpo! ",
-    gaveUp: "Era questa! ",
     right: {
       heart: "Un cuore ❤",
       car: "La nostra 500 nera 🚗",
@@ -403,13 +397,6 @@ export const CONTENT = {
     next: ["Un'altra figura nel cielo…", "E adesso?"],
     allDone: "Tutto il nostro anno, scritto nel cielo ✨",
     roundLabel: "Costellazione {n}/{t}",
-    // risposte accettate (basta che la risposta contenga una di queste parole; un errore di battitura è concesso)
-    answers: {
-      heart: ["cuore", "cuoricino", "cuoricini", "amore", "love", "heart", "сердце", "сердечко", "любовь"],
-      car: ["500", "cinquecento", "macchina", "macchinina", "auto", "automobile", "fiat", "car", "машина", "машинка", "фиат", "автомобиль"],
-      mount: ["montagna", "montagne", "monte", "monti", "nivolet", "colle", "vetta", "cima", "cime", "alpi", "tornanti", "mountain", "гора", "горы", "ниволе"],
-      ini: ["noi", "noi due", "iniziali", "le nostre iniziali", "мы", "инициалы", "мы вдвоём"],
-    },
   },
 
   // Livello 1
