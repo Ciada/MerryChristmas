@@ -156,23 +156,23 @@ export const CONTENT = {
       "Sei pronto a scoprire il progetto segreto?",
     ],
     tapHint: "tocca per continuare",   // piccolo invito in basso ("" per toglierlo)
-    chooseLang: "Scegli la lingua · Choose your language",
+    chooseLang: "Scegli la lingua",
     // lingue proposte; flag = it, gb, ru, es, fr, de, jp (per aggiungerne una: nuova voce qui + i testi in "slides" e "start")
     languages: [
       { code: "it", flag: "it", name: "Italiano" },
-      { code: "en", flag: "gb", name: "English" },
+      { code: "ru", flag: "ru", name: "Русский" },
     ],
     // la presentazione: art = disegno (couple, games, memory, calendar, gift)
     slides: [
-      { art: "couple",   text: { it: "Quest'anno abbiamo vissuto tante piccole avventure.",       en: "This year we had so many little adventures." } },
-      { art: "games",    text: { it: "Le ho trasformate in 15 piccoli giochi. Facili, promesso!", en: "I turned them into 15 little games. Easy, I promise!" } },
-      { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     en: "Every game you win gives you a memory." } },
-      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: vinci un gioco e si apre la casella dopo.", en: "It's our advent calendar: win a game and the next box opens." } },
-      { art: "gift",     text: { it: "E alla fine… c'è una sorpresa. 🎁",                          en: "And at the end… there's a surprise. 🎁" } },
+      { art: "couple",   text: { it: "Quest'anno abbiamo vissuto tante piccole avventure.",       ru: "В этом году у нас было столько маленьких приключений." } },
+      { art: "games",    text: { it: "Le ho trasformate in 15 piccoli giochi. Facili, promesso!", ru: "Я превратила их в 15 маленьких игр. Лёгких, обещаю!" } },
+      { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     ru: "Каждая выигранная игра дарит тебе воспоминание." } },
+      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: vinci un gioco e si apre la casella dopo.", ru: "Это наш адвент-календарь: выиграй игру, и откроется следующее окошко." } },
+      { art: "gift",     text: { it: "E alla fine… c'è una sorpresa. 🎁",                          ru: "А в конце… тебя ждёт сюрприз. 🎁" } },
     ],
-    next: { it: "Avanti", en: "Next" },
-    start: { it: "Apri il calendario ✨", en: "Open the calendar ✨" },
-    skip: { it: "salta", en: "skip" },
+    next: { it: "Avanti", ru: "Дальше" },
+    start: { it: "Apri il calendario ✨", ru: "Открыть календарь ✨" },
+    skip: { it: "salta", ru: "пропустить" },
   },
 
   // Messaggi generici
