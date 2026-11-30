@@ -151,12 +151,11 @@ export const CONTENT = {
   //  (per rivederla: aggiungi #/benvenuto all'indirizzo)
   // ---------------------------------------------------------------------
   welcome: {
-    // prima schermata, prima di scegliere la lingua: una riga per lingua
+    // prima schermata, prima di scegliere la lingua (puoi aggiungere altre righe sotto, più piccole)
     ready: [
       "Sei pronto a scoprire il progetto segreto?",
-      "Are you ready to discover the secret project?",
     ],
-    yes: "Sì! / Yes!",
+    yes: "Sono pronto! ✨",
     no: ["Non ancora", "Sicuro?", "Davvero?", "Dai…", "🥺"], // il pulsante "no" si rimpicciolisce e sparisce
     chooseLang: "Scegli la lingua · Choose your language",
     // lingue proposte; flag = it, gb, ru, es, fr, de, jp (per aggiungerne una: nuova voce qui + i testi in "slides" e "start")
