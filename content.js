@@ -168,7 +168,6 @@ export const CONTENT = {
       { art: "games",    text: { it: "Le ho trasformate in 15 piccoli giochi. Facili, promesso!", ru: "Я превратила их в 15 маленьких игр. Лёгких, обещаю!" } },
       { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     ru: "Каждая выигранная игра дарит тебе воспоминание." } },
       { art: "calendar", text: { it: "È il nostro calendario dell'avvento: vinci un gioco e si apre la casella dopo.", ru: "Это наш адвент-календарь: выиграй игру, и откроется следующее окошко." } },
-      { art: "gift",     text: { it: "E alla fine… c'è una sorpresa. 🎁",                          ru: "А в конце… тебя ждёт сюрприз. 🎁" } },
     ],
     next: { it: "Avanti", ru: "Дальше" },
     start: { it: "Apri il calendario ✨", ru: "Открыть календарь ✨" },
