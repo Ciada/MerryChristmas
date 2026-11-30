@@ -67,28 +67,18 @@ export function renderWelcome(app, { onDone }) {
       <div class="wl-mystery">${GIFT}<span class="q">?</span></div>
       <h1>${esc(W.ready[0])}</h1>
       ${W.ready.slice(1).map((t) => `<p class="wl-alt">${esc(t)}</p>`).join("")}
-      <div class="wl-yn">
-        <button class="btn gold" data-act="yes">${esc(W.yes)}</button>
-        <button class="btn ghost" data-act="no">${esc(W.no[0])}</button>
-      </div>
+      ${W.tapHint ? `<p class="wl-hint">${esc(W.tapHint)}</p>` : ""}
     </div>`);
     swap(n);
-    let noCount = 0;
-    const no = n.querySelector("[data-act=no]");
-    no.addEventListener("click", () => {
-      Sfx.tap();
-      noCount++;
-      if (noCount >= W.no.length) { no.remove(); return; }
-      no.textContent = W.no[noCount];
-      no.style.transform = `scale(${1 - noCount * 0.16})`;
-    });
-    n.querySelector("[data-act=yes]").addEventListener("click", (e) => {
+    // nessuna risposta: un tocco ovunque porta alla pagina successiva
+    s.addEventListener("click", function go() {
+      s.removeEventListener("click", go);
       Sfx.unlock(); Sfx.chime();
-      const r = e.currentTarget.getBoundingClientRect();
-      confetti({ x: (r.left + r.width / 2) / innerWidth, y: r.top / innerHeight, amount: 60, spread: 1.2 });
+      const r = n.querySelector(".wl-mystery").getBoundingClientRect();
+      confetti({ x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, amount: 60, spread: 1.2 });
       n.classList.add("leaving");
       later(chooseLang, 450);
-    }, { once: true });
+    });
   }
 
   // 2) Lingua

@@ -155,8 +155,7 @@ export const CONTENT = {
     ready: [
       "Sei pronto a scoprire il progetto segreto?",
     ],
-    yes: "Sono pronto! ✨",
-    no: ["Non ancora", "Sicuro?", "Davvero?", "Dai…", "🥺"], // il pulsante "no" si rimpicciolisce e sparisce
+    tapHint: "tocca per continuare",   // piccolo invito in basso ("" per toglierlo)
     chooseLang: "Scegli la lingua · Choose your language",
     // lingue proposte; flag = it, gb, ru, es, fr, de, jp (per aggiungerne una: nuova voce qui + i testi in "slides" e "start")
     languages: [
