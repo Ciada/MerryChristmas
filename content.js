@@ -146,6 +146,37 @@ export const CONTENT = {
     reactions: ["boop!", "BOOP!", "b-boop?", "booop", "BOOP!!"],
   },
 
+  // ---------------------------------------------------------------------
+  //  PRESENTAZIONE — si vede solo la prima volta che apre il sito
+  //  (per rivederla: aggiungi #/benvenuto all'indirizzo)
+  // ---------------------------------------------------------------------
+  welcome: {
+    // prima schermata, prima di scegliere la lingua: una riga per lingua
+    ready: [
+      "Sei pronto a scoprire il progetto segreto?",
+      "Are you ready to discover the secret project?",
+    ],
+    yes: "Sì! / Yes!",
+    no: ["Non ancora", "Sicuro?", "Davvero?", "Dai…", "🥺"], // il pulsante "no" si rimpicciolisce e sparisce
+    chooseLang: "Scegli la lingua · Choose your language",
+    // lingue proposte; flag = it, gb, ru, es, fr, de, jp (per aggiungerne una: nuova voce qui + i testi in "slides" e "start")
+    languages: [
+      { code: "it", flag: "it", name: "Italiano" },
+      { code: "en", flag: "gb", name: "English" },
+    ],
+    // la presentazione: art = disegno (couple, games, memory, calendar, gift)
+    slides: [
+      { art: "couple",   text: { it: "Quest'anno abbiamo vissuto tante piccole avventure.",       en: "This year we had so many little adventures." } },
+      { art: "games",    text: { it: "Le ho trasformate in 15 piccoli giochi. Facili, promesso!", en: "I turned them into 15 little games. Easy, I promise!" } },
+      { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     en: "Every game you win gives you a memory." } },
+      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: vinci un gioco e si apre la casella dopo.", en: "It's our advent calendar: win a game and the next box opens." } },
+      { art: "gift",     text: { it: "E alla fine… c'è una sorpresa. 🎁",                          en: "And at the end… there's a surprise. 🎁" } },
+    ],
+    next: { it: "Avanti", en: "Next" },
+    start: { it: "Apri il calendario ✨", en: "Open the calendar ✨" },
+    skip: { it: "salta", en: "skip" },
+  },
+
   // Messaggi generici
   ui: {
     play: "Gioca",

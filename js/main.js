@@ -7,6 +7,7 @@ import { el, esc, onLongPress, showMemoryCard } from "./ui.js";
 import { renderMap } from "./map.js";
 import { renderGallery } from "./gallery.js";
 import { renderFinale } from "./finale.js";
+import { renderWelcome } from "./welcome.js";
 import { loadLevel } from "../levels/index.js";
 
 const app = document.getElementById("app");
@@ -43,6 +44,11 @@ async function route() {
   if (h === "#/finale") {
     if (Save.current(TOTAL) !== null) return go("#/");
     cleanup = renderFinale(app, { onGallery: () => go("#/ricordi"), onBack: () => go("#/") });
+    return;
+  }
+  // presentazione: alla prima apertura, oppure aprendo #/benvenuto
+  if (h === "#/benvenuto" || !Save.get().welcomed) {
+    cleanup = renderWelcome(app, { onDone: () => go("#/") });
     return;
   }
   if (h === "#/ricordi") {

@@ -1,6 +1,6 @@
 // Salvataggio progressi in localStorage (con fallback in memoria se non disponibile)
 const KEY = "ilnostroanno.v1";
-const defaults = () => ({ completed: [], sound: true, finaleSeen: false, introSeen: [] });
+const defaults = () => ({ completed: [], sound: true, finaleSeen: false, introSeen: [], welcomed: false, lang: null });
 
 let state = load();
 
@@ -39,6 +39,8 @@ export const Save = {
   introSeen: (id) => state.introSeen.includes(id),
   markIntro(id) { if (!state.introSeen.includes(id)) { state.introSeen.push(id); persist(); } },
   setSound(on) { state.sound = !!on; persist(); },
+  setWelcomed(on = true) { state.welcomed = !!on; persist(); },
+  setLang(code) { state.lang = code; persist(); },
   setFinaleSeen() { state.finaleSeen = true; persist(); },
-  reset() { const sound = state.sound; state = { ...defaults(), sound }; persist(); },
+  reset() { const { sound, lang } = state; state = { ...defaults(), sound, lang }; persist(); },
 };

@@ -24,6 +24,7 @@ Sul PC puoi simulare il telefono: F12 → icona "dispositivo" → 390×844.
 |---|---|---|
 | Dentro un livello | tieni premuto il **titolo del livello** 3 secondi | vinci il livello |
 | Mappa | tieni premuto il **titolo "Il nostro anno"** 3 secondi | salta il livello corrente |
+| Indirizzo | aggiungi `#/benvenuto` all'indirizzo | rivedi la presentazione iniziale |
 | Galleria ricordi | link in fondo "Ricomincia da capo" | azzera i progressi |
 
 Livello 1 da tastiera: Spazio/Invio = boop.
@@ -42,6 +43,8 @@ content.js          TESTI E FOTO (da modificare)
 css/style.css       stile globale
 js/main.js          motore: routing, avvio livelli, vittoria, card ricordo
 js/map.js           mappa a sentiero innevato
+js/welcome.js       presentazione alla prima apertura (sei pronto? → lingua → slide)
+js/flags.js         bandiere in SVG
 js/finale.js        busta + lettera + premio
 js/gallery.js       galleria dei ricordi
 js/characters.js    personaggi SVG (Giada, lui, cani)
