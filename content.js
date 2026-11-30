@@ -167,7 +167,7 @@ export const CONTENT = {
       { art: "couple",   text: { it: "Quest'anno abbiamo vissuto tante piccole avventure.",       ru: "В этом году у нас было столько маленьких приключений." } },
       { art: "games",    text: { it: "Le ho trasformate in 15 piccoli giochi.", ru: "Я превратила их в 15 маленьких игр." } },
       { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     ru: "Каждая выигранная игра дарит тебе воспоминание." } },
-      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: vinci un gioco e si apre la casella dopo.", ru: "Это наш адвент-календарь: выиграй игру, и откроется следующее окошко." } },
+      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: ogni giorno puoi aprire una casella… ma non bastano per arrivare fino a Capodanno!", ru: "Это наш адвент-календарь: каждый день можно открыть одно окошко… но их не хватит до самого Нового года!" } },
     ],
     next: { it: "Avanti", ru: "Дальше" },
     start: { it: "Apri il calendario ✨", ru: "Открыть календарь ✨" },
