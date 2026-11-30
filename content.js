@@ -165,7 +165,7 @@ export const CONTENT = {
     // la presentazione: art = disegno (couple, games, memory, calendar, gift)
     slides: [
       { art: "couple",   text: { it: "Quest'anno abbiamo vissuto tante piccole avventure.",       ru: "В этом году у нас было столько маленьких приключений." } },
-      { art: "games",    text: { it: "Le ho trasformate in 15 piccoli giochi. Facili, promesso!", ru: "Я превратила их в 15 маленьких игр. Лёгких, обещаю!" } },
+      { art: "games",    text: { it: "Le ho trasformate in 15 piccoli giochi.", ru: "Я превратила их в 15 маленьких игр." } },
       { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     ru: "Каждая выигранная игра дарит тебе воспоминание." } },
       { art: "calendar", text: { it: "È il nostro calendario dell'avvento: vinci un gioco e si apre la casella dopo.", ru: "Это наш адвент-календарь: выиграй игру, и откроется следующее окошко." } },
     ],
