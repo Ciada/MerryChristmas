@@ -1,4 +1,4 @@
-// Livello 2 — Il cane che fa bau. Abbina ogni verso al cane del suo paese.
+// Livello 4 — Il cane che fa bau. Abbina ogni verso al cane del suo paese.
 // Input: trascina il verso sul cane, oppure tocca il verso e poi il cane.
 import { Level } from "./base.js";
 import { FLAGS } from "../js/flags.js";

@@ -28,6 +28,20 @@ export const CONTENT = {
     },
     {
       id: 2,
+      icon: "☂️",
+      title: "Intervista davanti a tutta l'Africa",
+      intro: "Rispondi all'intervista. Tutta l'Africa ti guarda!",
+      memory: { photo: "assets/photos/africa.jpg", caption: "Un ombrello, un microfono, un continente intero." },
+    },
+    {
+      id: 3,
+      icon: "🛏️",
+      title: "Attento ai chiodi",
+      intro: "Porta Giada a letto al buio. Occhio ai chiodi!",
+      memory: { photo: "assets/photos/chiodi.jpg", caption: "Non ci sono chiodi per terra. Forse." },
+    },
+    {
+      id: 4,
       icon: "🐶",
       title: "Il cane che fa bau",
       intro: "Trascina ogni verso sul cane del suo paese.",
@@ -37,25 +51,11 @@ export const CONTENT = {
       },
     },
     {
-      id: 3,
-      icon: "✏️",
-      title: "Collo o colo?",
-      intro: "Scegli la parola giusta. Attento alle doppie! Ne servono 6 su 8.",
-      memory: { photo: "assets/photos/doppie.jpg", caption: "Le doppie: messe e tolte a caso, con amore." },
-    },
-    {
-      id: 4,
-      icon: "🛏️",
-      title: "Attento ai chiodi",
-      intro: "Porta Giada a letto al buio. Occhio ai chiodi!",
-      memory: { photo: "assets/photos/chiodi.jpg", caption: "Non ci sono chiodi per terra. Forse." },
-    },
-    {
       id: 5,
-      icon: "☂️",
-      title: "Intervista davanti a tutta l'Africa",
-      intro: "Rispondi all'intervista. Tutta l'Africa ti guarda!",
-      memory: { photo: "assets/photos/africa.jpg", caption: "Un ombrello, un microfono, un continente intero." },
+      icon: "⛰️",
+      title: "Salva Giada in montagna",
+      intro: "Aiuta Giada ad arrivare al lago! Tu le passi quello che le serve.",
+      memory: { photo: "assets/photos/montagna.jpg", caption: "La montagna, e io senza fiato." },
     },
     {
       id: 6,
@@ -66,41 +66,48 @@ export const CONTENT = {
     },
     {
       id: 7,
-      icon: "🎱",
-      title: "Il colpo da maestro",
-      intro: "Dì a Giada dove tirare. 3 palle in buca!",
-      memory: { photo: "assets/photos/biliardo.jpg", caption: "Mi dicevi dove colpire. E funzionava." },
-    },
-    {
-      id: 8,
-      icon: "🏎️",
-      title: "Officina RC",
-      intro: "Costruisci la macchinina e guidala al traguardo.",
-      memory: { photo: "assets/photos/rc.jpg", caption: "Costruire cose insieme è il nostro gioco preferito." },
-    },
-    {
-      id: 9,
-      icon: "⛰️",
-      title: "Salva Giada in montagna",
-      intro: "Aiuta Giada ad arrivare al lago! Tu le passi quello che le serve.",
-      memory: { photo: "assets/photos/montagna.jpg", caption: "La montagna, e io senza fiato." },
-    },
-    {
-      id: 10,
-      icon: "🚗",
-      title: "Strada per il Nivolet",
-      intro: "Guida sui tornanti. Attento alle marmotte!",
-      memory: { photo: "assets/photos/nivolet.jpg", caption: "Colle del Nivolet · 2612 m. Ce l'abbiamo fatta. Guarda che posto." },
-    },
-    {
-      id: 11,
       icon: "🍂",
       title: "Le foglie più belle",
       intro: "Raccogli solo le foglie belle. Ne servono 12.",
       memory: { photo: "assets/photos/foglie.jpg", caption: "Le foglie più belle dell'autunno." },
     },
     {
+      id: 8,
+      icon: "✏️",
+      title: "Collo o colo?",
+      intro: "Scegli la parola giusta. Attento alle doppie! Ne servono 6 su 8.",
+      memory: { photo: "assets/photos/doppie.jpg", caption: "Le doppie: messe e tolte a caso, con amore." },
+    },
+    {
+      id: 9,
+      icon: "🎱",
+      title: "Il colpo da maestro",
+      intro: "Dì a Giada dove tirare. 3 palle in buca!",
+      memory: { photo: "assets/photos/biliardo.jpg", caption: "Mi dicevi dove colpire. E funzionava." },
+    },
+    {
+      id: 10,
+      icon: "🏎️",
+      title: "Officina RC",
+      intro: "Costruisci la macchinina e guidala al traguardo.",
+      memory: { photo: "assets/photos/rc.jpg", caption: "Costruire cose insieme è il nostro gioco preferito." },
+    },
+    {
+      id: 11,
+      icon: "🚗",
+      title: "Strada per il Nivolet",
+      intro: "Guida sui tornanti. Attento alle marmotte!",
+      memory: { photo: "assets/photos/nivolet.jpg", caption: "Colle del Nivolet · 2612 m. Ce l'abbiamo fatta. Guarda che posto." },
+    },
+    {
       id: 12,
+      icon: "🌿",
+      title: "La corona d'alloro",
+      intro: "Crea la tua corona: foglie e decorazioni come piace a te.",
+      memory: { photo: "assets/photos/laurea.jpg", caption: "Dottore! La corona che ti mancava." },
+    },
+    {
+      id: 13,
       icon: "🌅",
       title: "La foto perfetta al tramonto",
       intro: "Fai a Giada la foto perfetta: lei, il sole e la luce dorata.",
@@ -108,40 +115,33 @@ export const CONTENT = {
       extraPhotos: ["assets/photos/liguria-1.jpg"],
     },
     {
-      id: 13,
+      id: 14,
       icon: "🎭",
       title: "A teatro",
       intro: "Giada dorme. Tieni la sua testa sulla tua spalla.",
       memory: { photo: "assets/photos/teatro.jpg", caption: "A teatro mi addormento sempre su di te." },
     },
     {
-      id: 14,
-      icon: "🌿",
-      title: "La corona d'alloro",
-      intro: "Crea la tua corona: foglie e decorazioni come piace a te.",
-      memory: { photo: "assets/photos/laurea.jpg", caption: "Dottore! La corona che ti mancava." },
+      id: 15,
+      icon: "✨",
+      title: "Le stelle di Ceresole",
+      intro: "Prendi le stelle cadenti: ognuna disegna un pezzo della figura nascosta nel cielo.",
+      memory: { photo: "assets/photos/ceresole.jpg", caption: "Le stelle sul lago di Ceresole." },
+      initials: ["B", "G"],
     },
     {
-      id: 15,
+      id: 16,
       icon: "🧊",
       title: "Il cubo magico",
       intro: "Giada ha risolto il cubo! Ora prendilo tu e crea delle composizioni.",
       memory: { photo: "assets/photos/cubo.jpg", caption: "Io imparo a risolverlo, tu ci disegni sopra." },
     },
     {
-      id: 16,
+      id: 17,
       icon: "🎄",
       title: "Arriva il Natale",
       intro: "Aiuta Giada: via le decorazioni d'autunno, su quelle di Natale!",
       memory: { photo: "assets/photos/addobbi.jpg", caption: "La casa che si veste di Natale, insieme." },
-    },
-    {
-      id: 17,
-      icon: "✨",
-      title: "Le stelle di Ceresole",
-      intro: "Prendi le stelle cadenti: ognuna disegna un pezzo della figura nascosta nel cielo.",
-      memory: { photo: "assets/photos/ceresole.jpg", caption: "Le stelle sul lago di Ceresole." },
-      initials: ["B", "G"],
     },
   ],
 
@@ -162,13 +162,13 @@ export const CONTENT = {
     allOpen: "Tutte aperte! Il nostro anno è completo ❤",
   },
 
-  // Testi del livello 2 (puoi cambiarli qui)
+  // Testi del livello 4 (il cane che fa bau) (puoi cambiarli qui)
   dogs: {
     italyLine: "Sì, in Italia facciamo BAU. Fattene una ragione.",
     wrongLines: ["Ehm… no.", "Non sono io!", "Mai sentito.", "???"],
   },
 
-  // Livello 3 — "pic" è un emoji (oppure "mole" = disegno della Mole Antonelliana)
+  // Livello 8 — "pic" è un emoji (oppure "mole" = disegno della Mole Antonelliana)
   // "answer" è la parola giusta tra le due in "options". Servono "need" risposte giuste.
   doppie: {
     need: 6,
@@ -189,7 +189,7 @@ export const CONTENT = {
     retry: "Quasi! Le doppie sono difficili… riproviamo?",
   },
 
-  // Livello 4 — "nails" = quanti chiodi, "phone" = quante volte si accende il telefono
+  // Livello 3 — "nails" = quanti chiodi, "phone" = quante volte si accende il telefono
   chiodi: {
     nails: 9,
     phone: 3,
@@ -201,7 +201,7 @@ export const CONTENT = {
     win: "Sana e salva. Buonanotte ❤",
   },
 
-  // Livello 5 — Intervista davanti a tutta l'Africa.
+  // Livello 2 — Intervista davanti a tutta l'Africa.
   // Ogni risposta ha "s" = quanto è teatrale (1, 2 o 3): più è alta, più l'Africa applaude.
   // Si vince sempre: alla fine c'è la standing ovation.
   africa: {
@@ -260,7 +260,7 @@ export const CONTENT = {
     timeout: "Gli ospiti sono arrivati… e il gazpacho no! Riproviamo?",
   },
 
-  // Livello 7 — Il colpo da maestro. "need" = palle da mandare in buca.
+  // Livello 9 — Il colpo da maestro. "need" = palle da mandare in buca.
   biliardo: {
     need: 3,
     aim: "Khartoshka, dove tiro?",
@@ -272,7 +272,7 @@ export const CONTENT = {
     shootButton: "Dai, Giadatina!",
   },
 
-  // Livello 8 — Officina RC: prima si monta la macchinina, poi si guida fino al traguardo.
+  // Livello 10 — Officina RC: prima si monta la macchinina, poi si guida fino al traguardo.
   rc: {
     start: "Costruiamo la macchinina! Trascina i pezzi al loro posto.",
     chassisFirst: "Prima il telaio!",
@@ -286,7 +286,7 @@ export const CONTENT = {
     parts: { chassis: "telaio", wheel: "ruota", motor: "motore", battery: "batteria", body: "scocca" },
   },
 
-  // Livello 9 — Salva Giada in montagna. Le barre calano; tocca l'aiuto giusto prima che una arrivi a zero.
+  // Livello 5 — Salva Giada in montagna. Le barre calano; tocca l'aiuto giusto prima che una arrivi a zero.
   montagna: {
     help: { fame: "Baguette", sete: "Acqua", caldo: "Ventilatore", stanco: "Panchina", choco: "Cioccolatino" },
     chocoLine: "Un cioccolatino! Mi sento rinata!",
@@ -300,7 +300,7 @@ export const CONTENT = {
     luiWorried: "Giadatina! Ti tengo io!",
   },
 
-  // Livello 10 — Strada per il Nivolet. All'arrivo compare la foto del livello (assets/photos/nivolet.jpg).
+  // Livello 11 — Strada per il Nivolet. All'arrivo compare la foto del livello (assets/photos/nivolet.jpg).
   nivolet: {
     km: 18,
     start: "Si parte! Destinazione: Colle del Nivolet.",
@@ -312,7 +312,7 @@ export const CONTENT = {
     tilt: "Inclina",
   },
 
-  // Livello 11 — Le foglie più belle. Tocca solo quelle belle (rosse, arancio, dorate, intere).
+  // Livello 7 — Le foglie più belle. Tocca solo quelle belle (rosse, arancio, dorate, intere).
   foglie: {
     need: 12,
     start: "Raccogli solo le foglie più belle!",
@@ -321,7 +321,7 @@ export const CONTENT = {
     win: "Il mazzo più bello dell'autunno 🍂",
   },
 
-  // Livello 12 — Tramonto in Liguria. Una foto perfetta, poi compare la foto vera (liguria-1.jpg).
+  // Livello 13 — Tramonto in Liguria. Una foto perfetta, poi compare la foto vera (liguria-1.jpg).
   liguria: {
     need: 1,
     start: "Fammi la foto perfetta: io, il sole e la luce dorata!",
@@ -338,7 +338,7 @@ export const CONTENT = {
     next: "Avanti",
   },
 
-  // Livello 13 — A teatro. "need" = secondi di testa appoggiata perché lo spettacolo finisca (senza appoggio si ferma).
+  // Livello 14 — A teatro. "need" = secondi di testa appoggiata perché lo spettacolo finisca (senza appoggio si ferma).
   teatro: {
     need: 16,
     start: "Shhh… inizia lo spettacolo. Tieni la spalla sotto la sua testa: solo così lo spettacolo va avanti!",
@@ -348,7 +348,7 @@ export const CONTENT = {
     end: "Mi sono persa qualcosa? Bellissimo spettacolo! 🎭",
   },
 
-  // Livello 15 — Il cubo magico. Le composizioni: "moves" in notazione standard (R, R', R2…).
+  // Livello 16 — Il cubo magico. Le composizioni: "moves" in notazione standard (R, R', R2…).
   cubo: {
     solved: "Ce l'ho fatta! Ho risolto il cubo! 🎉",
     take: "Tu: «Brava, Giadatina! Me lo presti un attimo?»",
@@ -366,7 +366,7 @@ export const CONTENT = {
     win: "Io imparo a risolverlo, tu ci fai le opere d'arte ❤",
   },
 
-  // Livello 14 — La corona d'alloro. "need" = foglie di alloro da mettere sulla corona.
+  // Livello 12 — La corona d'alloro. "need" = foglie di alloro da mettere sulla corona.
   corona: {
     need: 10,
     start: "Alla tua laurea non avevamo la corona. Facciamola adesso, come piace a te! Trascina foglie e decorazioni sull'anello.",
@@ -389,7 +389,7 @@ export const CONTENT = {
     winLine: "Ecco la corona che ti mancava ❤",
   },
 
-  // Livello 16 — Arriva il Natale (via le decorazioni d'autunno, su quelle di Natale)
+  // Livello 17 — Arriva il Natale (via le decorazioni d'autunno, su quelle di Natale)
   addobbi: {
     start: "Via l'autunno, arriva il Natale! Tocca le decorazioni d'autunno per toglierle.",
     afterFirst: "Ora trascina quella di Natale al suo posto.",
@@ -409,7 +409,7 @@ export const CONTENT = {
     countLabel: "Addobbi {n}/{t}",
   },
 
-  // Livello 17 — Le stelle di Ceresole.
+  // Livello 15 — Le stelle di Ceresole.
   stelle: {
     start: "Nel cielo c'è una figura nascosta. Prendi le stelle cadenti 🌠",
     more: ["Un pezzo in più…", "Si vede qualcosa… 👀", "Ancora un po'…"],

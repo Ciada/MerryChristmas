@@ -1,4 +1,4 @@
-// Livello 16 — Arriva il Natale. In casa ci sono ancora le decorazioni d'autunno:
+// Livello 17 — Arriva il Natale. In casa ci sono ancora le decorazioni d'autunno:
 // lui aiuta Giada a toglierle (le tocca e finiscono nella scatola dell'autunno)
 // e a mettere al loro posto quelle di Natale, trascinandole dalla cesta in basso.
 // Ogni posto ha la sua decorazione: lucine alla finestra, corona sulla porta, albero nell'angolo…

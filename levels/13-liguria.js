@@ -1,4 +1,4 @@
-// Livello 12 — Tramonto in Liguria. Borgo con le case colorate sul mare, il sole che scende.
+// Livello 13 — Tramonto in Liguria. Borgo con le case colorate sul mare, il sole che scende.
 // Lui trascina il mirino per inquadrare e scatta nel momento giusto: sole dentro l'inquadratura e luce dorata.
 // Servono 3 foto perfette; dopo ognuna compare una vera foto (extraPhotos del livello) in una polaroid.
 import { Level } from "./base.js";

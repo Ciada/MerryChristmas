@@ -1,4 +1,4 @@
-// Livello 7 — Il colpo da maestro. Biliardo visto dall'alto.
+// Livello 9 — Il colpo da maestro. Biliardo visto dall'alto.
 // Lui fa il coach: tocca/trascina sul tavolo per indicare la direzione (con la linea guida che mostra
 // dove andrà la palla colpita), sceglie la forza con la barra e preme "Dai, Giada!": lei tira.
 // Fisica semplice ma credibile (attrito, sponde, urti elastici). Servono 3 palle in buca, tiri infiniti.

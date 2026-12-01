@@ -1,4 +1,4 @@
-// Livello 5 — Intervista davanti a tutta l'Africa.
+// Livello 2 — Intervista davanti a tutta l'Africa.
 // Giada usa un ombrello come microfono e fa 5 domande assurde; lui sceglie tra 3 risposte (tutte buffe).
 // L'"applausometro dell'Africa" (mappa stilizzata con tante lucine) si accende in base a quanto la risposta
 // è teatrale. Si vince sempre: alla fine standing ovation continentale.

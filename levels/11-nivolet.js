@@ -1,4 +1,4 @@
-// Livello 10 — Strada per il Nivolet. Guida in pseudo-3D stile "retro racing" su una strada alpina a tornanti.
+// Livello 11 — Strada per il Nivolet. Guida in pseudo-3D stile "retro racing" su una strada alpina a tornanti.
 // Si sterza con i pulsanti, toccando i lati dello schermo, con le frecce o (opzionale) inclinando il telefono.
 // Fuori strada -> si riparte dall'ultima curva. Marmotte da non investire, cartelli dei chilometri.
 // All'arrivo l'auto si ferma, la musica si calma e compare la foto del panorama con una dissolvenza lenta.

@@ -1,4 +1,4 @@
-// Livello 9 — Salva Giada in montagna.
+// Livello 5 — Salva Giada in montagna.
 // Giada sale da sola un sentiero (scorrimento laterale automatico). Quattro barre calano: Fame, Sete,
 // Caldo, Stanchezza. Lui tocca gli aiuti (baguette, acqua, ventilatore portatile, panchina). Se una barra arriva a zero
 // Giada si accascia in modo drammatico e riparte dall'ultimo checkpoint. Vince quando arriva in cima.

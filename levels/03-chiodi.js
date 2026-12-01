@@ -1,4 +1,4 @@
-// Livello 4 — Attento ai chiodi.
+// Livello 3 — Attento ai chiodi.
 // Camera vista dall'alto, griglia 6×8, al buio. Giada parte dall'interruttore e deve arrivare al letto.
 // Chiodi invisibili: un lampo ogni tanto (o il telefono, 3 volte per tentativo) li mostra per un secondo.
 // Se Giada pesta un chiodo: "AHIA!", il chiodo resta visibile e si riparte dall'interruttore.

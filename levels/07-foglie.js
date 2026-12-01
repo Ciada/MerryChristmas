@@ -1,4 +1,4 @@
-// Livello 11 — Le foglie più belle. Passeggiata autunnale in montagna: cadono le foglie.
+// Livello 7 — Le foglie più belle. Passeggiata autunnale in montagna: cadono le foglie.
 // Tocca solo quelle belle (rosse, arancio, dorate, intere) ed evita quelle secche o rotte.
 // Ne servono 12: ogni foglia raccolta va nel mazzo in basso, che alla fine si chiude con un nastro.
 import { Level } from "./base.js";

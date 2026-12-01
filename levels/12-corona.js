@@ -1,4 +1,4 @@
-// Livello 14 — La corona d'alloro. Il giorno della sua laurea non avevamo la corona: ora la crea lui, come gli piace.
+// Livello 12 — La corona d'alloro. Il giorno della sua laurea non avevamo la corona: ora la crea lui, come gli piace.
 // Sotto c'è una cassetta con foglie e decorazioni (alloro, ulivo, agrifoglio, bacche, fiocco, stelline, pigna,
 // stella alpina): si trascinano sull'anello, dove si mettono da sole lungo la curva; toccandone una nella cassetta
 // va nel primo posto libero; toccandone una sulla corona la si toglie. Con abbastanza decorazioni si preme

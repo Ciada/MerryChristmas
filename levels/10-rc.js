@@ -1,4 +1,4 @@
-// Livello 8 — Officina RC.
+// Livello 10 — Officina RC.
 // Fase 1: monta la macchinina trascinando i pezzi al loro posto (telaio per primo, scocca per ultima;
 //         toccare un pezzo lo monta da solo).
 // Fase 2: guidala su una stradina che curva, con due pulsanti (sinistra/destra), fino al traguardo.

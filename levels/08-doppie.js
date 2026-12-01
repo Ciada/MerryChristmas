@@ -1,4 +1,4 @@
-// Livello 3 — Collo o colo? Scegli la parola giusta tra due (doppie sì / doppie no).
+// Livello 8 — Collo o colo? Scegli la parola giusta tra due (doppie sì / doppie no).
 // 8 domande, ne servono 6 giuste. Se non bastano, si riprova subito.
 import { Level } from "./base.js";
 import { el, esc, pick, shuffle } from "../js/ui.js";

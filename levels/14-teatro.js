@@ -1,4 +1,4 @@
-// Livello 13 — A teatro. Platea buia, sipario, noi due seduti vicini (visti da dietro).
+// Livello 14 — A teatro. Platea buia, sipario, noi due seduti vicini (visti da dietro).
 // Giada si addormenta e la testa cerca un appoggio che si sposta piano: lui trascina per muovere la spalla
 // sotto la sua testa (il puntino dorato indica dove vuole appoggiarsi). Se resta senza appoggio troppo a lungo,
 // la testa cade: Giada si sveglia di colpo ("Non stavo dormendo!") e poi si riaddormenta.

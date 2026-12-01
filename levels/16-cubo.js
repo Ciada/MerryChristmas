@@ -1,4 +1,4 @@
-// Livello 15 — Il cubo magico. Giada ha appena risolto il cubo di Rubik; lui lo prende e ci fa delle composizioni
+// Livello 16 — Il cubo magico. Giada ha appena risolto il cubo di Rubik; lui lo prende e ci fa delle composizioni
 // (righe, scacchiera, pois). Il cubo è simulato davvero (54 adesivi, mosse R L U D F B e inverse) e si usa
 // toccandolo: trascinando fuori dal cubo (o sul suo bordo) lo si ruota per guardarlo da ogni lato; facendo
 // scorrere il dito su un adesivo si gira lo strato in quella direzione. Sul cubo una freccia dorata e gli

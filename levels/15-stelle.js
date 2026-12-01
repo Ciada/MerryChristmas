@@ -1,4 +1,4 @@
-// Livello 17 — Le stelle di Ceresole (finale). Notte stellata sul lago, noi due sdraiati sul prato visti da dietro.
+// Livello 15 — Le stelle di Ceresole (finale). Notte stellata sul lago, noi due sdraiati sul prato visti da dietro.
 // Nel cielo è nascosta una costellazione, ma le sue stelle sono uguali a tutte le altre.
 // Ogni stella cadente presa al volo disegna qualche pezzo della figura (in ordine casuale):
 // lui la indovina guardandola comparire. Quando è tutta disegnata compare il suo nome.
