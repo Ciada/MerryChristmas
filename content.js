@@ -159,9 +159,7 @@ export const CONTENT = {
     lockedDay: "Ancora chiusa! Si apre domani ✨",
     lockedDays: "Ancora chiusa! Si apre tra {d} giorni ✨",
     lockedPrev: "Prima apri la casella {n}!",
-    finaleReady: "Tutte aperte! Apri il regalo 🎁",
-    finaleLocked: "Il regalo si apre dopo l'ultima casella ✨",
-    finaleButton: "🎁 Apri il regalo",
+    allOpen: "Tutte aperte! Il nostro anno è completo ❤",
   },
 
   // Testi del livello 2 (puoi cambiarli qui)
@@ -470,24 +468,8 @@ export const CONTENT = {
     cardTitle: "Ricordo sbloccato",
     galleryTitle: "I nostri ricordi",
     continue: "Continua",
-    finaleNode: "Finale",
     resetProgress: "Ricomincia da capo",
   },
 
-  // ---------------------------------------------------------------------
-  //  FINALE — scrivi qui la tua lettera (puoi andare a capo con \n)
-  // ---------------------------------------------------------------------
-  finale: {
-    envelopeLabel: "Per te",
-    letterTitle: "Mia Khartoshka,",
-    letter:
-      "[Qui scrivo la mia lettera.]\n\n" +
-      "Questo è stato il nostro anno: boop, cani che fanno bau, doppie sbagliate, montagne, tramonti e stelle.\n\n" +
-      "Grazie per ogni momento.",
-    signature: "Giada",
-    prizeTitle: "Il tuo regalo",
-    prizeText: "[PREMIO FINALE – es. \"Il tuo regalo è nascosto in ___\"]",
-    prizeCode: "",            // opzionale: un codice da mostrare in grande (es. "NATALE-2026")
-    galleryButton: "Guarda tutti i ricordi",
-  },
+
 };

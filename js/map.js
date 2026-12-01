@@ -1,6 +1,6 @@
 // Calendario dell'avvento a forma di baita di montagna (orizzontale): 17 finestrelle di carta regalo,
 // 1 + 4 nel timpano sotto il tetto innevato e 2 file da 6 nella parete di tronchi. Numeri in ordine sparso,
-// come nei calendari veri. Lucine lungo il tetto, fumo dal camino. Quando sono tutte aperte compare il regalo.
+// come nei calendari veri. Lucine lungo il tetto, fumo dal camino.
 // Una casella nuova al giorno (vedi calendar.js). Le caselle superate mostrano l'icona del ricordo;
 // le foto vanno in un mazzo di polaroid sempre visibile sotto il calendario (toccalo per vederle tutte).
 import { CONTENT } from "../content.js";
@@ -25,7 +25,7 @@ const SLOTS = [
 const GRID = [17, 4, 12, 1, 16, 9, 10, 6, 13, 3, 7, 15, 2, 14, 11, 5, 8];
 const PAPERS = 6; // fantasie di carta regalo (classi .p0 … .p5 in style.css)
 
-export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null }) {
+export function renderMap(app, { onPlay, onGallery, celebrateId = null }) {
   const cal = CONTENT.calendar || {};
   const doneCount = Save.get().completed.length;
   const screen = el(`<section class="screen map-screen">
@@ -56,18 +56,16 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
 
   GRID.forEach((id, i) => {
     const paper = `p${(i * 5 + Math.floor(i / 6)) % PAPERS}`;
-    const isFinale = id === "finale";
-    const lv = isFinale ? null : CONTENT.levels.find((l) => l.id === id);
-    const done = isFinale ? false : Save.isDone(id);
-    const playable = isFinale ? current === null : isPlayable(id);
+    const lv = CONTENT.levels.find((l) => l.id === id);
+    const done = Save.isDone(id);
+    const playable = isPlayable(id);
     const state = done ? "open" : playable ? "today" : "closed";
-    const label = isFinale ? CONTENT.ui.finaleNode : lv.title;
-    const badge = isFinale ? "🎁" : id;
+    const label = lv.title;
     // niente sportello: chiusa = carta regalo col numero, superata = icona e titolo del ricordo
-    const d = el(`<button class="door ${paper} ${state} ${isFinale ? "gift" : ""}" aria-label="${isFinale ? esc(label) : `Casella ${id}: ${esc(label)}`}">
+    const d = el(`<button class="door ${paper} ${state}" aria-label="Casella ${id}: ${esc(label)}">
       ${done
         ? `<span class="inside"><span class="ico">${ICONS[id] || ""}</span><span class="ttl">${esc(label)}</span></span>`
-        : `<span class="front"><span class="n">${badge}</span>${state === "today" ? `<span class="tag">${isFinale ? "apri!" : "oggi"}</span>` : ""}</span>`}
+        : `<span class="front"><span class="n">${id}</span>${state === "today" ? `<span class="tag">oggi</span>` : ""}</span>`}
     </button>`);
     d.style.animationDelay = `${i * 35}ms`;
     const [sx, sy] = SLOTS[i];
@@ -76,11 +74,6 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
 
     d.addEventListener("click", () => {
       Sfx.unlock();
-      if (isFinale) {
-        if (!playable) return refuse(d, cal.finaleLocked || "Il regalo si apre dopo l'ultima casella ✨");
-        Sfx.chime();
-        return openDoor(d, onFinale);
-      }
       if (done) { Sfx.tap(); return onPlay(id); }
       if (playable) return openDoor(d, () => onPlay(id));
       const wait = daysUntil(id);
@@ -93,19 +86,13 @@ export function renderMap(app, { onPlay, onFinale, onGallery, celebrateId = null
 
   // ---------- riga sotto: cosa succede oggi ----------
   let msg = "";
-  if (current === null) msg = cal.finaleReady || "";
+  if (current === null) msg = cal.allOpen || "";
   else if (Save.isUnlocked(current)) {
     const wait = daysUntil(current);
     msg = wait === 0 ? fill(cal.today, { n: current }) : wait === 1 ? fill(cal.tomorrow, { n: current }) : fill(cal.later, { n: current, d: wait });
   }
   foot.textContent = msg;
   foot.hidden = !msg;
-  // tutte aperte: la riga sotto diventa il pulsante del regalo finale
-  if (current === null) {
-    const gift = el(`<button class="btn gold cal-gift">${esc(cal.finaleButton || "🎁 Apri il regalo")}</button>`);
-    gift.addEventListener("click", () => { Sfx.unlock(); Sfx.chime(); onFinale(); });
-    foot.replaceWith(gift);
-  }
 
   // ---------- dimensioni: la baita (orizzontale) riempie lo spazio mantenendo le proporzioni ----------
   const layout = () => {

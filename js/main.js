@@ -11,7 +11,6 @@ import { tr, langButton } from "./i18n.js";
 // le emoji diventano icone disegnate apposta; in russo i testi del codice vengono tradotti
 startEmojiIcons(document.body, tr);
 import { renderGallery } from "./gallery.js";
-import { renderFinale } from "./finale.js";
 import { renderWelcome } from "./welcome.js";
 import { loadLevel } from "../levels/index.js";
 
@@ -46,11 +45,7 @@ async function route() {
     if (id < 1 || id > TOTAL || !isPlayable(id)) return go("#/");
     return playLevel(id);
   }
-  if (h === "#/finale") {
-    if (Save.current(TOTAL) !== null) return go("#/");
-    cleanup = renderFinale(app, { onGallery: () => go("#/ricordi"), onBack: () => go("#/") });
-    return;
-  }
+
   // presentazione: alla prima apertura, oppure aprendo #/benvenuto
   if (h === "#/benvenuto" || !Save.get().welcomed) {
     cleanup = renderWelcome(app, { onDone: () => go("#/") });
@@ -67,7 +62,6 @@ async function route() {
   cleanup = renderMap(app, {
     celebrateId: cel,
     onPlay: (id) => (id ? go(`#/livello/${id}`) : route()),
-    onFinale: () => go("#/finale"),
     onGallery: () => go("#/ricordi"),
   });
 }
@@ -122,7 +116,7 @@ async function playLevel(id) {
       const back = () => {
         if (!alive) return;
         celebrateOnMap = first ? id : null;
-        go(id === TOTAL && first ? "#/finale" : "#/");
+        go("#/");
       };
       if (opts.ownEnding) return back();
       setTimeout(() => {

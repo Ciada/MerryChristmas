@@ -39,7 +39,7 @@ Livello 1 da tastiera: Spazio/Invio = boop.
 
 ## Modificare testi e foto
 
-- **Tutti i testi** (titoli, didascalie, lettera finale, premio): [`content.js`](content.js).
+- **Tutti i testi** (titoli, didascalie, presentazione): [`content.js`](content.js).
 - **Foto**: in `assets/photos/` con i nomi indicati in `content.js` (vedi `assets/photos/LEGGIMI.txt`).
   Se una foto manca compare un segnaposto, quindi puoi aggiungerle quando vuoi.
 
@@ -47,7 +47,7 @@ Livello 1 da tastiera: Spazio/Invio = boop.
 
 In ogni schermata c'è il pulsante **RU / IT**. I testi in russo sono in [`content-ru.js`](content-ru.js),
 con la stessa struttura di `content.js` (se un testo manca, resta quello italiano). In fondo al file c'è
-il dizionario per i pochi testi scritti nel codice dei livelli. La lettera del finale va scritta in entrambi i file.
+il dizionario per i pochi testi scritti nel codice dei livelli.
 
 ## Struttura
 
@@ -62,7 +62,6 @@ js/map.js           calendario dell'avvento (caselle sul paesino innevato)
 js/calendar.js      una casella al giorno: date e sblocchi
 js/welcome.js       presentazione alla prima apertura (sei pronto? → lingua → slide)
 js/flags.js         bandiere in SVG
-js/finale.js        busta + lettera + premio
 js/gallery.js       galleria dei ricordi
 js/characters.js    personaggi SVG (Giada, lui, cani)
 js/fx.js            neve e coriandoli

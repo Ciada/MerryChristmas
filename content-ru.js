@@ -4,7 +4,6 @@
 //  Stessa struttura di content.js: qui ci sono solo i testi. Numeri, foto e
 //  risposte del livello delle doppie restano quelli di content.js.
 //  Se un testo manca qui, il gioco usa quello italiano.
-//  La lettera del finale va scritta anche qui (finale.letter).
 // =====================================================================
 
 export const RU_CONTENT = {
@@ -40,9 +39,7 @@ export const RU_CONTENT = {
     lockedDay: "Ещё закрыто! Откроется завтра ✨",
     lockedDays: "Ещё закрыто! Откроется через {d} дн. ✨",
     lockedPrev: "Сначала открой окошко {n}!",
-    finaleReady: "Всё открыто! Открой подарок 🎁",
-    finaleLocked: "Подарок откроется после последнего окошка ✨",
-    finaleButton: "🎁 Открыть подарок",
+    allOpen: "Всё открыто! Наш год завершён ❤",
   },
 
   dogs: {
@@ -273,22 +270,10 @@ export const RU_CONTENT = {
     cardTitle: "Воспоминание открыто",
     galleryTitle: "Наши воспоминания",
     continue: "Дальше",
-    finaleNode: "Финал",
     resetProgress: "Начать сначала",
   },
 
-  finale: {
-    envelopeLabel: "Для тебя",
-    letterTitle: "Моя Картошка,",
-    letter:
-      "[Здесь будет моё письмо.]\n\n" +
-      "Это был наш год: буп, собаки, которые говорят «бау», неправильные двойные согласные, горы, закаты и звёзды.\n\n" +
-      "Спасибо за каждый момент.",
-    signature: "Джада",
-    prizeTitle: "Твой подарок",
-    prizeText: "[ГЛАВНЫЙ ПОДАРОК – напр. «Твой подарок спрятан в ___»]",
-    galleryButton: "Посмотреть все воспоминания",
-  },
+
 };
 
 // ---------------------------------------------------------------------
