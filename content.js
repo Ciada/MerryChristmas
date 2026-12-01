@@ -143,12 +143,19 @@ export const CONTENT = {
       intro: "Aiuta Giada: via le decorazioni d'autunno, su quelle di Natale!",
       memory: { photo: "assets/photos/addobbi.jpg", caption: "La casa che si veste di Natale, insieme." },
     },
+    {
+      id: 18,
+      icon: "🌟",
+      title: "L'albero insieme",
+      intro: "Addobbate l'albero a turno: una decorazione tu, una Giada. Il puntale lo metti tu!",
+      memory: { photo: "assets/photos/albero.jpg", caption: "Il nostro albero, una decorazione a testa." },
+    },
   ],
 
   // ---------------------------------------------------------------------
   //  CALENDARIO DELL'AVVENTO — si apre una casella nuova ogni giorno.
   //  startDate: null = il giorno in cui apre il gioco per la prima volta,
-  //  oppure una data fissa, es. "2026-12-08" (casella 1 quel giorno, la 17 il 24).
+  //  oppure una data fissa, es. "2026-12-07" (casella 1 quel giorno, la 18 il 24).
   // ---------------------------------------------------------------------
   calendar: {
     startDate: null,
@@ -407,6 +414,23 @@ export const CONTENT = {
     names: { window: "Lucine", door: "Corona di Natale", pot: "Stella di Natale", shelf: "Palla di neve", floor: "Albero di Natale", mat: "Zerbino di Natale" },
     win: "È arrivato il Natale… e fuori nevica! ❤",
     countLabel: "Addobbi {n}/{t}",
+  },
+
+  // Livello 18 — L'albero insieme. Si addobba a turno (lui, poi Giada), poi lui mette il puntale.
+  albero: {
+    start: "Facciamo l'albero insieme! Una decorazione tu, una io.",
+    tapTree: "Ora tocca l'albero dove vuoi appenderla.",
+    nice: ["Che bella lì!", "Ottima scelta!", "Mi piace!", "Perfetta!"],
+    giadaTurn: ["Io metto questa! Ora tu.", "Questa la appendo io ❤", "Tocca a te!", "E una per me!"],
+    myTurn: ["Aspetta, tocca a me!", "Un attimo, sto appendendo la mia!"],
+    offTree: ["Sull'albero, non sul muro!", "Mmh, quella va sui rami!"],
+    tooClose: ["Lì c'è già qualcosa!", "Troppo vicina, spostala un po'."],
+    topper: "Manca solo il puntale… lo metti tu, in cima?",
+    topWhere: "Il puntale va in cima!",
+    win: "Il nostro albero! Guarda le lucine ❤",
+    countLabel: "Decorazioni {n}/{t}",
+    topLabel: "Il puntale!",
+    names: { red: "Pallina rossa", gold: "Pallina dorata", blue: "Pallina azzurra", cane: "Bastoncino di zucchero", bow: "Fiocco", bell: "Campanella", topper: "Puntale" },
   },
 
   // Livello 15 — Le stelle di Ceresole.

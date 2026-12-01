@@ -3,7 +3,7 @@ Nomi già previsti:
 
   boop.jpg  bau.jpg  doppie.jpg  chiodi.jpg  africa.jpg  gazpacho.jpg  biliardo.jpg
   rc.jpg  montagna.jpg  nivolet.jpg  foglie.jpg  liguria-1.jpg
-  teatro.jpg  laurea.jpg  cubo.jpg  addobbi.jpg  ceresole.jpg
+  teatro.jpg  laurea.jpg  cubo.jpg  addobbi.jpg  ceresole.jpg  albero.jpg
 
 Consiglio: ridimensionale a circa 1200 px sul lato lungo (pesano meno e si caricano subito sul telefono).
 Le card mostrano le foto in formato verticale 4:5 (vengono ritagliate al centro).

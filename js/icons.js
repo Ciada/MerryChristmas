@@ -123,4 +123,8 @@ export const ICONS = {
     <path d="M13 36 Q32 46 51 36" fill="none" stroke="#f6e3b4" stroke-width="4"/>
     <path d="M14 46 Q32 54 50 46" fill="none" stroke="#a9c2a6" stroke-width="3"/>
     <circle cx="25" cy="31" r="3" fill="#fff" opacity=".75"/>`),
+  // 18 — L'albero insieme: abete con palline e puntale
+  18: wrap(`<rect x="28" y="50" width="8" height="8" fill="#b49a7a" ${S}/><path d="M32 12 L48 34 L41 34 L54 50 L10 50 L23 34 L16 34 Z" fill="#86a891" ${S}/>
+    <circle cx="26" cy="40" r="3" fill="#c9737b" ${S}/><circle cx="39" cy="44" r="3" fill="#e0b878" ${S}/><circle cx="34" cy="28" r="2.6" fill="#a9c7d9" ${S}/><circle cx="28" cy="30" r="2" fill="#e0b878"/>
+    <path d="M32 3 L34.4 8.6 L40 9 L35.6 12.6 L37 18 L32 15 L27 18 L28.4 12.6 L24 9 L29.6 8.6 Z" fill="#e0b878" ${S}/>`),
 };
