@@ -21,10 +21,8 @@ export function renderGallery(app, { onBack, onReset }) {
     grid.appendChild(el(`<div class="gallery-empty">Ancora nessun ricordo.<br>Gioca il primo livello! ❄️</div>`));
   }
   for (const lv of done) {
-    const extras = lv.id === 12 && lv.extraPhotos ? lv.extraPhotos : [lv.memory?.photo];
-    extras.forEach((photo, i) => {
-      grid.appendChild(polaroid({ photo, caption: i === 0 ? lv.memory?.caption : "" }, { small: true, levelLabel: `${lv.id} · ${lv.title}` }));
-    });
+    // un solo ricordo per livello (le altre foto del tramonto si vedono solo dentro il livello 12)
+    grid.appendChild(polaroid({ photo: lv.memory?.photo, caption: lv.memory?.caption }, { small: true, levelLabel: `${lv.id} · ${lv.title}` }));
   }
   const reset = el(`<button style="grid-column:1/-1;margin-top:20px;background:none;border:0;color:var(--ink-soft);text-decoration:underline;font-size:.85rem;cursor:pointer">${esc(CONTENT.ui.resetProgress)}</button>`);
   reset.addEventListener("click", () => {
