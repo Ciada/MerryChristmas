@@ -119,6 +119,8 @@ async function playLevel(id) {
         go("#/");
       };
       if (opts.ownEnding) return back();
+      // livello senza foto ricordo: niente schermata della foto, si torna al calendario
+      if (!level.memory?.photo) return setTimeout(back, 900);
       setTimeout(() => {
         if (!alive) return;
         Sfx.ending();

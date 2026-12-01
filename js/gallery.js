@@ -20,7 +20,7 @@ export function renderGallery(app, { onBack, onReset }) {
   if (!done.length) {
     grid.appendChild(el(`<div class="gallery-empty">Ancora nessun ricordo.<br>Gioca il primo livello! ❄️</div>`));
   }
-  for (const lv of done) {
+  for (const lv of done.filter((l) => l.memory?.photo)) {
     // un solo ricordo per livello (le altre foto del tramonto si vedono solo dentro il suo livello)
     grid.appendChild(polaroid({ photo: lv.memory?.photo, caption: lv.memory?.caption }, { small: true, levelLabel: `${lv.id} · ${lv.title}` }));
   }

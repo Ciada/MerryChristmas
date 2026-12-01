@@ -164,7 +164,7 @@ function openDoor(d, then) {
  *  Si mostrano solo le foto che esistono davvero; finché non ce n'è nessuna si vede il retro di una carta.
  *  Il numero sul mazzo conta tutti i ricordi sbloccati. */
 function buildDeck(deck, newId) {
-  const done = Save.get().completed.filter((id) => CONTENT.levels.some((l) => l.id === id));
+  const done = Save.get().completed.filter((id) => CONTENT.levels.some((l) => l.id === id && l.memory?.photo));
   const back = () => `<span class="card back" style="--r:-4deg"></span>`;
   deck.innerHTML = `${back()}<span class="count">${done.length}</span>`;
   const load = (id) => new Promise((res) => {

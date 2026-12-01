@@ -148,7 +148,7 @@ export const CONTENT = {
       icon: "🌟",
       title: "L'albero insieme",
       intro: "Addobbate l'albero a turno: una decorazione tu, una Giada. Il puntale lo metti tu!",
-      memory: { photo: "assets/photos/albero.jpg", caption: "Il nostro albero, una decorazione a testa." },
+      memory: { caption: "Il nostro albero, una decorazione a testa." }, // niente foto: finito il livello si torna al calendario
     },
   ],
 
