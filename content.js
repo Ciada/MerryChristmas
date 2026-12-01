@@ -105,7 +105,7 @@ export const CONTENT = {
       title: "La foto perfetta al tramonto",
       intro: "Fai a Giada la foto perfetta: lei, il sole e la luce dorata.",
       memory: { photo: "assets/photos/liguria-1.jpg", caption: "Il mare, gli amici, le foto più belle." },
-      extraPhotos: ["assets/photos/liguria-1.jpg", "assets/photos/liguria-2.jpg", "assets/photos/liguria-3.jpg"],
+      extraPhotos: ["assets/photos/liguria-1.jpg"],
     },
     {
       id: 13,
@@ -321,7 +321,7 @@ export const CONTENT = {
     win: "Il mazzo più bello dell'autunno 🍂",
   },
 
-  // Livello 12 — Tramonto in Liguria. Dopo ogni foto perfetta compare una vera foto (extraPhotos del livello 12).
+  // Livello 12 — Tramonto in Liguria. Una foto perfetta, poi compare la foto vera (liguria-1.jpg).
   liguria: {
     need: 1,
     start: "Fammi la foto perfetta: io, il sole e la luce dorata!",
