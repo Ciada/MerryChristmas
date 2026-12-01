@@ -458,3 +458,64 @@ img { -webkit-user-drag: none; }
 .photo-end p { margin: 0; max-width: 360px; color: rgba(255,255,255,.85); font-size: 1.05rem; text-align: center; opacity: 0; transition: opacity 1.4s ease 2.4s; }
 .photo-end .btn { opacity: 0; transition: opacity 1s ease 3.2s; }
 .photo-end.on h2, .photo-end.on p, .photo-end.on .btn { opacity: 1; }
+
+/* ---------- PRESENTAZIONE (prima apertura) ---------- */
+.welcome-screen {
+  background: radial-gradient(ellipse at 50% 25%, #2c3566 0%, #1a1f3d 55%, #0f1226 100%);
+  color: #fff; align-items: center; justify-content: center;
+  padding: calc(20px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+}
+.wl-stage { position: relative; z-index: 3; width: 100%; max-width: 420px; height: 100%; display: grid; place-items: center; }
+.wl-step { width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; animation: fade-in .6s ease both; }
+.wl-step.leaving { transition: opacity .4s, transform .4s; opacity: 0; transform: scale(.92); }
+.wl-step h1 { font-family: var(--font-title); font-size: 1.75rem; line-height: 1.25; margin: 26px 0 8px; }
+.wl-step h2 { font-family: var(--font-title); font-size: 1.35rem; margin: 0 0 24px; }
+.wl-alt { margin: 0; opacity: .7; font-style: italic; font-size: 1.05rem; }
+.wl-mystery { position: relative; width: 150px; animation: wl-wobble 2.4s ease-in-out infinite; filter: drop-shadow(0 0 24px rgba(241,212,140,.45)); }
+.wl-mystery svg { width: 100%; display: block; }
+.wl-mystery .q { position: absolute; left: 50%; top: 62%; transform: translate(-50%, -50%); font-family: var(--font-title); font-weight: 700; font-size: 2.6rem; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+@keyframes wl-wobble { 0%,100% { transform: rotate(0) } 10% { transform: rotate(-6deg) } 20% { transform: rotate(5deg) } 30% { transform: rotate(-3deg) } 40% { transform: rotate(0) } }
+.wl-langs { display: grid; gap: 14px; width: 100%; max-width: 300px; }
+.wl-langbtn {
+  display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 20px; border: 0; cursor: pointer;
+  background: var(--paper); color: var(--ink); font-family: var(--font-title); font-weight: 600; font-size: 1.3rem;
+  box-shadow: 0 5px 0 var(--cream-2), 0 8px 20px rgba(0,0,0,.3); transition: transform .15s;
+}
+.wl-langbtn .f svg { width: 42px; height: 28px; display: block; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.wl-langbtn:active, .wl-langbtn.chosen { transform: scale(.96); background: var(--gold-soft); }
+.wl-slides { height: 100%; justify-content: center; gap: 18px; position: relative; }
+.wl-skip { position: absolute; top: 0; right: 0; background: none; border: 0; color: rgba(255,255,255,.6); font-size: .95rem; padding: 8px; cursor: pointer; }
+.wl-art { height: 260px; width: 100%; display: grid; place-items: center; animation: pop-in .5s cubic-bezier(.2,1.4,.4,1) both; }
+.wl-text { font-family: var(--font-title); font-size: 1.4rem; line-height: 1.35; margin: 0; min-height: 3.8em; max-width: 340px; animation: fade-in .6s ease .15s both; }
+.wl-dots { display: flex; gap: 8px; }
+.wl-dots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .3s, transform .3s; }
+.wl-dots span.on { background: var(--gold); transform: scale(1.3); }
+.wl-next { min-width: 200px; font-size: 1.15rem; }
+.wl-couple { display: flex; align-items: flex-end; justify-content: center; height: 100%; gap: 0; }
+.wl-couple .wl-g, .wl-couple .wl-l { height: 230px; }
+.wl-couple svg { height: 100%; width: auto; display: block; }
+.wl-hearts { position: relative; width: 30px; height: 100%; }
+.wl-hearts span { position: absolute; left: 50%; bottom: 60%; color: var(--red); font-size: 1.4rem; animation: wl-float 2.4s ease-in infinite; opacity: 0; }
+.wl-hearts span:nth-child(2) { animation-delay: .8s; font-size: 1rem; }
+.wl-hearts span:nth-child(3) { animation-delay: 1.6s; }
+@keyframes wl-float { 0% { transform: translate(-50%, 0) scale(.6); opacity: 0 } 20% { opacity: 1 } 100% { transform: translate(-50%, -110px) scale(1.1); opacity: 0 } }
+.wl-games { display: grid; grid-template-columns: repeat(3, 74px); gap: 14px; }
+.wl-games span { display: grid; place-items: center; height: 74px; border-radius: 18px; background: rgba(255,255,255,.1); font-size: 2.3rem; animation: wl-hop 1.8s ease-in-out infinite; }
+@keyframes wl-hop { 0%,70%,100% { transform: translateY(0) } 80% { transform: translateY(-10px) } }
+.wl-polaroid { background: #fff; padding: 12px 12px 14px; border-radius: 4px; transform: rotate(-4deg); box-shadow: 0 14px 30px rgba(0,0,0,.45); animation: wl-swing 3s ease-in-out infinite; }
+.wl-polaroid .ph { width: 170px; height: 160px; display: grid; place-items: center; font-size: 3.5rem; color: var(--red);
+  background: linear-gradient(135deg, #f6d9c4, #e9a1a0 55%, #b98aa8); }
+.wl-polaroid .cap { color: var(--ink); font-family: var(--font-title); margin-top: 8px; }
+@keyframes wl-swing { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(3deg) } }
+.wl-cal { display: grid; grid-template-columns: repeat(5, 46px); gap: 8px; }
+.wl-cal span { height: 46px; display: grid; place-items: center; border-radius: 10px; background: #a83239; color: #fff;
+  font-family: var(--font-title); font-weight: 700; box-shadow: inset 0 0 0 2px rgba(241,212,140,.5); }
+.wl-cal span:nth-child(even) { background: #2f5d46; }
+.wl-cal span.open { background: var(--gold); color: var(--ink); animation: wl-door 1.6s ease-in-out infinite; }
+@keyframes wl-door { 0%,100% { transform: perspective(200px) rotateY(0) } 50% { transform: perspective(200px) rotateY(-35deg) } }
+.wl-gift { width: 170px; animation: wl-wobble 2s ease-in-out infinite; filter: drop-shadow(0 0 30px rgba(241,212,140,.5)); }
+.wl-gift svg { width: 100%; display: block; }
+@media (max-height: 640px) { .wl-art { height: 190px; } .wl-couple .wl-g, .wl-couple .wl-l { height: 170px; } .wl-step h1 { font-size: 1.45rem; } }
+.wl-ready { cursor: pointer; }
+.wl-hint { margin-top: 34px; font-size: .95rem; opacity: .6; letter-spacing: .5px; animation: wl-blink 2.2s ease-in-out infinite; }
+@keyframes wl-blink { 0%,100% { opacity: .25 } 50% { opacity: .75 } }

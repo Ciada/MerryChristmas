@@ -1,18 +1,10 @@
 // Livello 2 — Il cane che fa bau. Abbina ogni verso al cane del suo paese.
 // Input: trascina il verso sul cane, oppure tocca il verso e poi il cane.
 import { Level } from "./base.js";
+import { FLAGS } from "../js/flags.js";
 import { el, esc, pick, shuffle } from "../js/ui.js";
 import { dogSVG } from "../js/characters.js";
 
-const FLAGS = {
-  it: `<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>`,
-  en: `<rect width="30" height="20" fill="#fff"/><rect x="12.5" width="5" height="20" fill="#ce1124"/><rect y="7.5" width="30" height="5" fill="#ce1124"/>`,
-  es: `<rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/>`,
-  fr: `<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>`,
-  de: `<rect width="30" height="7" fill="#1f1f1f"/><rect y="6.6" width="30" height="7" fill="#dd0000"/><rect y="13.3" width="30" height="6.7" fill="#ffce00"/>`,
-  jp: `<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>`,
-  ru: `<rect width="30" height="7" fill="#fff"/><rect y="6.6" width="30" height="7" fill="#0039a6"/><rect y="13.3" width="30" height="6.7" fill="#d52b1e"/>`,
-};
 
 const DOGS = [
   { c: "it", name: "Italia", sound: "bau bau", fur: "#f3ece1", ear: "#b27a4e", spot: "#d9b48c" },

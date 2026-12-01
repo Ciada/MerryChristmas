@@ -431,6 +431,34 @@ export const CONTENT = {
     reactions: ["boop!", "BOOP!", "b-boop?", "booop", "BOOP!!"],
   },
 
+  // ---------------------------------------------------------------------
+  //  PRESENTAZIONE — si vede solo la prima volta che apre il sito
+  //  (per rivederla: aggiungi #/benvenuto all'indirizzo)
+  // ---------------------------------------------------------------------
+  welcome: {
+    // prima schermata, prima di scegliere la lingua (puoi aggiungere altre righe sotto, più piccole)
+    ready: [
+      "Sei pronto a scoprire il progetto segreto?",
+    ],
+    tapHint: "tocca per continuare",   // piccolo invito in basso ("" per toglierlo)
+    chooseLang: "Scegli la lingua",
+    // lingue proposte; flag = it, gb, ru, es, fr, de, jp (per aggiungerne una: nuova voce qui + i testi in "slides" e "start")
+    languages: [
+      { code: "it", flag: "it", name: "Italiano" },
+      { code: "ru", flag: "ru", name: "Русский" },
+    ],
+    // la presentazione: art = disegno (couple, games, memory, calendar, gift)
+    slides: [
+      { art: "couple",   text: { it: "Quest'anno abbiamo vissuto tante piccole avventure.",       ru: "В этом году у нас было столько маленьких приключений." } },
+      { art: "games",    text: { it: "Le ho trasformate in {n} piccoli giochi.", ru: "Я превратила их в {n} маленьких игр." } },
+      { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     ru: "Каждая выигранная игра дарит тебе воспоминание." } },
+      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: ogni giorno puoi aprire una casella… ma non bastano per arrivare fino a Capodanno!", ru: "Это наш адвент-календарь: каждый день можно открыть одно окошко… но их не хватит до самого Нового года!" } },
+    ],
+    next: { it: "Avanti", ru: "Дальше" },
+    start: { it: "Apri il calendario ✨", ru: "Открыть календарь ✨" },
+    skip: { it: "salta", ru: "пропустить" },
+  },
+
   // Messaggi generici
   ui: {
     play: "Gioca",

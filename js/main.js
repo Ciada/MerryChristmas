@@ -12,6 +12,7 @@ import { tr, langButton } from "./i18n.js";
 startEmojiIcons(document.body, tr);
 import { renderGallery } from "./gallery.js";
 import { renderFinale } from "./finale.js";
+import { renderWelcome } from "./welcome.js";
 import { loadLevel } from "../levels/index.js";
 
 const app = document.getElementById("app");
@@ -48,6 +49,11 @@ async function route() {
   if (h === "#/finale") {
     if (Save.current(TOTAL) !== null) return go("#/");
     cleanup = renderFinale(app, { onGallery: () => go("#/ricordi"), onBack: () => go("#/") });
+    return;
+  }
+  // presentazione: alla prima apertura, oppure aprendo #/benvenuto
+  if (h === "#/benvenuto" || !Save.get().welcomed) {
+    cleanup = renderWelcome(app, { onDone: () => go("#/") });
     return;
   }
   if (h === "#/ricordi") {

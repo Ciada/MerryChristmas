@@ -32,6 +32,7 @@ Le caselle superate restano aperte e mostrano la foto del ricordo.
 | Dentro un livello | tieni premuto il **titolo del livello** 3 secondi | vinci il livello |
 | Calendario | tieni premuto il **titolo "Il nostro anno"** 3 secondi | supera la casella corrente (anche se non è ancora il suo giorno) |
 | Calendario | tieni premuto il **sottotitolo** 3 secondi | modalità prova: tutte le caselle aperte senza aspettare i giorni (di nuovo per tornare normale) |
+| Indirizzo | aggiungi `#/benvenuto` all'indirizzo | rivedi la presentazione iniziale |
 | Galleria ricordi | link in fondo "Ricomincia da capo" | azzera i progressi |
 
 Livello 1 da tastiera: Spazio/Invio = boop.
@@ -59,6 +60,8 @@ css/style.css       stile globale
 js/main.js          motore: routing, avvio livelli, vittoria, card ricordo
 js/map.js           calendario dell'avvento (caselle sul paesino innevato)
 js/calendar.js      una casella al giorno: date e sblocchi
+js/welcome.js       presentazione alla prima apertura (sei pronto? → lingua → slide)
+js/flags.js         bandiere in SVG
 js/finale.js        busta + lettera + premio
 js/gallery.js       galleria dei ricordi
 js/characters.js    personaggi SVG (Giada, lui, cani)
