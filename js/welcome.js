@@ -3,7 +3,8 @@ import { CONTENT } from "../content.js";
 import { Save } from "./storage.js";
 import { Sfx } from "./audio.js";
 import { startSnow, confetti } from "./fx.js";
-import { el, esc } from "./ui.js";
+import { el, esc, shuffle } from "./ui.js";
+import { ICONS } from "./icons.js";
 import { giadaSVG, luiSVG } from "./characters.js";
 import { flagSVG } from "./flags.js";
 import { LANG, setLang } from "./i18n.js";
@@ -27,13 +28,17 @@ function art(kind) {
         <div class="wl-l">${luiSVG({ mood: "smile" })}</div>
       </div>`;
     case "games":
-      return `<div class="wl-games">${["👃", "🐶", "✍️", "🎱", "🏔️", "⭐"]
-        .map((e, i) => `<span style="animation-delay:${i * 0.12}s">${e}</span>`).join("")}</div>`;
+      // sei disegni presi a caso tra quelli delle caselle vere
+      return `<div class="wl-games">${shuffle(CONTENT.levels.map((l) => ICONS[l.id]).filter(Boolean)).slice(0, 6)
+        .map((svg, i) => `<span style="animation-delay:${i * 0.12}s">${svg}</span>`).join("")}</div>`;
     case "memory":
       return `<div class="wl-polaroid"><div class="ph">❤</div><div class="cap">2026</div></div>`;
-    case "calendar":
-      return `<div class="wl-cal">${Array.from({ length: 15 }, (_, i) =>
-        `<span class="${i === 0 ? "open" : ""}">${i === 0 ? "★" : i + 1}</span>`).join("")}</div>`;
+    case "calendar": {
+      // tante caselle quanti sono i livelli, su tre righe, a scacchiera rosso/verde
+      const n = CONTENT.levels.length, cols = Math.ceil(n / 3);
+      return `<div class="wl-cal" style="grid-template-columns:repeat(${cols}, 46px)">${Array.from({ length: n }, (_, i) =>
+        `<span class="${i === 0 ? "open" : (i % cols + Math.floor(i / cols)) % 2 ? "g" : ""}">${i === 0 ? "★" : i + 1}</span>`).join("")}</div>`;
+    }
     case "gift":
     default:
       return `<div class="wl-gift">${GIFT}</div>`;
