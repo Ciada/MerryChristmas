@@ -8,7 +8,7 @@ import { Save } from "./storage.js";
 import { Sfx } from "./audio.js";
 import { startSnow, confetti } from "./fx.js";
 import { el, esc, toast, onLongPress } from "./ui.js";
-import { daysUntil, fill, isPlayable } from "./calendar.js";
+import { daysUntil, fill, isPlayable, isFree } from "./calendar.js";
 import { ICONS } from "./icons.js";
 import { langButton } from "./i18n.js";
 
@@ -59,7 +59,8 @@ export function renderMap(app, { onPlay, onGallery, celebrateId = null }) {
     const lv = CONTENT.levels.find((l) => l.id === id);
     const done = Save.isDone(id);
     const playable = isPlayable(id);
-    const state = done ? "open" : playable ? "today" : "closed";
+    // versione libera: tutte giocabili, ma disegnate come pacchetti normali (niente 18 caselle che saltellano)
+    const state = done ? "open" : playable && !isFree() ? "today" : "closed";
     const label = lv.title;
     // niente sportello: chiusa = carta regalo col numero, superata = icona e titolo del ricordo
     const d = el(`<button class="door ${paper} ${state}" aria-label="Casella ${id}: ${esc(label)}">
@@ -87,6 +88,7 @@ export function renderMap(app, { onPlay, onGallery, celebrateId = null }) {
   // ---------- riga sotto: cosa succede oggi ----------
   let msg = "";
   if (current === null) msg = cal.allOpen || "";
+  else if (isFree()) msg = cal.freeMsg || "";
   else if (Save.isUnlocked(current)) {
     const wait = daysUntil(current);
     msg = wait === 0 ? fill(cal.today, { n: current }) : wait === 1 ? fill(cal.tomorrow, { n: current }) : fill(cal.later, { n: current, d: wait });

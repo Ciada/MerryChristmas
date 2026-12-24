@@ -156,8 +156,10 @@ export const CONTENT = {
   //  CALENDARIO DELL'AVVENTO — si apre una casella nuova ogni giorno.
   //  startDate: null = il giorno in cui apre il gioco per la prima volta,
   //  oppure una data fissa, es. "2026-12-07" (casella 1 quel giorno, la 18 il 24).
+  //  free: true = versione libera: tutte le caselle aperte dal primo giorno, in qualsiasi ordine.
   // ---------------------------------------------------------------------
   calendar: {
+    free: true,
     startDate: null,
     subtitle: "Il nostro calendario dell'avvento",
     today: "Oggi si apre la casella {n} ✨",
@@ -167,6 +169,7 @@ export const CONTENT = {
     lockedDays: "Ancora chiusa! Si apre tra {d} giorni ✨",
     lockedPrev: "Prima apri la casella {n}!",
     allOpen: "Tutte aperte! Il nostro anno è completo ❤",
+    freeMsg: "Tutte le caselle sono aperte: scegli tu da dove iniziare ✨",
   },
 
   // Testi del livello 4 (il cane che fa bau) (puoi cambiarli qui)
@@ -474,7 +477,7 @@ export const CONTENT = {
       { art: "couple",   text: { it: "Quest'anno abbiamo vissuto tante piccole avventure.",       ru: "В этом году у нас было столько маленьких приключений." } },
       { art: "games",    text: { it: "Le ho trasformate in {n} piccoli giochi.", ru: "Я превратила их в {n} маленьких игр." } },
       { art: "memory",   text: { it: "Ogni gioco vinto ti regala un ricordo.",                     ru: "Каждая выигранная игра дарит тебе воспоминание." } },
-      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: ogni giorno puoi aprire una casella… ma non bastano per arrivare fino a Capodanno… almeno per ora!", ru: "Это наш адвент-календарь: каждый день можно открыть одно окошко… но их не хватит до самого Нового года… по крайней мере, пока!" } },
+      { art: "calendar", text: { it: "È il nostro calendario dell'avvento: le caselle sono già tutte aperte, puoi giocarle quando vuoi e nell'ordine che vuoi!", ru: "Это наш адвент-календарь: все окошки уже открыты, играй когда хочешь и в любом порядке!" } },
     ],
     next: { it: "Avanti", ru: "Дальше" },
     start: { it: "Apri il calendario ✨", ru: "Открыть календарь ✨" },

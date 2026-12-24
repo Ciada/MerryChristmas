@@ -25,6 +25,9 @@ Le 16 caselle si aprono **una al giorno**, in ordine: la casella 1 il primo gior
 oppure una data fissa in `content.js` → `calendar.startDate` (es. `"2026-12-09"`: la casella 16 arriva il 24).
 Le caselle superate restano aperte e mostrano la foto del ricordo.
 
+**Versione libera** (attiva ora): con `calendar.free: true` in `content.js` tutte le caselle sono aperte
+fin dal primo giorno e si giocano in qualsiasi ordine. Metti `false` per tornare a una casella al giorno.
+
 ## Trucchi per i test
 
 | Dove | Come | Effetto |

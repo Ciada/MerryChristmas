@@ -21,12 +21,15 @@ export function dayIndex() {
 
 /** quanti giorni mancano perché la casella sia aperta (0 = oggi o già passata) */
 export function daysUntil(id) {
-  if (Save.get().allDays) return 0;
+  if (isFree() || Save.get().allDays) return 0;
   return Math.max(0, id - 1 - dayIndex());
 }
 
+/** versione libera: tutte le caselle aperte subito, in qualsiasi ordine (CONTENT.calendar.free) */
+export const isFree = () => !!CONTENT.calendar?.free;
+
 export function isPlayable(id) {
-  return Save.isDone(id) || (Save.isUnlocked(id) && daysUntil(id) === 0);
+  return isFree() || Save.isDone(id) || (Save.isUnlocked(id) && daysUntil(id) === 0);
 }
 
 export const fill = (tpl, vars) => String(tpl || "").replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
